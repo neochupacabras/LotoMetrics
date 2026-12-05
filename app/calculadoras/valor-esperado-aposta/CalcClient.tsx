@@ -1,13 +1,14 @@
 "use client";
 import { useState, useMemo } from "react";
+import { precoAtual } from "@/lib/precos-loteria";
 
 function fmtBRL(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 4 });
 }
 
 const EXEMPLOS = [
-  { label: "Mega-Sena (sena)", custo: 6, premio: 50_000_000, umEm: 50_063_860 },
-  { label: "Lotofácil (só 15 pontos)", custo: 3.5, premio: 1_500_000, umEm: 3_268_760 },
+  { label: "Mega-Sena (sena)", custo: precoAtual("megasena"), premio: 50_000_000, umEm: 50_063_860 },
+  { label: "Lotofácil (só 15 pontos)", custo: precoAtual("lotofacil"), premio: 1_500_000, umEm: 3_268_760 },
   { label: "Aposta com amigo 50/50", custo: 20, premio: 40, umEm: 2 },
 ];
 
@@ -64,7 +65,9 @@ export function CalcValorEsperado() {
         <p className="calc-info" style={{ marginTop: 12, fontSize: "0.82rem" }}>
           Os exemplos consideram só a faixa principal. Na Lotofácil, somando as faixas de
           11 a 14 acertos, a Caixa devolve em média 43,79% do valor apostado — cerca de
-          R$ 1,53 a cada aposta de R$ 3,50.
+          R$ 1,53 a cada aposta de R$ 3,50. Na Mega-Sena, a quina e a quadra
+          ficam de fora do exemplo: recebem 10% do prêmio bruto cada, o equivalente
+          a 8,76% da arrecadação somadas.
         </p>
       </div>
 

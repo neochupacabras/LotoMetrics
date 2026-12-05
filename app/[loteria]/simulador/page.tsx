@@ -16,7 +16,7 @@ import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 import FaqItem from "@/components/FaqItem";
 import { SoParaFree, TextoPorPlano } from "@/components/PorPlano";
 import { LIMITE_HISTORICO_FREE } from "@/lib/simulador-plano";
-import { ERAS_PRECO } from "@/lib/precos-loteria";
+import { ERAS_PRECO, temPrecoTeto } from "@/lib/precos-loteria";
 
 // Jogo e trevos do link compartilhado (?jogo=05-12-23-34-41-60&t=1-4): só
 // dígitos e separadores; o campo do simulador e a rota do card validam o resto.
@@ -207,14 +207,21 @@ export default async function SimuladorPage({
           ), quais prêmios teria ganho
           (usando os valores históricos reais de cada faixa em cada concurso) e o saldo
           acumulado ao longo do tempo.
+          {temPrecoTeto(codigoLoteria) &&
+            " Antes de 24/05/2015 não há tabela oficial de preços: o simulador usa R$ 2,50, o maior preço desse período, então o custo ali pode estar um pouco acima do real e o retorno, um pouco abaixo."}
         </p>
         <p>
           O resultado é quase sempre negativo — e isso é esperado. Como explicado no
           artigo sobre{" "}
           <a href="/dicas/retorno-ao-apostador" className="breadcrumb">
             retorno ao apostador
-          </a>, a Caixa destina aproximadamente 43% da arrecadação a prêmios, o que
-          significa que o apostador espera perder ~57% do que aposta no longo prazo.
+          </a>, a Caixa destina 43,79% da arrecadação a prêmios, e parte desse valor
+          vai para reservas de concursos especiais: mais da metade de cada real
+          apostado não volta como prêmio. O retorno de um jogo específico pode ficar
+          bem abaixo disso
+          {codigoLoteria === "megasena"
+            ? " — na Mega-Sena, a sena acumula em cerca de 4 de cada 5 concursos e o prêmio fica concentrado em poucos ganhadores."
+            : "."}
           O simulador transforma esse número abstrato em um resultado concreto com dados
           reais do histórico.
         </p>

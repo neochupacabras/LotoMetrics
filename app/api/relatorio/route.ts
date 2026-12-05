@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { precoAtual } from "@/lib/precos-loteria";
 import { gerarRelatorioPdf, type DadosRelatorio, type JogoRelatorio, type ResumoLoteria } from "@/lib/relatorio-pdf";
 import pool from "@/lib/db";
 import { calcularIsPremium } from "@/lib/plano";
@@ -9,7 +10,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 // Preços por loteria
-const PRECO: Record<string, number> = { lotofacil: 3.0, megasena: 5.0 };
+// Preço vem de precoAtual (fonte única): a tabela digitada aqui ficou em
+// R$ 3,00 / R$ 5,00 depois do reajuste de 2025 (auditoria da Mega-Sena, MS-04).
 
 // Descrições de faixa
 const FAIXAS: Record<string, Record<number, string>> = {
@@ -149,7 +151,7 @@ export async function GET(request: Request) {
     const nomeLoteria = lc === "lotofacil" ? "Lotofácil" : "Mega-Sena";
     const concursos = concursosPorLoteria[lc] ?? [];
     const jogosDaLoteria = jogosRelatorio.filter(j => j.loteria === lc);
-    const preco = PRECO[lc] ?? 3.0;
+    const preco = precoAtual(lc);
     const totalJogos = jogosDaLoteria.length;
     const totalGasto = concursos.length * preco * totalJogos;
     const totalGanho = jogosDaLoteria.reduce((s, j) => s + j.ganhoTotal, 0);

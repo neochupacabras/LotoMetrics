@@ -186,8 +186,12 @@ function CardsResumo({ r, cor }: { r: ResultadoSimulacao; cor?: string }) {
       </div>
       <div className="simulador-hist-card cartao-elevado">
         <span className="simulador-hist-card-rotulo">Retorno</span>
-        <span className="simulador-hist-card-valor">{r.retornoPct.toFixed(1)}%</span>
-        <span className="simulador-hist-card-detalhe">média teórica: ~43%</span>
+        <span className="simulador-hist-card-valor">{r.retornoPct.toFixed(1).replace(".", ",")}%</span>
+        <span className="simulador-hist-card-detalhe">
+          {r.retornoReferenciaPct !== null
+            ? `média de todos os jogos: ${r.retornoReferenciaPct.toFixed(1).replace(".", ",")}%`
+            : "do valor gasto"}
+        </span>
       </div>
     </div>
   );
@@ -641,9 +645,25 @@ export default function SimuladorHistoricoClient({
               ? "teria fechado no positivo"
               : "teria perdido dinheiro"}: saldo final de{" "}
             <strong>{formatarReaisSimples(resultado.saldoFinal)}</strong> — um retorno de{" "}
-            <strong>{resultado.retornoPct.toFixed(1)}%</strong> do que foi gasto,{" "}
-            {resultado.retornoPct >= 43 ? "acima" : "abaixo"} da média histórica de ~43% pra
-            qualquer combinação.
+            <strong>{resultado.retornoPct.toFixed(1).replace(".", ",")}%</strong> do que foi gasto.
+            {resultado.retornoReferenciaPct !== null && (
+              <>
+                {" "}Na média de todas as combinações possíveis, no mesmo período e
+                com o mesmo preço, o retorno foi de{" "}
+                <strong>{resultado.retornoReferenciaPct.toFixed(1).replace(".", ",")}%</strong> — o seu
+                jogo ficou{" "}
+                {Math.abs(resultado.retornoPct - resultado.retornoReferenciaPct) < 0.5
+                  ? "praticamente na média"
+                  : resultado.retornoPct > resultado.retornoReferenciaPct
+                    ? "acima da média"
+                    : "abaixo da média"}
+                .
+              </>
+            )}{" "}
+            Os 43,79% da arrecadação que a Caixa destina a prêmios não são o retorno
+            esperado de um jogo: parte desse valor vai para reservas de concursos
+            especiais e, nas loterias que acumulam, o prêmio principal fica concentrado
+            em poucos concursos.
           </InsightCallout>
 
           <CardsResumo r={resultado} />

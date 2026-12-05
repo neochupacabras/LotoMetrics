@@ -119,60 +119,54 @@ export function probabilidadeAoMenosK(n: number, m: number, b: number, k: number
 // ── Probabilidades de acúmulo ─────────────────────────────────────────────────
 
 // Parâmetros estruturais das loterias (fonte: Caixa). Preços conferidos nas
-// páginas oficiais em 10/11/2026 (reajuste de julho de 2025).
+// páginas oficiais em 10/11/2026 (reajuste de julho de 2025). `precoAposta`
+// é a fonte única do preço atual (lido por precoAtual em precos-loteria.ts).
+// O campo percFaixa1 (sem uso; 35,65% na Mega-Sena, diferente da regra de
+// 40% de 43,79%) foi removido (auditoria da Mega-Sena, MS-11).
 export const PARAMS_LOTERIA = {
   lotofacil: {
     n: 25, m: 15,                    // universo e sorteadas
-    percFaixa1: 0.35,                // % da arrecadação para a faixa 1
     precoAposta: 3.50,              // preço base (15 dezenas)
     ticketsMedios: 60_000_000,       // estimativa de apostas por concurso
   },
   megasena: {
     n: 60, m: 6,
-    percFaixa1: 0.3565,
     precoAposta: 6.00,               // reajuste da Caixa em 2025 (era 5,00)
     ticketsMedios: 80_000_000,
   },
   quina: {
     n: 80, m: 5,
-    percFaixa1: 0.35,
     precoAposta: 3.00,
     ticketsMedios: 40_000_000,
   },
   lotomania: {
     n: 100, m: 20,                   // apostador marca 50 de 100, mas sorteia 20
-    percFaixa1: 0.35,
     precoAposta: 3.00,
     ticketsMedios: 15_000_000,
   },
   diadesorte: {
     n: 31, m: 7,
-    percFaixa1: 0.35,
     precoAposta: 2.50,
     ticketsMedios: 8_000_000,
   },
   maismilionaria: {
     n: 50, m: 6,   // 6 dezenas de 1-50 + 2 trevos de 1-6 (tratados separadamente)
-    percFaixa1: 0.35,
     precoAposta: 6.00,
     ticketsMedios: 25_000_000,
   },
   timemania: {
     n: 80, m: 7,
-    percFaixa1: 0.35,
     precoAposta: 3.50,
     ticketsMedios: 10_000_000,
   },
   duplasena: {
     n: 50, m: 6,  // dois sorteios independentes de 6 dezenas de 1-50
-    percFaixa1: 0.35,
     precoAposta: 3.00,
     ticketsMedios: 6_000_000,
   },
   supersete: {
     // 7 colunas de 0-9: 10^7 = 10.000.000 combinações possíveis
     n: 10, m: 7,
-    percFaixa1: 0.35,
     precoAposta: 3.00,
     ticketsMedios: 5_000_000,
   },

@@ -6,7 +6,7 @@ import BotaoCopiar from "./BotaoCopiar";
 import Link from "next/link";
 import { gerarJogo, gerarJogoSuperSete, amostrarSubconjunto, ResultadoGeracao } from "@/lib/gerar-jogo";
 import { DadosGerador } from "@/lib/gerador";
-import { formatarDezena } from "@/lib/format";
+import { formatarDezena, maxDezenasAposta } from "@/lib/format";
 import { analisar } from "@/lib/analisador";
 import { usePlanoUsuario } from "@/components/auth/PlanoUsuarioProvider";
 
@@ -21,7 +21,6 @@ function fraseLeitura(tipicas: number): string {
 }
 
 const QTD_JOGOS_MAX = 10;
-const QTD_EXTRA_DEZENAS_MAX = 5;
 
 // Preset usado no "Modo simples" — testado isoladamente (500/500 de
 // sucesso) antes de virar o padrão. Mantido como constante nomeada para
@@ -342,7 +341,7 @@ export default function GeradorClient({
                 id="qtdDezenas"
                 type="number"
                 min={qtdDezenasPadrao}
-                max={Math.min(dezenaMax, qtdDezenasPadrao + QTD_EXTRA_DEZENAS_MAX)}
+                max={Math.min(dezenaMax - dezenaMin + 1, maxDezenasAposta(codigoLoteria, qtdDezenasPadrao))}
                 value={qtdDezenas}
                 onChange={(e) => setQtdDezenas(Number(e.target.value))}
               />
