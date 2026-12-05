@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { faixaSomaComum } from "./soma-faixas";
 import {
   getAtraso,
   getCiclos,
@@ -77,15 +78,7 @@ async function calcularDadosGerador(loteriaId: number): Promise<DadosGerador> {
     ? { pares: paresImpares[0].pares, impares: paresImpares[0].impares }
     : { pares: 0, impares: 0 };
 
-  const bucketsOrdenados = [...soma.histograma].sort((a, b) => b.ocorrencias - a.ocorrencias);
-  const topBuckets = bucketsOrdenados.slice(0, 3);
-  const somaFaixaComum =
-    topBuckets.length > 0
-      ? {
-          min: Math.min(...topBuckets.map((b) => b.faixaInicio)),
-          max: Math.max(...topBuckets.map((b) => b.faixaFim)),
-        }
-      : { min: 0, max: 9999 };
+  const somaFaixaComum = faixaSomaComum(soma.histograma);
 
   return {
     maisAtrasadas,

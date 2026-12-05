@@ -16,7 +16,7 @@ import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 import FaqItem from "@/components/FaqItem";
 import { SoParaFree, TextoPorPlano } from "@/components/PorPlano";
 import { LIMITE_HISTORICO_FREE } from "@/lib/simulador-plano";
-import { ERAS_PRECO } from "@/lib/precos-loteria";
+import { ERAS_PRECO, temPrecoTeto } from "@/lib/precos-loteria";
 
 // Jogo e trevos do link compartilhado (?jogo=05-12-23-34-41-60&t=1-4): só
 // dígitos e separadores; o campo do simulador e a rota do card validam o resto.
@@ -207,6 +207,8 @@ export default async function SimuladorPage({
           ), quais prêmios teria ganho
           (usando os valores históricos reais de cada faixa em cada concurso) e o saldo
           acumulado ao longo do tempo.
+          {temPrecoTeto(codigoLoteria) &&
+            " Antes de 24/05/2015 não há tabela oficial de preços: o simulador usa R$ 2,50, o maior preço desse período, então o custo ali pode estar um pouco acima do real e o retorno, um pouco abaixo."}
         </p>
         <p>
           O resultado é quase sempre negativo — e isso é esperado. Como explicado no

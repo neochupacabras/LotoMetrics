@@ -6,6 +6,7 @@ import { getLoteriaPorCodigo, getDrawsParaSimulacao, getMapaFaixasPorAcertos, Co
 import { isCodigoLoteriaValido, qtdDezenasAposta } from "@/lib/format";
 import { pontuarDraw } from "@/lib/simulador-pontuacao";
 import { precoAtual, precoApostaNoConcurso } from "@/lib/precos-loteria";
+import { retornoMedioReferencia } from "@/lib/simulador-referencia";
 import { logToolEvent } from "@/lib/telemetry";
 import { getPlanoPremium } from "@/lib/plano";
 import { limiteHistoricoPorPlano, recortarHistorico, ERRO_COMPARADOR_PREMIUM, LIMITE_HISTORICO_FREE } from "@/lib/simulador-plano";
@@ -22,6 +23,10 @@ export interface ResultadoSimulacao {
   totalGanho: number;
   saldoFinal: number;
   retornoPct: number;
+  // Retorno médio (%) de todas as combinações possíveis no mesmo período e
+  // com o mesmo preço por concurso (lib/simulador-referencia.ts). Substitui
+  // a referência fixa de "~43%" (auditoria da Mega-Sena, MS-13).
+  retornoReferenciaPct: number | null;
   // Drawdown: pior sequência sem prêmio
   drawdown: {
     maiorSeca: number;
@@ -246,6 +251,13 @@ async function simularHistoricoInterno(
 
   totalGasto = Math.round(totalGasto * 100) / 100;
 
+  const retornoReferenciaPct = retornoMedioReferencia(
+    draws,
+    contexto,
+    { universo: loteria.dezenaMax - loteria.dezenaMin + 1, sorteadas: loteria.qtdDezenasSorteadas, aposta: qtdAposta },
+    (numero) => precoApostaNoConcurso(codigoLoteria, numero)
+  );
+
   const porFaixa = Array.from(porFaixaMap.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([faixa, { descricao, qtd, ganhoTotal }]) => ({ faixa, descricao, qtd, ganhoTotal }));
@@ -264,6 +276,7 @@ async function simularHistoricoInterno(
     totalGanho,
     saldoFinal: saldoCumulativo,
     retornoPct: totalGasto > 0 ? (totalGanho / totalGasto) * 100 : 0,
+    retornoReferenciaPct,
     drawdown: {
       maiorSeca,
       custoMaiorSeca: Math.round(custoMaiorSeca * 100) / 100,
@@ -393,6 +406,15 @@ async function compararJogosInterno(
 
   totalGasto = Math.round(totalGasto * 100) / 100;
 
+  // A referência não depende do jogo; o contexto só muda os trevos da
+  // +Milionária, e a referência considera um par de trevos qualquer.
+  const retornoReferenciaPct = retornoMedioReferencia(
+    draws,
+    contextoA,
+    { universo: loteria.dezenaMax - loteria.dezenaMin + 1, sorteadas: loteria.qtdDezenasSorteadas, aposta: n },
+    (numero) => precoApostaNoConcurso(codigoLoteria, numero)
+  );
+
   function montarResultado(
     dezenas: number[],
     ganho: number,
@@ -412,6 +434,7 @@ async function compararJogosInterno(
       totalGanho: ganho,
       saldoFinal,
       retornoPct: totalGasto > 0 ? (ganho / totalGasto) * 100 : 0,
+      retornoReferenciaPct,
       porFaixa: Array.from(faixaMap.entries())
         .sort((a, b) => a[0] - b[0])
         .map(([faixa, { descricao, qtd, ganhoTotal }]) => ({ faixa, descricao, qtd, ganhoTotal })),

@@ -1,8 +1,14 @@
 // Auditoria Mega-Sena — gerador de jogos (lib/gerar-jogo.ts) e Data da sorte.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { maxDezenasAposta } from "@/lib/format";
+import { faixaSomaComum } from "@/lib/soma-faixas";
 import { gerarJogo, gerarJogoDaData, amostrarSubconjunto } from "@/lib/gerar-jogo";
 import { ehPrimo, ehFibonacci } from "@/lib/classificacao";
 import * as R from "./referencia";
+
+const raiz = path.resolve(__dirname, "../../..");
 
 const BASE = { dezenaMin: 1, dezenaMax: 60 };
 
@@ -111,13 +117,30 @@ describe("gerarJogoDaData — Data da sorte", () => {
 });
 
 describe("telas do gerador e de probabilidades", () => {
-  // MS-16: QTD_EXTRA_DEZENAS_MAX = 5 (GeradorClient e ProbabilidadesClient)
-  // limita a Mega-Sena a 6 + 5 = 11 dezenas; o máximo oficial é 20. A
-  // constante não é exportada; ao corrigir, expor o máximo por loteria e
-  // testar max('megasena') === 20.
-  it.todo("MS-16: Gerador e Probabilidades aceitam até 20 dezenas na Mega-Sena");
-  // MS-19: a faixa de soma "mais comum" junta as 3 maiores faixas de 10 pelo
-  // mínimo e máximo (170–209), incluindo 190–199, que não está entre as 3.
-  // prepararDadosGerador depende do banco; extrair a regra para testar.
-  it.todo("MS-19: faixa de soma comum só contém faixas que estão entre as mais comuns");
+  // MS-16 (corrigido na Etapa 2): QTD_EXTRA_DEZENAS_MAX = 5 limitava a
+  // Mega-Sena a 11 dezenas; agora o máximo vem de maxDezenasAposta.
+  it("MS-16: Gerador e Probabilidades aceitam até 20 dezenas na Mega-Sena", () => {
+    expect(maxDezenasAposta("megasena", 6)).toBe(20);
+    expect(maxDezenasAposta("lotofacil", 15)).toBe(20);
+    for (const arq of ["components/GeradorClient.tsx", "components/ProbabilidadesClient.tsx"]) {
+      const fonte = readFileSync(path.join(raiz, arq), "utf8");
+      expect(fonte, arq).toContain("maxDezenasAposta(codigoLoteria, qtdDezenasPadrao)");
+      expect(fonte, arq).not.toContain("QTD_EXTRA_DEZENAS_MAX");
+    }
+    // MS-07: a calculadora de probabilidade usa a mesma regra (antes 6–60).
+    const calc = readFileSync(path.join(raiz, "app/calculadoras/probabilidade-loteria/CalcClient.tsx"), "utf8");
+    expect(calc).toContain("DEZENAS_APOSTA_MAX[lot.codigo]");
+    const r = gerarJogo({ ...BASE, qtdDezenas: 20 });
+    expect(r.dezenas).toHaveLength(20);
+    expect(new Set(r.dezenas).size).toBe(20);
+  });
+  // MS-19 (corrigido na Etapa 2): a faixa comum juntava as 3 maiores faixas
+  // pelo mínimo e máximo. Com o histograma real da Mega-Sena (até o 3084:
+  // 180, 200 e 170 as maiores), a regra nova só junta faixas vizinhas.
+  it("MS-19: faixa de soma comum só contém faixas que estão entre as mais comuns", () => {
+    const f = (ini: number, oc: number) => ({ faixaInicio: ini, faixaFim: ini + 9, ocorrencias: oc });
+    const faixa = faixaSomaComum([f(160, 200), f(170, 300), f(180, 330), f(190, 280), f(200, 310)]);
+    expect(faixa.max - faixa.min + 1).toBe(30);
+    expect(faixa).toEqual({ min: 170, max: 199 });
+  });
 });

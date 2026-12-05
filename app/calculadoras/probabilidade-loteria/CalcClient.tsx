@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
+import { DEZENAS_APOSTA_MAX } from "@/lib/format";
 
 const LOTERIAS = [
   // max: maior aposta permitida pela regra oficial (Lotofácil: 15 a 20 dezenas;
@@ -56,7 +57,9 @@ export function CalcProbLoteria() {
   const [qtdDezenas, setQtdDezenas] = useState(LOTERIAS[0].k.toString());
 
   const lot = LOTERIAS[lotIdx];
-  const maxAposta = "max" in lot && typeof lot.max === "number" ? lot.max : lot.n;
+  // Máximo pela regra oficial (lib/format.ts); antes a Mega-Sena aceitava
+  // até 60 dezenas (auditoria da Mega-Sena, MS-07).
+  const maxAposta = DEZENAS_APOSTA_MAX[lot.codigo] ?? ("max" in lot && typeof lot.max === "number" ? lot.max : lot.n);
   const qd = Math.max(lot.k, Math.min(maxAposta, parseInt(qtdDezenas) || lot.k));
 
   const tabela = useMemo(() => {

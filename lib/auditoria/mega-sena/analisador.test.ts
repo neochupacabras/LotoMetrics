@@ -41,9 +41,9 @@ describe("Analisador — tabelas por categoria x hipergeométrica", () => {
     }
   });
 
-  // MS-01: pontas erradas na tabela fixa DIST_MC_MS (0 → 0,02% e 6 → 2,52%;
-  // exatos 1,81% e 0,75%).
-  it.fails("MS-01: moldura com 0 e com 6 dezenas confere com a hipergeométrica", () => {
+  // MS-01 (corrigido na Etapa 2): a tabela fixa DIST_MC_MS tinha as pontas
+  // erradas (0 → 0,02% e 6 → 2,52%; exatos 1,81% e 0,75%).
+  it("MS-01: moldura com 0 e com 6 dezenas confere com a hipergeométrica", () => {
     for (const x of [0, 6]) {
       const r = analisarMS(jogoCom(R.MOLDURA_10X6, x));
       expect(Math.abs(r.molduraCentro.pct - pctRef(28, x))).toBeLessThanOrEqual(0.01);
@@ -86,18 +86,18 @@ describe("Analisador — enumeração completa das 50.063.860 combinações", ()
     expect(s2 / n - media * media).toBeCloseTo((6 * ((60 * 60 - 1) / 12) * 54) / 59, 6);
   });
 
-  it("percentil da soma (CDF fixa) confere com a enumeração em todas as 325 somas (≤ 0,06 p.p.)", () => {
+  it("percentil da soma confere com a enumeração em todas as 325 somas (≤ 1e-9 p.p.)", () => {
     let acumulado = 0;
     for (let s = 21; s <= 345; s++) {
       acumulado += somas.get(s) ?? 0;
       const jogo = jogoComSoma(s);
       const r = analisarMS(jogo);
       expect(r.soma.valor).toBe(s);
-      expect(Math.abs(r.soma.percentil - (100 * acumulado) / total)).toBeLessThanOrEqual(0.06);
+      expect(Math.abs(r.soma.percentil - (100 * acumulado) / total)).toBeLessThanOrEqual(1e-9);
     }
   });
 
-  it("maior sequência: tabela fixa confere com a enumeração (≤ 0,1 p.p.)", () => {
+  it("maior sequência: confere com a enumeração (≤ 0,1 p.p.)", () => {
     for (let k = 1; k <= 6; k++) {
       const jogo = jogoComCorrida(k);
       const r = analisarMS(jogo);
@@ -106,27 +106,34 @@ describe("Analisador — enumeração completa das 50.063.860 combinações", ()
     }
   });
 
-  // MS-22: a tabela fixa tem 1 casa decimal, mas duas células não são o
-  // arredondamento do valor exato: 2 seguidas = 38,8% (exato 38,883% → 38,9)
-  // e 3 seguidas = 3,1% (exato 3,042% → 3,0).
-  it.fails("MS-22: maior sequência arredondada corretamente (erro ≤ 0,05 p.p.)", () => {
+  // MS-22 (corrigido na Etapa 2): a tabela fixa tinha 2 seguidas = 38,8%
+  // (exato 38,883%) e 3 seguidas = 3,1% (exato 3,042%). Agora é calculada.
+  it("MS-22: maior sequência = enumeração (erro ≤ 1e-9 p.p.)", () => {
     for (let k = 1; k <= 6; k++) {
       const r = analisarMS(jogoComCorrida(k));
-      expect(Math.abs(r.sequencias.pct - (100 * (corridas.get(k) ?? 0)) / total)).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(r.sequencias.pct - (100 * (corridas.get(k) ?? 0)) / total)).toBeLessThanOrEqual(1e-9);
     }
   });
 
-  // MS-02: a "centralidade" da soma é exibida como "% das combinações
-  // possíveis". Soma 183 sai como 99,0%; o certo, para a faixa 180–189, é
-  // 9,55% (a Lotofácil já foi corrigida no LF-16, com faixas de 10).
-  it.fails("MS-02: soma.pct = % das combinações com soma na mesma faixa de 10", () => {
+  // MS-02 (corrigido na Etapa 2): a "centralidade" da soma era exibida como
+  // "% das combinações possíveis" (soma 183 → 99,0%). Agora é o % exato da
+  // faixa da soma. Na Mega-Sena a faixa tem 20 (com 10, a faixa mais comum,
+  // 180–189, teria 9,55% e sairia "Incomum").
+  it("MS-02: soma.pct = % das combinações com soma na mesma faixa de 20", () => {
     for (const s of [120, 183, 250]) {
-      const ini = Math.floor(s / 10) * 10;
-      let naFaixa = 0;
-      for (let x = ini; x <= ini + 9; x++) naFaixa += somas.get(x) ?? 0;
       const r = analisarMS(jogoComSoma(s));
-      expect(Math.abs(r.soma.pct - (100 * naFaixa) / total)).toBeLessThanOrEqual(0.05);
+      const ini = Math.floor(s / 20) * 20;
+      expect(r.soma.faixaInicio).toBe(ini);
+      expect(r.soma.faixaFim).toBe(ini + 19);
+      let naFaixa = 0;
+      for (let x = ini; x <= ini + 19; x++) naFaixa += somas.get(x) ?? 0;
+      expect(Math.abs(r.soma.pct - (100 * naFaixa) / total)).toBeLessThanOrEqual(1e-9);
     }
+    // A soma mais comum não pode sair como "Incomum" nem como 99%.
+    const r183 = analisarMS(jogoComSoma(183));
+    expect(r183.soma.pct).toBeGreaterThan(10);
+    expect(r183.soma.pct).toBeLessThan(20);
+    expect(r183.soma.label).toBe("Comum");
   });
 });
 

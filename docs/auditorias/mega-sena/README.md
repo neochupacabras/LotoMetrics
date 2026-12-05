@@ -24,7 +24,8 @@ Lotofácil), branch `auditoria/mega-sena`, worktree
 | `06-problemas-encontrados.md` | Registro de problemas | Final (37 itens) |
 | `07-plano-de-correcao.md` | Plano priorizado | Fase 6 concluída |
 | `08-relatorio-final.md` | Relatório final | Fase 6 concluída |
-| `09-correcoes-etapa1.md` | Correções de texto (Etapa 1) | Concluída, aguardando PR |
+| `09-correcoes-etapa1.md` | Correções de texto (Etapa 1) | Concluída (PR #74) |
+| `10-correcoes-etapa2.md` | Correções de cálculo (Etapa 2) | Concluída, aguardando PR |
 
 ## Fase 1 — o que foi feito (11/11/2026)
 
@@ -89,11 +90,19 @@ Branch `fix/mega-sena-textos`. 13 itens corrigidos, MS-13 só no texto e 3
 achados novos (MS-38 a MS-40), também corrigidos. Testes de conteúdo em
 `lib/auditoria/mega-sena/textos.test.ts`. Ver `09-correcoes-etapa1.md`.
 
+## Etapa 2 — cálculos (12/11/2026)
+
+Branch `fix/mega-sena-calculos`. Analisador calculado para todas as
+loterias (MS-01, MS-02, MS-22 e o achado MS-41: tabelas das outras 7 em
+fração), preço por período da Mega-Sena (MS-03, teto antes de 2015),
+referência de retorno do simulador (MS-13), máximo de dezenas (MS-16,
+MS-07), preço único (MS-04, MS-11), faixa e histograma da soma (MS-19,
+MS-36). Ver `10-correcoes-etapa2.md`.
+
 ## Próximos passos (dependem de autorização)
 
-1. Etapa 0 do plano: confirmar a grade do volante, os preços históricos e a
-   regra do imposto.
-2. Etapa 2 (cálculos), num PR.
+1. Etapa 0 do plano: confirmar a grade do volante, os preços antes de 2015
+   e a regra do imposto.
 3. Etapa 3: decisões sobre Destaques, Equilíbrio, Projeção, grade e
    fechamentos mínimos.
 4. Fase 3 (conferência do histórico com a Caixa), se desejado.

@@ -1,13 +1,14 @@
 "use client";
 import { useState, useMemo } from "react";
+import { precoAtual } from "@/lib/precos-loteria";
 
 function fmtBRL(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 4 });
 }
 
 const EXEMPLOS = [
-  { label: "Mega-Sena (sena)", custo: 6, premio: 50_000_000, umEm: 50_063_860 },
-  { label: "Lotofácil (só 15 pontos)", custo: 3.5, premio: 1_500_000, umEm: 3_268_760 },
+  { label: "Mega-Sena (sena)", custo: precoAtual("megasena"), premio: 50_000_000, umEm: 50_063_860 },
+  { label: "Lotofácil (só 15 pontos)", custo: precoAtual("lotofacil"), premio: 1_500_000, umEm: 3_268_760 },
   { label: "Aposta com amigo 50/50", custo: 20, premio: 40, umEm: 2 },
 ];
 

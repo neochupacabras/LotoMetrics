@@ -1,3 +1,4 @@
+import { preencherFaixasVazias } from "./soma-faixas";
 import pool from "./db";
 
 // ---------- Frequência ----------
@@ -260,11 +261,14 @@ export async function getSoma(
     : null;
   return {
     estatisticas,
-    histograma: histRows.map((r) => ({
-      faixaInicio: Number(r.faixa_inicio),
-      faixaFim: Number(r.faixa_fim),
-      ocorrencias: Number(r.ocorrencias),
-    })),
+    // Com as faixas vazias entre a menor e a maior soma (MS-36).
+    histograma: preencherFaixasVazias(
+      histRows.map((r) => ({
+        faixaInicio: Number(r.faixa_inicio),
+        faixaFim: Number(r.faixa_fim),
+        ocorrencias: Number(r.ocorrencias),
+      }))
+    ),
   };
 }
 

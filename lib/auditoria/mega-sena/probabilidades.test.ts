@@ -6,7 +6,10 @@
 // Convenção: `it.fails` = problema comprovado, ainda não corrigido (o teste
 // passa enquanto o erro existir; quem corrigir troca por `it`).
 // `it.todo` = depende de decisão ou de código que ainda não é testável.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { precoApostaNoConcurso, precoAtual } from "@/lib/precos-loteria";
 import {
   binomial,
   calcularProbabilidades,
@@ -30,6 +33,8 @@ import { qtdDezenasAposta } from "@/lib/format";
 import { CONCURSOS_VIRADA, PRECO_APOSTA_SIMPLES, tabelaApostas, anoDaEdicao } from "@/lib/mega-da-virada";
 import { qtdSorteiosPorSemana } from "@/lib/calendario";
 import * as R from "./referencia";
+
+const raiz = path.resolve(__dirname, "../../..");
 
 describe("referência (sanidade da implementação independente)", () => {
   it("C(60,6) = 50.063.860", () => {
@@ -82,9 +87,20 @@ describe("parâmetros da Mega-Sena no código", () => {
   // MS-04: os relatórios em PDF têm o preço fixo em R$ 5,00. A constante
   // fica dentro da rota (não exportada); ao corrigir, extrair o preço para
   // precoAtual() e testar aqui.
-  it.todo("MS-04: relatório PDF usa precoAtual('megasena') (R$ 6,00), não R$ 5,00");
+  it("MS-04: relatórios PDF leem precoAtual (sem tabela de preço própria)", () => {
+    for (const arq of ["app/api/relatorio/route.ts", "app/api/cron/relatorio/route.ts"]) {
+      const fonte = readFileSync(path.join(raiz, arq), "utf8");
+      expect(fonte, arq).toContain("precoAtual(lc)");
+      expect(fonte, arq).not.toMatch(/megasena: 5\.0/);
+    }
+  });
   // MS-11: preço repetido em PARAMS_LOTERIA, PRECO_APOSTA_SIMPLES, calculadoras e relatórios.
-  it.todo("MS-11: uma única fonte para o preço da Mega-Sena");
+  it("MS-11: uma única fonte para o preço da Mega-Sena", () => {
+    expect(precoAtual("megasena")).toBe(R.PRECO_ATUAL);
+    expect(PRECO_APOSTA_SIMPLES).toBe(precoAtual("megasena"));
+    expect(precoApostaNoConcurso("megasena", 999_999)).toBe(precoAtual("megasena"));
+    expect("percFaixa1" in PARAMS_LOTERIA.megasena).toBe(false);
+  });
 });
 
 describe("binomial() e calcularProbabilidades()", () => {

@@ -4,9 +4,8 @@ import { useState } from "react";
 import { calcularProbabilidades, FaixaProbabilidade } from "@/lib/probabilidades";
 import { qtdSorteiosPorSemana } from "@/lib/calendario";
 import InsightCallout from "./InsightCallout";
-import { formatarUmEm } from "@/lib/format";
+import { formatarUmEm, maxDezenasAposta } from "@/lib/format";
 
-const QTD_EXTRA_DEZENAS_MAX = 5;
 
 export default function ProbabilidadesClient({
   codigoLoteria,
@@ -69,7 +68,7 @@ export default function ProbabilidadesClient({
           id="qtdApostada"
           type="number"
           min={qtdDezenasPadrao}
-          max={Math.min(universoTotal, qtdDezenasPadrao + QTD_EXTRA_DEZENAS_MAX)}
+          max={Math.min(universoTotal, maxDezenasAposta(codigoLoteria, qtdDezenasPadrao))}
           value={qtdApostada}
           onChange={(e) => setQtdApostada(Number(e.target.value))}
         />
