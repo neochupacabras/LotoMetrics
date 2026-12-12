@@ -155,8 +155,10 @@ export function amostrarSubconjunto(pool: number[], qtd: number, excluir: number
 
 // PRNG determinístico (mulberry32) — mesma seed sempre produz a mesma
 // sequência. Usado pelo "jogo da data especial": a mesma data sempre gera
-// o mesmo jogo, em vez de um resultado novo a cada clique.
-function criarGeradorComSeed(seed: number): () => number {
+// o mesmo jogo, em vez de um resultado novo a cada clique. Também usado
+// pelos simuladores de /matematica no 1º render: servidor e navegador
+// precisam sortear a mesma coisa, senão o React acusa erro de hidratação.
+export function criarGeradorComSeed(seed: number): () => number {
   let a = seed >>> 0;
   return function () {
     a |= 0;
