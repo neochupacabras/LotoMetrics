@@ -65,9 +65,13 @@ const ERROS_TRANSITORIOS = [
   "ETIMEDOUT",
   "remaining connection slots",
   "too many connections",
+  // Supavisor (pooler do Supabase) sem conseguir falar com o Postgres:
+  // "Failed to connect to database: {:error, :timeout}". Momentâneo — a
+  // página de resultado caía na 1ª tentativa (LOTOANALITICA-M, 04/12/2026).
+  "failed to connect to database",
 ];
 
-function ehErroTransitorio(err: unknown): boolean {
+export function ehErroTransitorio(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return ERROS_TRANSITORIOS.some((padrao) => msg.toLowerCase().includes(padrao.toLowerCase()));
 }
