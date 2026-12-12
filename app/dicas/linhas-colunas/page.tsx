@@ -191,9 +191,9 @@ export default function ArtigoLinhasColunasPage() {
           E na Mega-Sena?
         </h2>
         <p>
-          O volante da Mega-Sena é uma grade de 10 linhas por 6 colunas — cada linha
-          tem 6 dezenas (a linha 1 é 01 a 06, a linha 2 é 07 a 12...) e cada coluna
-          tem 10 dezenas (a coluna 1 é 01, 07, 13, 19... até 55). Com 6 dezenas
+          O volante da Mega-Sena é uma grade de 6 linhas por 10 colunas — cada linha
+          tem 10 dezenas (a linha 1 é 01 a 10, a linha 2 é 11 a 20...) e cada coluna
+          tem 6 dezenas (a coluna 1 é 01, 11, 21, 31, 41 e 51). Com 6 dezenas
           sorteadas de 60, as médias esperadas são bem diferentes da Lotofácil:
         </p>
         <div className="tabela-scroll">
@@ -210,31 +210,33 @@ export default function ArtigoLinhasColunasPage() {
               <tr>
                 <td>Dezenas por linha/coluna</td>
                 <td className="num">5</td>
-                <td className="num">6</td>
                 <td className="num">10</td>
+                <td className="num">6</td>
               </tr>
               <tr>
                 <td>Média por sorteio</td>
                 <td className="num">3,0</td>
-                <td className="num">0,6</td>
                 <td className="num">1,0</td>
+                <td className="num">0,6</td>
               </tr>
               <tr>
                 <td>% com nenhuma dezena</td>
                 <td className="num">0,47%</td>
+                <td className="num">31,7%</td>
                 <td className="num">51,6%</td>
-                <td className="num">11,7%</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Na Mega-Sena, a média de 0,6 por linha significa que, em cada sorteio, mais
-          da metade das 10 linhas não terá nenhuma das 6 dezenas sorteadas — o que é
+          Na Mega-Sena, a média de 0,6 por coluna significa que, em cada sorteio, cerca
+          de metade das 10 colunas não terá nenhuma das 6 dezenas sorteadas — o que é
           esperado, já que só 10% das dezenas saem por vez. O resultado mais comum por
-          linha é 0 (51,6% das vezes) ou 1 dezena (37,9%). Uma linha inteira (6
-          dezenas) saindo no mesmo concurso aconteceria em menos de 0,001% dos
-          sorteios — na prática, nunca vista em todo o histórico da Mega-Sena.
+          coluna é 0 (51,6% das vezes) ou 1 dezena (37,9%). Nas linhas, de 10 dezenas
+          cada, o mais comum é 1 dezena (42,3%), e uma linha fica vazia em 31,7% dos
+          sorteios. Uma coluna inteira (as 6 dezenas sorteadas na mesma coluna)
+          aconteceria em 1 a cada 5 milhões de sorteios — na prática, nunca vista em
+          todo o histórico da Mega-Sena.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>

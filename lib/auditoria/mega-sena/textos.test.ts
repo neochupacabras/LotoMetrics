@@ -200,3 +200,20 @@ describe("MS-27, MS-08 — Virada e calculadora de valor esperado", () => {
     );
   });
 });
+
+// Etapa 3.4 (MS-06, MS-42): textos descrevem a grade 6×10 do volante oficial.
+describe("grade 6×10 da Mega-Sena nos textos (MS-06, MS-42)", () => {
+  const ler = (arq: string) => readFileSync(path.join(raiz, arq), "utf8");
+  it("artigos e Quiz não descrevem mais a grade 10×6", () => {
+    for (const arq of ["app/dicas/linhas-colunas/page.tsx", "app/dicas/moldura-centro/page.tsx", "components/QuizClient.tsx"]) {
+      const t = ler(arq);
+      expect(t, arq).not.toMatch(/10 linhas (por|×) 6/);
+      expect(t, arq).not.toMatch(/grade 10×6/);
+    }
+  });
+  it("MS-42: linha de 10 dezenas fica vazia em 31,7% (não 11,7%)", () => {
+    const t = ler("app/dicas/linhas-colunas/page.tsx");
+    expect(t).not.toContain("11,7%");
+    expect(t).toContain("31,7%");
+  });
+});

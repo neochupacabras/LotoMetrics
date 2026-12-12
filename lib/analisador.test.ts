@@ -4,7 +4,7 @@ import { analisar, distribuicoesDaLoteria, larguraFaixaSoma } from "./analisador
 // Faixa, grade e dezenas sorteadas de cada loteria (como no banco).
 const LOTERIAS: Record<string, [min: number, max: number, grid: number, sorteadas: number]> = {
   lotofacil: [1, 25, 5, 15],
-  megasena: [1, 60, 6, 6],
+  megasena: [1, 60, 10, 6],
   quina: [1, 80, 10, 5],
   lotomania: [0, 99, 10, 20],
   diadesorte: [1, 31, 7, 7],

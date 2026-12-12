@@ -192,14 +192,14 @@ export default function ArtigoMolduraCentroPage() {
           E na Mega-Sena? A proporção se inverte
         </h2>
         <p>
-          Na Mega-Sena, o volante organiza as 60 dezenas numa grade de 10 linhas por 6
-          colunas. Aplicando a mesma definição de moldura (primeira e última linha,
+          Na Mega-Sena, o volante organiza as 60 dezenas numa grade de 6 linhas por 10
+          colunas (01 a 10 na primeira linha, 51 a 60 na última). Aplicando a mesma definição de moldura (primeira e última linha,
           primeira e última coluna), o resultado é{" "}
           <strong>28 dezenas na moldura e 32 no centro</strong> — o centro é maior que
           a borda, ao contrário da Lotofácil.
         </p>
         <p>
-          Isso acontece porque a grade 10×6 é muito mais "comprida" que a 5×5: as
+          Isso acontece porque a grade 6×10 é muito mais "comprida" que a 5×5: as
           bordas representam proporcionalmente menos posições (28 de 60 = 47%) do que
           na grade quadrada da Lotofácil (16 de 25 = 64%). A distribuição esperada por
           concurso:

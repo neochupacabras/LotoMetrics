@@ -151,8 +151,8 @@ function gerarPares(min: number, max: number): Set<number> {
 }
 
 // Moldura = primeira e última linha e primeira e última coluna da grade.
-// A grade vem do banco (grid_colunas); a disposição oficial do volante da
-// Mega-Sena está em discussão (MS-06, Etapa 3).
+// A grade vem do banco (grid_colunas). Mega-Sena: 6 linhas × 10 colunas,
+// como o volante oficial (MS-06).
 function gerarMoldura(min: number, max: number, gridColunas: number): Set<number> {
   const s = new Set<number>();
   const total = max - min + 1;

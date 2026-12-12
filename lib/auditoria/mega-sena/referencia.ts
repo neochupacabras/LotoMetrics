@@ -42,9 +42,10 @@ export const PRIMOS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 5
 export const FIBONACCI = [1, 2, 3, 5, 8, 13, 21, 34, 55];
 export const MULTIPLOS_3 = UNIVERSO.filter((d) => d % 3 === 0);
 
-// Moldura da grade usada hoje pelo site (10 linhas × 6 colunas,
-// `grid_colunas = 6`). A grade do volante oficial está PENDENTE (MS-06):
-// se for 6 × 10, a moldura correta é MOLDURA_6X10. As duas têm 28 dezenas.
+// Moldura da grade 10 linhas × 6 colunas (`grid_colunas = 6`, usada pelo
+// site até a correção do MS-06) e da grade do volante oficial, 6 linhas × 10
+// colunas (confirmada com um volante físico em 04/12/2026). As duas têm 28
+// dezenas.
 export const MOLDURA_10X6 = [1, 2, 3, 4, 5, 6, 7, 12, 13, 18, 19, 24, 25, 30, 31, 36, 37, 42, 43, 48, 49, 54, 55, 56, 57, 58, 59, 60];
 export const MOLDURA_6X10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 30, 31, 40, 41, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60];
 
