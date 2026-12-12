@@ -7,7 +7,9 @@ import ProbabilidadesClient from "@/components/ProbabilidadesClient";
 import ProjecaoAcumuloCard from "@/components/ProjecaoAcumuloCard";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
-import { getLoteriaPorCodigo, getUltimoConcurso, getConcursosAcumulados } from "@/lib/queries";
+import {
+  getLoteriaPorCodigo, getUltimoConcurso, getConcursosAcumulados, getConcursosAcumuladosAntesDoUltimo,
+} from "@/lib/queries";
 import { FAIXAS_PREMIADAS, calcularProjecao, PARAMS_LOTERIA } from "@/lib/probabilidades";
 import { isCodigoLoteriaValido } from "@/lib/format";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
@@ -54,12 +56,21 @@ export default async function ProbabilidadesPage({
     ultimoConcurso = ultimo;
 
     if (ultimo) {
+      // Quando o último teve ganhador, a sequência antes dele vem do banco;
+      // senão é a sequência atual menos o próprio último.
+      const acumuladosAntesDoUltimo =
+        acumulados > 0 ? acumulados - 1 : await getConcursosAcumuladosAntesDoUltimo(loteria.id);
       projecao = calcularProjecao(
         codigoLoteria as keyof typeof PARAMS_LOTERIA,
         ultimo.valorAcumuladoProximo,
         ultimo.valorEstimadoProximo,
         ultimo.valorArrecadado,
-        acumulados
+        acumulados,
+        {
+          numeroProximo: ultimo.numero + 1,
+          acumuladosAntesDoUltimo,
+          dataProximo: ultimo.dataProximoConcurso,
+        }
       );
     }
   }

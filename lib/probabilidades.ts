@@ -132,7 +132,9 @@ export const PARAMS_LOTERIA = {
   megasena: {
     n: 60, m: 6,
     precoAposta: 6.00,               // reajuste da Caixa em 2025 (era 5,00)
-    ticketsMedios: 80_000_000,
+    // Mediana de apostas simples equivalentes (arrecadação ÷ preço) dos
+    // concursos desde 2024, sem a Virada; antes era 80 mi (MS-17).
+    ticketsMedios: 9_700_000,
   },
   quina: {
     n: 80, m: 5,
@@ -185,6 +187,10 @@ export interface ProjecaoAcumulo {
   // Cenários
   probGanhadorSeVenderMais: number;  // se vender 50% mais tickets
   probGanhadorSeVenderMenos: number; // se vender 50% menos tickets
+  // Contexto do próximo concurso (Mega-Sena; MS-05)
+  finalZeroOuCinco: boolean;         // concurso de final 0 ou 5 (recebe a reserva de 25%)
+  virada: boolean;                   // Mega da Virada: não acumula
+  calibrado: boolean;                // modelo ajustado aos concursos reais desta loteria
 }
 
 // Calcula a probabilidade de pelo menos 1 ganhador na faixa 1
@@ -204,25 +210,86 @@ export function estimarTickets(
   return Math.round(valorArrecadado / params.precoAposta);
 }
 
+// Calibração da Mega-Sena (auditoria, MS-05 e MS-17; script
+// docs/auditorias/mega-sena/evidencias/fase2/proj2.mjs, concursos 2016–2699,
+// validação nos concursos 2700–3084):
+// - CRESCIMENTO[k]: apostas de um concurso com k concursos acumulados antes
+//   dele, relativas a k = 0 (produto das razões medianas entre concursos
+//   seguidos). Até ~7 acumulados fica perto do antigo +20% por concurso;
+//   depois cresce mais rápido.
+// - FINAL_0_5: concursos de final 0 ou 5 vendem ~21% mais (recebem a
+//   reserva de 25% do prêmio), e o seguinte volta ao normal.
+// - COBERTURA: ganhadores observados ÷ esperados pelas apostas (0,93):
+//   arrecadação ÷ preço conta a tarifa do bolão e apostas repetidas.
+// Validação: P(ganhador) média 18,0% prevista x 14,4% observada (o modelo
+// antigo previa 29,3%); Brier 0,118 (antigo 0,149); erro mediano do volume
+// previsto 16%.
+export const CALIBRACAO_PROJECAO_MEGASENA = {
+  crescimento: [1, 1.234, 1.458, 1.681, 1.904, 2.247, 2.615, 2.984, 3.348, 3.486, 4.207, 5.257, 6.306],
+  fatorFinal05: 1.212,
+  cobertura: 0.932,
+} as const;
+
+export interface ContextoProjecao {
+  numeroProximo?: number;            // número do próximo concurso
+  acumuladosAntesDoUltimo?: number;  // concursos acumulados ANTES do último sorteado
+  dataProximo?: string | null;       // "AAAA-MM-DD"
+}
+
+// Fator de crescimento das apostas com k concursos acumulados antes.
+function crescimento(codigoLoteria: string, k: number): number {
+  if (codigoLoteria === "megasena") {
+    const t = CALIBRACAO_PROJECAO_MEGASENA.crescimento;
+    return t[Math.min(k, t.length - 1)];
+  }
+  // Outras loterias: regra antiga de +20% por concurso (máx. 5×), ainda
+  // sem calibração própria.
+  return Math.min(1 + k * 0.2, 5);
+}
+
 export function calcularProjecao(
   codigoLoteria: keyof typeof PARAMS_LOTERIA,
   valorAcumuladoProximo: number | null,
   valorEstimadoProximo: number | null,
   valorArrecadado: number | null,
-  concursosAcumulados: number
+  concursosAcumulados: number,
+  contexto: ContextoProjecao = {}
 ): ProjecaoAcumulo {
   const params = PARAMS_LOTERIA[codigoLoteria];
+  const ehMega = codigoLoteria === "megasena";
 
   // Probabilidade de 1 ticket ganhar a faixa 1
   const totalComb = binomial(params.n, params.m);
   const p = 1 / totalComb;
 
-  // Estimativa de tickets no próximo concurso
-  // Quando acumula, a arrecadação tende a crescer (mais interesse)
+  // Apostas do próximo concurso, a partir das do último. A arrecadação do
+  // último JÁ reflete os acúmulos que vieram antes dele: só o passo entre
+  // os dois entra no fator (antes, o fator inteiro era aplicado de novo e
+  // o volume era contado duas vezes — MS-17). `concursosAcumulados` é a
+  // sequência sem ganhador que termina no último concurso = acúmulos antes
+  // do próximo.
+  const kProximo = concursosAcumulados;
+  const kUltimo = contexto.acumuladosAntesDoUltimo ?? Math.max(concursosAcumulados - 1, 0);
+  const temArrecadacao = !!valorArrecadado && valorArrecadado > 0;
   const ticketsBase = estimarTickets(valorArrecadado, codigoLoteria);
-  // Fator de crescimento por acúmulo: cada concurso acumulado aumenta ~20% o interesse
-  const fatorAcumulo = Math.min(1 + concursosAcumulados * 0.20, 5);
-  const ticketsEstimados = Math.round(ticketsBase * fatorAcumulo);
+  let tickets = temArrecadacao
+    ? ticketsBase * (crescimento(codigoLoteria, kProximo) / crescimento(codigoLoteria, kUltimo))
+    : ticketsBase * crescimento(codigoLoteria, kProximo);
+
+  // Final 0 ou 5 (MS-05): só na Mega-Sena, que tem a regra e a calibração.
+  const numero = contexto.numeroProximo;
+  const finalZeroOuCinco = ehMega && numero !== undefined && numero % 5 === 0;
+  if (ehMega && numero !== undefined && temArrecadacao) {
+    const f = CALIBRACAO_PROJECAO_MEGASENA.fatorFinal05;
+    if (numero % 5 === 0) tickets *= f;
+    if ((numero - 1) % 5 === 0) tickets /= f;
+  }
+  const virada = ehMega && !!contexto.dataProximo && contexto.dataProximo.slice(5, 10) === "12-31";
+  const ticketsEstimados = Math.round(tickets);
+
+  // Apostas que de fato cobrem combinações diferentes (Mega-Sena: 0,93).
+  const cobertura = ehMega ? CALIBRACAO_PROJECAO_MEGASENA.cobertura : 1;
+  const prob = (t: number) => probAoMenosUmGanhador(p, Math.round(t * cobertura));
 
   const premioMinimo = valorAcumuladoProximo ?? 0;
   const premioEstimado = valorEstimadoProximo ?? premioMinimo;
@@ -231,10 +298,13 @@ export function calcularProjecao(
     premioEstimado,
     premioMinimo,
     probGanhadorUmTicket: p,
-    probAoMenosUmGanhador: probAoMenosUmGanhador(p, ticketsEstimados),
+    probAoMenosUmGanhador: prob(ticketsEstimados),
     ticketsEstimados,
     concursosAcumulados,
-    probGanhadorSeVenderMais: probAoMenosUmGanhador(p, Math.round(ticketsEstimados * 1.5)),
-    probGanhadorSeVenderMenos: probAoMenosUmGanhador(p, Math.round(ticketsEstimados * 0.5)),
+    probGanhadorSeVenderMais: prob(ticketsEstimados * 1.5),
+    probGanhadorSeVenderMenos: prob(ticketsEstimados * 0.5),
+    finalZeroOuCinco,
+    virada,
+    calibrado: ehMega,
   };
 }

@@ -23,8 +23,8 @@ C = componente compartilhado.
 | MS-01 | MÉDIO | Corrigido (Etapa 2) | P | Analisador | `lib/analisador.ts:90` | Tabela da moldura com pontas erradas: 0 → 0,02% (exato 1,81%); 6 → 2,52% (exato 0,75%) |
 | MS-15 | MÉDIO | Corrigido (Etapa 3.2) | R/P | Equilíbrio | `lib/equilibrio.ts:51-54, 109-112` | 84,7% das combinações são "típico", 0% "atípico"; nota 100 impossível (máx. 96, teto de 12% herdado da Lotofácil); pesos "calibrados" sem registro; moldura com peso 0 sem justificativa |
 | MS-16 | MÉDIO | Corrigido (Etapa 2) | P/C | Probabilidades, Gerador | `components/ProbabilidadesClient.tsx:9`, `components/GeradorClient.tsx:24` | `QTD_EXTRA_DEZENAS_MAX = 5` (15 + 5 = 20 na Lotofácil) limita a Mega-Sena a **11** dezenas; o máximo oficial é 20 |
-| MS-17 | MÉDIO | Comprovado | R/P | Projeção de acúmulo | `lib/probabilidades.ts:130-135, 203-245` | Superestima a chance de ganhador nos concursos normais (20,5% x 16,6% observados, ≈ 3,4 EP; 251 x 210 ganhadores); `ticketsMedios` 80 mi x 9,7 mi reais. O fator +20% confere até ~7 acumulados e subestima depois |
-| MS-05 | MÉDIO | Comprovado | R | Projeção de acúmulo | `lib/probabilidades.ts:213` | Ignora a regra de final 0 ou 5 (25% do bruto) e a reserva da Virada (15%); concursos de final 0/5 pagam mais (mediana R$ 81,5 mi x R$ 53,9 mi desde 2024) |
+| MS-17 | MÉDIO | Corrigido (Etapa 3.3) | R/P | Projeção de acúmulo | `lib/probabilidades.ts:130-135, 203-245` | Superestima a chance de ganhador nos concursos normais (20,5% x 16,6% observados, ≈ 3,4 EP; 251 x 210 ganhadores); `ticketsMedios` 80 mi x 9,7 mi reais. O fator +20% confere até ~7 acumulados e subestima depois |
+| MS-05 | MÉDIO | Corrigido (Etapa 3.3) | R | Projeção de acúmulo | `lib/probabilidades.ts:213` | Ignora a regra de final 0 ou 5 (25% do bruto) e a reserva da Virada (15%); concursos de final 0/5 pagam mais (mediana R$ 81,5 mi x R$ 53,9 mi desde 2024) |
 | MS-20 | MÉDIO | Comprovado | F | Fechamentos, Bolão | `lib/fechamento.ts`, `lib/bolao-opcoes.ts:46-67` | Garantias corretas, mas algoritmo guloso bem acima do ótimo: 12 números/garantia 5 = 226 jogos, o ótimo (Steiner S(5,6,12)) é 132 (R$ 1.356 x R$ 792); 16/5 = 1.420 x cota inferior 728. A ferramenta não diz que o fechamento não é mínimo |
 | MS-04 | MÉDIO | Corrigido (Etapa 2) | P | Relatórios PDF | `app/api/relatorio/route.ts:12`, `app/api/cron/relatorio/route.ts:20` | Preço fixo R$ 5,00 (atual R$ 6,00); Lotofácil em R$ 3,00 |
 | MS-06 | MÉDIO | Corrigido (Etapa 3.4; volante físico confirmado em 04/12/2026) | D/P | Moldura/centro, linhas/colunas, Heatmap, Analisador, Quiz, 2 artigos | banco `grid_colunas = 6`; `lib/analisador.ts:18-19` | Volante oficial e seletor do próprio site: 6 linhas × 10 colunas. Heatmap, moldura, linhas/colunas, Analisador, Quiz e `dicas/linhas-colunas` e `dicas/moldura-centro` usam 10 × 6. Ex.: o Analisador diz "2 na borda" para 10-20-30-35-40-48; no volante são 4. Os percentuais de distribuição da moldura não mudam (28 dezenas nas duas) |
@@ -77,6 +77,9 @@ Etapa 3.4 (04/12/2026): MS-06 corrigido (grade 6×10, migration no banco);
 Etapas 3.1 e 3.2 (12/12/2026): MS-14 e MS-15 corrigidos com a régua da
 cauda (decisão 0.4: "incomum" = cauda de até 2,5%). Ver
 `12-correcoes-etapa3-destaques-equilibrio.md`.
+
+Etapa 3.3 (12/12/2026): MS-05 e MS-17 corrigidos (projeção de um passo
+calibrada, final 0/5, Virada). Ver `13-correcoes-etapa3-projecao.md`.
 
 Registrado para outras auditorias (fora do escopo): Quiz "+Milionária 1 em
 238.360.656" (238.360.500); Quiz "Quina, 2 acertos ≈ 1 em 37" (35,6);
