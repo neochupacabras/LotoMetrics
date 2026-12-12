@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { analisar } from "@/lib/analisador";
 import { compararComHistorico, classificarJogo } from "@/lib/classificacao";
-import { pesosParaLoteria, qtdCriteriosEquilibrio } from "@/lib/equilibrio";
+import { avaliarEquilibrio, pesosParaLoteria, qtdCriteriosEquilibrio } from "@/lib/equilibrio";
+import { cauda, distribuicoesTipicidade, LIMIAR_INCOMUM_PCT } from "@/lib/tipicidade";
 import * as R from "./referencia";
 
 const pctRef = (K: number, x: number) => 100 * R.probCategoria(K, x);
@@ -138,11 +139,13 @@ describe("Analisador — enumeração completa das 50.063.860 combinações", ()
 });
 
 describe("Equilíbrio (lib/equilibrio.ts)", () => {
-  it("pesos da Mega-Sena somam 1; moldura com peso 0 (6 critérios)", () => {
+  // Etapa 3.2: pesos iguais e documentados; a moldura volta a contar (o
+  // peso 0 não tinha justificativa — MS-15).
+  it("pesos da Mega-Sena somam 1; 7 critérios com o mesmo peso", () => {
     const p = pesosParaLoteria("megasena");
     expect(Object.values(p).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12);
-    expect(p.moldura).toBe(0);
-    expect(qtdCriteriosEquilibrio("megasena")).toBe(6);
+    for (const v of Object.values(p)) expect(v).toBeCloseTo(1 / 7, 12);
+    expect(qtdCriteriosEquilibrio("megasena")).toBe(7);
   });
 
   // MS-15: o critério soma usa faixas de 10 e o teto de 12% herdado da
@@ -158,7 +161,16 @@ describe("Equilíbrio (lib/equilibrio.ts)", () => {
     expect(maior).toBeLessThan(0.12);
     expect(maior).toBeGreaterThan(0.09);
   });
-  it.todo("MS-15: a classificação distingue jogos (hoje 84,7% das combinações são 'típico' e nenhuma 'atípico')");
+  // Corrigido na Etapa 3.2: a nota agora vem da cauda de cada critério
+  // (lib/tipicidade.ts); a distribuição das classes é testada em
+  // lib/tipicidade.test.ts. Aqui, o caso-limite da premissa acima.
+  it("MS-15: a soma mais central dá 100 pontos no critério soma", () => {
+    const r = avaliarEquilibrio(
+      { codigo: "megasena", dezenaMin: 1, dezenaMax: 60, gridColunas: 10, sorteadas: 6 },
+      jogoComSoma(183)
+    );
+    expect(r.metricas.find((m) => m.nome === "Soma total")!.score).toBe(100);
+  });
 });
 
 describe("Destaques (lib/destaques.ts) — premissa do MS-14", () => {
@@ -181,7 +193,19 @@ describe("Destaques (lib/destaques.ts) — premissa do MS-14", () => {
       expect(r.percentualSoma!).toBeLessThan(15);
     }
   });
-  it.todo("MS-14: o limiar de 'resultado incomum' considera a granularidade de cada métrica (hoje 100% dos concursos)");
+  // Corrigido na Etapa 3.1: "incomum" passa a ser a cauda de até 2,5%
+  // (lib/tipicidade.ts), que não depende da largura da faixa. Somas no meio
+  // não são incomuns; só as pontas.
+  it("MS-14: pela cauda, só as somas das pontas são incomuns", () => {
+    const d = distribuicoesTipicidade({ codigo: "megasena", dezenaMin: 1, dezenaMax: 60, gridColunas: 10, sorteadas: 6 }).soma!;
+    expect(cauda(d, 183).pct).toBeGreaterThan(45);
+    expect(cauda(d, 140).pct).toBeGreaterThan(LIMIAR_INCOMUM_PCT);
+    expect(cauda(d, 100).pct).toBeLessThan(LIMIAR_INCOMUM_PCT);
+    expect(cauda(d, 266).pct).toBeLessThan(LIMIAR_INCOMUM_PCT);
+    let incomuns = 0;
+    for (const [s, p] of d) if (cauda(d, s).pct <= LIMIAR_INCOMUM_PCT) incomuns += p;
+    expect(incomuns).toBeLessThan(2 * LIMIAR_INCOMUM_PCT + 0.5);
+  });
 });
 
 // ── Construtores de jogos ────────────────────────────────────────────────────

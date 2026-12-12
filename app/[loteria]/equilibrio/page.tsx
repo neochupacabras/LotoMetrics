@@ -1,5 +1,5 @@
-// Recalcula o índice a partir do histórico completo — muda no máximo uma
-// vez por dia (um concurso novo), daí caber cache de 1h.
+// A nota é calculada pela regra da loteria (lib/tipicidade.ts), sem o
+// histórico; a página só lê a loteria do banco, daí caber cache de 1h.
 export const revalidate = 3600;
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -27,7 +27,7 @@ const NOMES_CRITERIOS: [string, string][] = [
 function descricaoPesos(codigoLoteria: string): string {
   const pesos = pesosParaLoteria(codigoLoteria);
   return NOMES_CRITERIOS.filter(([chave]) => (pesos[chave] ?? 0) > 0)
-    .map(([chave, nome]) => `${nome} (${Math.round(pesos[chave] * 100)}%)`)
+    .map(([, nome]) => nome)
     .join(", ");
 }
 
@@ -44,7 +44,7 @@ export async function generateMetadata({
     codigoLoteria,
     "/equilibrio",
     `Índice de Equilíbrio — ${nome}`,
-    `Pontue seu jogo de 0 a 100 e veja o quão típico ele é em relação ao histórico da ${nome} — em ${qtdCriterios} métricas combinadas numa nota única.`
+    `Pontue seu jogo de 0 a 100 e veja o quão típico ele é entre todas as combinações possíveis da ${nome} — em ${qtdCriterios} métricas combinadas numa nota única.`
   );
 }
 
@@ -93,7 +93,7 @@ export default async function EquilibrioPage({
         <h1 className="titulo-edicao">Índice de Equilíbrio</h1>
         <p className="subtitulo-edicao" style={{ maxWidth: 620 }}>
           Selecione as dezenas do seu jogo e receba uma nota de 0 a 100 indicando
-          o quão típico ele é em relação ao histórico da {loteria.nome} — combinando
+          o quão típico ele é entre todas as combinações possíveis da {loteria.nome} — combinando
           {" "}{qtdCriterios} critérios estatísticos em um único indicador visual.
         </p>
 
@@ -118,21 +118,21 @@ export default async function EquilibrioPage({
           <p>
             O Índice de Equilíbrio combina {qtdCriteriosEquilibrio(codigoLoteria)} critérios
             estatísticos em uma única nota de 0 a 100, indicando o quão comum é o perfil
-            do seu jogo nos concursos já sorteados da {loteria.nome}.
+            do seu jogo entre todas as combinações possíveis da {loteria.nome}.
           </p>
           <p>
-            Para cada critério, o site verifica em quantos % dos concursos do histórico
-            apareceu o mesmo valor do seu jogo (na soma, a mesma faixa de 10 em 10).
-            Um valor que aparece em 12% ou mais dos concursos recebe nota máxima naquele
-            critério; abaixo disso, a nota cai na mesma proporção. A nota final é a média
-            ponderada dos critérios: {descricaoPesos(codigoLoteria)}. Como a comparação é
-            com o histórico, a nota pode mudar um pouco conforme entram novos concursos.
+            Para cada critério, o site calcula quantas das combinações possíveis têm um
+            valor tão baixo quanto o do seu jogo, ou menor (ou tão alto, ou maior — o lado
+            que for menor). Um valor no meio, com metade das combinações de cada lado,
+            recebe 100 naquele critério; um valor que quase nenhuma combinação alcança
+            recebe perto de 0. A nota final é a média dos critérios, com o mesmo peso
+            para cada um: {descricaoPesos(codigoLoteria)}. A conta é exata, pelas regras da
+            {" "}{loteria.nome}, e não muda com novos concursos.
           </p>
           <p>
-            Faixas: 75 ou mais, típico; 55 a 74, equilibrado; 35 a 54, razoável; abaixo
-            de 35, atípico. A maioria das combinações possíveis recebe nota alta — o
-            índice diferencia pouco os jogos comuns entre si e serve mais para apontar
-            jogos com um perfil muito incomum.
+            Faixas: 80 ou mais, típico; 65 a 79, equilibrado; 50 a 64, razoável; abaixo
+            de 50, atípico. A maioria das combinações possíveis fica entre equilibrado e
+            típico; conforme a loteria, de 2% a 11% delas ficam em atípico.
           </p>
           <p>
             Para entender qualquer um desses critérios individualmente, o{" "}
