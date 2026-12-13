@@ -498,24 +498,39 @@ export interface AcumuloData {
   premio: number;
   dataInicio: string;
   dataFim: string;
+  /** A série termina numa Mega da Virada (MS-21): o acumulado de dezembro vai
+   * para ela, mas o prêmio também soma a reserva especial do ano, e a Virada
+   * não acumula — sem ganhador da sena, o prêmio vai para a quina. */
+  virada: boolean;
 }
 
 export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
   const sql = `
-    WITH dados AS (
+    WITH base AS (
       SELECT
         c.numero,
         c.data_sorteio,
         pf.qtd_ganhadores,
         pf.valor_premio,
-        LAG(pf.qtd_ganhadores, 1, 1) OVER (ORDER BY c.numero) AS prev
+        (l.codigo = 'megasena' AND (
+          c.numero = ANY($2::int[])
+          OR (c.data_sorteio >= '2026-12-31' AND to_char(c.data_sorteio, 'MM-DD') = '12-31')
+        )) AS virada
       FROM concurso c
+      JOIN loteria l ON l.id = c.loteria_id
       JOIN premiacao_faixa pf ON pf.concurso_id = c.id AND pf.faixa = 1
       WHERE c.loteria_id = $1
     ),
+    dados AS (
+      SELECT *,
+        -- a série fecha quando há ganhador ou quando o concurso é uma Virada
+        -- (que não acumula: sem sena, o prêmio vai para a quina)
+        LAG(qtd_ganhadores > 0 OR virada, 1, true) OVER (ORDER BY numero) AS fechou_anterior
+      FROM base
+    ),
     grupos AS (
       SELECT *,
-        SUM(CASE WHEN prev > 0 THEN 1 ELSE 0 END) OVER (ORDER BY numero) AS gid
+        SUM(CASE WHEN fechou_anterior THEN 1 ELSE 0 END) OVER (ORDER BY numero) AS gid
       FROM dados
     )
     SELECT
@@ -525,13 +540,14 @@ export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
       MAX(qtd_ganhadores)::int   AS ganhadores,
       ROUND(MAX(CASE WHEN qtd_ganhadores > 0 THEN valor_premio ELSE 0 END), 2) AS premio,
       MIN(data_sorteio)::text    AS data_inicio,
-      MAX(data_sorteio)::text    AS data_fim
+      MAX(data_sorteio)::text    AS data_fim,
+      BOOL_OR(virada)            AS virada
     FROM grupos
     GROUP BY gid
-    HAVING MAX(qtd_ganhadores) > 0
+    HAVING MAX(qtd_ganhadores) > 0 OR BOOL_OR(virada)
     ORDER BY concurso_fim
   `;
-  const { rows } = await pool.query(sql, [loteriaId]);
+  const { rows } = await pool.query(sql, [loteriaId, Object.values(CONCURSOS_VIRADA)]);
   return rows.map((r) => ({
     concursoInicio: r.concurso_inicio,
     concursoFim:    r.concurso_fim,
@@ -540,6 +556,7 @@ export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
     premio:         parseFloat(r.premio),
     dataInicio:     r.data_inicio?.slice(0, 10) ?? "",
     dataFim:        r.data_fim?.slice(0, 10) ?? "",
+    virada:         r.virada === true,
   }));
 }
 

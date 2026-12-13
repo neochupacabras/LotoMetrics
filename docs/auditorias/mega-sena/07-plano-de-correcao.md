@@ -5,7 +5,8 @@
 `11-correcoes-etapa3-grade.md`); **0.4, 3.1 e 3.2 concluídas em 12/12/2026**
 (ver `12-correcoes-etapa3-destaques-equilibrio.md`); **3.3 concluída em
 12/12/2026** (ver `13-correcoes-etapa3-projecao.md`); **3.5 concluída em
-12/12/2026** (ver `14-correcoes-etapa3-fechamentos.md`); as demais dependem de autorização. A ordem considera gravidade, risco da mudança, dependências e
+12/12/2026** (ver `14-correcoes-etapa3-fechamentos.md`); **3.6 concluída em
+12/12/2026** (ver `15-correcoes-etapa3-ajustes.md`); as demais dependem de autorização. A ordem considera gravidade, risco da mudança, dependências e
 impacto nas outras loterias. Cada item diz como provar que ficou certo: os
 testes de `lib/auditoria/mega-sena/` já cobrem vários (trocar `it.fails`
 por `it` ou implementar o `it.todo`).

@@ -135,6 +135,20 @@ export default async function BolaoPage({
               valor disponível. No final, um PDF com todos os bilhetes pode ser gerado para
               compartilhar com os participantes.
             </p>
+            <h2 className="bloco__titulo" style={{ marginTop: 28 }}>
+              Organizador de bolão x Bolão oficial da Caixa
+            </h2>
+            <p>
+              O organizador do site serve para um grupo de amigos dividir os custos: cada
+              um paga a sua parte, alguém registra os jogos e o prêmio é rateado entre
+              os participantes. Ele <strong>não é o Bolão CAIXA</strong>. O bolão oficial
+              é registrado numa lotérica, que emite um recibo de cota para cada
+              participante; a Caixa define, para cada loteria, quantas cotas e quantas
+              apostas cabem num bolão, e a lotérica pode cobrar uma tarifa de serviço.
+              Um fechamento grande daqui pode não caber num único bolão oficial — nesse
+              caso os jogos precisam ser divididos em vários bolões ou registrados como
+              apostas comuns, e a divisão do prêmio fica por conta do grupo.
+            </p>
             <p>
               Para entender a fundo como funciona o fechamento e o que ele pode e não pode
               fazer, veja o{" "}
