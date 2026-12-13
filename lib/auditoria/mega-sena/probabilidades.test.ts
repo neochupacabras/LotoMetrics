@@ -15,6 +15,7 @@ import {
   calcularProbabilidades,
   probabilidadeAoMenosK,
   calcularProjecao,
+  CALIBRACAO_PROJECAO_MEGASENA,
   FAIXAS_PREMIADAS,
   PARAMS_LOTERIA,
 } from "@/lib/probabilidades";
@@ -254,34 +255,65 @@ describe("pontuarJogo() — concurso real 3084 (10/11/2026)", () => {
 });
 
 describe("Projeção de acúmulo", () => {
-  it("p de 1 aposta = 1/C(60,6); P(ganhador) em [0,1] e crescente com acumulados", () => {
+  const C = CALIBRACAO_PROJECAO_MEGASENA;
+  it("p de 1 aposta = 1/C(60,6); P(ganhador) em [0,1]; cenários em ordem; cresce com a arrecadação", () => {
     let anterior = -1;
-    for (let a = 0; a <= 25; a++) {
-      const p = calcularProjecao("megasena", null, null, 60_000_000, a);
-      expect(p.probGanhadorUmTicket).toBeCloseTo(1 / 50063860, 18);
-      expect(p.probAoMenosUmGanhador).toBeGreaterThanOrEqual(0);
-      expect(p.probAoMenosUmGanhador).toBeLessThanOrEqual(1);
-      expect(p.probAoMenosUmGanhador).toBeGreaterThanOrEqual(anterior);
-      expect(p.probGanhadorSeVenderMenos).toBeLessThanOrEqual(p.probAoMenosUmGanhador);
-      expect(p.probGanhadorSeVenderMais).toBeGreaterThanOrEqual(p.probAoMenosUmGanhador);
-      anterior = p.probAoMenosUmGanhador;
+    for (const arrec of [6e6, 30e6, 60e6, 150e6, 600e6]) {
+      for (let a = 0; a <= 25; a++) {
+        const p = calcularProjecao("megasena", null, null, arrec, a);
+        expect(p.probGanhadorUmTicket).toBeCloseTo(1 / 50063860, 18);
+        expect(p.probAoMenosUmGanhador).toBeGreaterThanOrEqual(0);
+        expect(p.probAoMenosUmGanhador).toBeLessThanOrEqual(1);
+        expect(p.probGanhadorSeVenderMenos).toBeLessThanOrEqual(p.probAoMenosUmGanhador);
+        expect(p.probGanhadorSeVenderMais).toBeGreaterThanOrEqual(p.probAoMenosUmGanhador);
+      }
+      const p0 = calcularProjecao("megasena", null, null, arrec, 3).probAoMenosUmGanhador;
+      expect(p0).toBeGreaterThan(anterior);
+      anterior = p0;
     }
   });
 
-  // MS-17: sem arrecadação o modelo supõe 80 milhões de apostas; a mediana
-  // real desde 2024 é 9,7 milhões de apostas simples equivalentes
-  // (evidencias/fase2/proj.mjs).
-  it.fails("MS-17: estimativa padrão de apostas compatível com a Mega-Sena real (≤ 20 mi)", () => {
+  // MS-17 (corrigido na Etapa 3.3): sem arrecadação o modelo supunha 80
+  // milhões de apostas; a mediana real desde 2024 é 9,7 milhões de apostas
+  // simples equivalentes (evidencias/fase2/proj.mjs).
+  it("MS-17: estimativa padrão de apostas compatível com a Mega-Sena real (≤ 20 mi)", () => {
     expect(PARAMS_LOTERIA.megasena.ticketsMedios).toBeLessThanOrEqual(20_000_000);
   });
 
-  // MS-17: backtest com dados de produção (concursos normais desde 2016:
-  // 20,5% previsto x 16,6% observado). Fica no script de evidência.
-  it.todo("MS-17: backtest da P(ganhador) dentro de ±2 EP do observado");
+  // MS-17: a arrecadação do último concurso já inclui os acúmulos antes
+  // dele; só o passo até o próximo entra no fator (antes, o volume era
+  // contado duas vezes). Backtest em evidencias/fase2/proj2.mjs: validação
+  // 18,0% previsto x 14,4% observado (antigo 29,3%).
+  it("MS-17: o volume do próximo concurso aplica só o passo de crescimento", () => {
+    const arrec = 60e6; // 10 mi de apostas a R$ 6
+    for (let k = 1; k <= 12; k++) {
+      const p = calcularProjecao("megasena", null, null, arrec, k, { numeroProximo: 3001 + 5 * k + 1 });
+      expect(p.ticketsEstimados).toBe(Math.round(10e6 * (C.crescimento[k] / C.crescimento[k - 1])));
+    }
+    // o último teve ganhador depois de 6 acumulados: as vendas voltam ao normal
+    const caiu = calcularProjecao("megasena", null, null, arrec, 0, { numeroProximo: 3002, acumuladosAntesDoUltimo: 6 });
+    expect(caiu.ticketsEstimados).toBe(Math.round(10e6 / C.crescimento[6]));
+  });
+  it("MS-17: P(ganhador) desconta a cobertura (apostas repetidas e tarifa do bolão)", () => {
+    const p = calcularProjecao("megasena", null, null, 60e6, 0, { numeroProximo: 3002, acumuladosAntesDoUltimo: 0 });
+    expect(p.probAoMenosUmGanhador).toBeCloseTo(1 - Math.pow(1 - 1 / 50063860, Math.round(10e6 * C.cobertura)), 12);
+  });
 
-  // MS-05: calcularProjecao não recebe o número do concurso, então não tem
-  // como aplicar a regra de final 0 ou 5 (25% do prêmio bruto reservado).
-  it.todo("MS-05: projeção do próximo concurso considera final 0/5 e a reserva da Virada");
+  // MS-05 (corrigido na Etapa 3.3): a projeção recebe o número e a data do
+  // próximo concurso.
+  it("MS-05: concurso de final 0 ou 5 vende mais; o seguinte volta ao normal", () => {
+    const base = calcularProjecao("megasena", null, null, 60e6, 0, { numeroProximo: 3002, acumuladosAntesDoUltimo: 0 });
+    const f5 = calcularProjecao("megasena", null, null, 60e6, 0, { numeroProximo: 3005, acumuladosAntesDoUltimo: 0 });
+    const depois = calcularProjecao("megasena", null, null, 60e6, 0, { numeroProximo: 3006, acumuladosAntesDoUltimo: 0 });
+    expect(f5.finalZeroOuCinco).toBe(true);
+    expect(base.finalZeroOuCinco).toBe(false);
+    expect(f5.ticketsEstimados).toBe(Math.round(base.ticketsEstimados * C.fatorFinal05));
+    expect(depois.ticketsEstimados).toBe(Math.round(base.ticketsEstimados / C.fatorFinal05));
+  });
+  it("MS-05: a Mega da Virada (31/12) é marcada — não acumula", () => {
+    expect(calcularProjecao("megasena", null, null, 60e6, 2, { dataProximo: "2026-12-31T00:00:00.000Z" }).virada).toBe(true);
+    expect(calcularProjecao("megasena", null, null, 60e6, 2, { dataProximo: "2026-12-30" }).virada).toBe(false);
+  });
 });
 
 describe("hub da Mega da Virada (lib/mega-da-virada.ts)", () => {

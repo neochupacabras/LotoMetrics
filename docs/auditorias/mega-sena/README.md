@@ -27,7 +27,8 @@ Lotofácil), branch `auditoria/mega-sena`, worktree
 | `09-correcoes-etapa1.md` | Correções de texto (Etapa 1) | Concluída (PR #74) |
 | `10-correcoes-etapa2.md` | Correções de cálculo (Etapa 2) | Concluída (PR #82) |
 | `11-correcoes-etapa3-grade.md` | Grade 6×10 do volante (Etapa 3.4) | Concluída (PR #84); migration não aplicada em produção |
-| `12-correcoes-etapa3-destaques-equilibrio.md` | Destaques e Equilíbrio (Etapas 3.1 e 3.2) | Concluída, aguardando PR |
+| `12-correcoes-etapa3-destaques-equilibrio.md` | Destaques e Equilíbrio (Etapas 3.1 e 3.2) | Concluída (PR #85) |
+| `13-correcoes-etapa3-projecao.md` | Projeção de acúmulo (Etapa 3.3) | Concluída, aguardando PR |
 
 ## Fase 1 — o que foi feito (11/11/2026)
 
@@ -113,8 +114,7 @@ troca `grid_colunas` de 6 para 10; artigos e Quiz corrigidos; achado MS-42
 
 1. Etapa 0 do plano: confirmar os preços antes de 2015
    e a regra do imposto.
-3. Etapa 3: Projeção e
-   fechamentos mínimos.
+3. Etapa 3: fechamentos mínimos (3.5) e ajustes menores (3.6).
 4. Fase 3 (conferência do histórico com a Caixa), se desejado.
 
 ## Como rodar consultas de produção

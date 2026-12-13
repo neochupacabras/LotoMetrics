@@ -633,6 +633,32 @@ export async function getConcursosAcumulados(loteriaId: number): Promise<number>
   return Number(rows[0]?.total ?? 0);
 }
 
+// Concursos seguidos sem ganhador na faixa 1 ANTES do último concurso
+// (o último fica de fora). A projeção do próximo concurso usa para saber
+// quanto do volume do último já vinha de acúmulos (auditoria da Mega-Sena,
+// MS-17). Só é preciso quando o último teve ganhador; senão é
+// getConcursosAcumulados − 1.
+export async function getConcursosAcumuladosAntesDoUltimo(loteriaId: number): Promise<number> {
+  const { rows } = await pool.query(
+    `WITH ultimo AS (SELECT MAX(numero) AS n FROM concurso WHERE loteria_id = $1)
+     SELECT COUNT(*) AS total
+     FROM concurso c
+     JOIN premiacao_faixa pf ON pf.concurso_id = c.id AND pf.faixa = 1
+     WHERE c.loteria_id = $1
+       AND pf.qtd_ganhadores = 0
+       AND c.numero < (SELECT n FROM ultimo)
+       AND c.numero > (
+         SELECT COALESCE(MAX(c2.numero), 0)
+         FROM concurso c2
+         JOIN premiacao_faixa pf2 ON pf2.concurso_id = c2.id AND pf2.faixa = 1
+         WHERE c2.loteria_id = $1 AND pf2.qtd_ganhadores > 0
+           AND c2.numero < (SELECT n FROM ultimo)
+       )`,
+    [loteriaId]
+  );
+  return Number(rows[0]?.total ?? 0);
+}
+
 // Data oficial do próximo concurso de cada loteria (data_proximo_concurso do
 // último resultado importado), indexada por código, em "AAAA-MM-DD". Uma query
 // só para todas as loterias — usada pelo calendário, que não pode confiar só na

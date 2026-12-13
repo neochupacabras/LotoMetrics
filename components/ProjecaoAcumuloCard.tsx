@@ -96,7 +96,25 @@ export default function ProjecaoAcumuloCard({
         </div>
       </div>
 
+      {projecao.finalZeroOuCinco && !projecao.virada && (
+        <p className="projecao-card__tickets-nota">
+          Concurso de final {numeroConcurso % 10}: recebe a reserva de 25% do prêmio
+          bruto separada nos concursos anteriores (regra da Caixa). Costuma ter prêmio
+          maior e vender cerca de 20% mais.
+        </p>
+      )}
+
       {/* Probabilidade de haver ganhador */}
+      {projecao.virada ? (
+        <div className="projecao-card__secao">
+          <p className="projecao-card__secao-titulo">A Mega da Virada não acumula</p>
+          <p className="projecao-card__tickets-nota">
+            Se ninguém acertar as 6 dezenas, o prêmio principal é dividido entre os
+            acertadores da quina. O volume de apostas da Virada é muito maior que o
+            dos outros concursos, e a estimativa abaixo não se aplica a ela.
+          </p>
+        </div>
+      ) : (
       <div className="projecao-card__secao">
         <p className="projecao-card__secao-titulo">
           Chance de haver ganhador no próximo concurso
@@ -123,6 +141,7 @@ export default function ProjecaoAcumuloCard({
           />
         </div>
       </div>
+      )}
 
       {/* Chance de um ticket individual */}
       <div className="projecao-card__secao projecao-card__secao--menor">
@@ -138,7 +157,9 @@ export default function ProjecaoAcumuloCard({
 
       {/* Nota explicativa */}
       <p className="projecao-card__nota">
-        A estimativa de apostas leva em conta o crescimento de interesse durante acúmulos.
+        {projecao.calibrado
+          ? "A chance de haver ganhador é uma estimativa de modelo: parte das apostas do último concurso e do crescimento das vendas durante acúmulos, ajustado aos concursos reais desde 2016 (o volume previsto erra cerca de 16% para mais ou para menos). "
+          : "A chance de haver ganhador é uma estimativa de modelo: parte das apostas do último concurso e supõe que as vendas crescem cerca de 20% a cada concurso acumulado. "}
         Os valores do prêmio são informados pela Caixa no resultado do último concurso e
         podem variar. {" "}
         <Link href="/dicas/retorno-ao-apostador" className="projecao-card__link">
