@@ -3,6 +3,7 @@
 import { useState, useTransition, useMemo } from "react";
 import { calcularEquilibrioAction } from "@/lib/equilibrio-actions";
 import type { ResultadoEquilibrio } from "@/lib/equilibrio";
+import { FAIXAS_EQUILIBRIO } from "@/lib/tipicidade";
 import { formatarDezena } from "@/lib/format";
 import AnelProgresso from "./AnelProgresso";
 
@@ -41,13 +42,19 @@ function ScoreCard({ nota, cor, classificacao, descricao }: {
   );
 }
 
+// "0,8%", "12%" — vírgula decimal; abaixo de 10%, uma casa.
+function formatarPct(p: number): string {
+  const casas = p < 10 ? 1 : 0;
+  return `${p.toFixed(casas).replace(".", ",")}%`;
+}
+
 // ── Barra de métrica ──────────────────────────────────────────────────────────
 
 function BarraMetrica({ metrica }: { metrica: ResultadoEquilibrio["metricas"][0] }) {
   const cor =
-    metrica.score >= 75 ? "#166534" :
-    metrica.score >= 55 ? "#4d7c0f" :
-    metrica.score >= 35 ? "#b9802c" : "#7a2e1f";
+    metrica.score >= FAIXAS_EQUILIBRIO.tipico ? "#166534" :
+    metrica.score >= FAIXAS_EQUILIBRIO.equilibrado ? "#4d7c0f" :
+    metrica.score >= FAIXAS_EQUILIBRIO.razoavel ? "#b9802c" : "#7a2e1f";
 
   return (
     <div className="equilibrio-metrica">
@@ -65,9 +72,9 @@ function BarraMetrica({ metrica }: { metrica: ResultadoEquilibrio["metricas"][0]
         />
       </div>
       <div className="equilibrio-metrica__pct">
-        {metrica.percentilHistorico > 0
-          ? `${metrica.percentilHistorico.toFixed(1)}% dos sorteios históricos têm este valor`
-          : "Valor raro no histórico"}
+        {metrica.caudaPct >= 50
+          ? "Valor no meio do que é possível"
+          : `${formatarPct(metrica.caudaPct)} das combinações possíveis têm valor tão ${metrica.lado} ou mais ${metrica.lado}`}
       </div>
     </div>
   );
@@ -194,7 +201,7 @@ export default function EquilibrioClient({
               descricao={resultado.descricaoClassificacao}
             />
             <p className="equilibrio-classificacao__base">
-              Baseado em {resultado.totalConcursosHistorico.toLocaleString("pt-BR")} concursos históricos da {nomeLoteria}
+              Comparado com todas as combinações possíveis da {nomeLoteria}
             </p>
           </div>
 
@@ -202,7 +209,7 @@ export default function EquilibrioClient({
           <div className="bloco equilibrio-metricas-secao">
             <h2 className="bloco__titulo">Detalhamento por critério</h2>
             <p className="bloco__nota" style={{ marginBottom: 20 }}>
-              Cada barra mostra o quão comum é aquela característica no histórico.
+              Cada barra mostra o quão perto do meio está aquela característica, entre todas as combinações possíveis.
               100 = característca muito frequente nos sorteios; 0 = raramente observada.
             </p>
             <div className="equilibrio-metricas-lista">
@@ -217,7 +224,7 @@ export default function EquilibrioClient({
             <strong>Lembre-se:</strong> um índice alto não aumenta a probabilidade de
             premiação. Um jogo "atípico" com nota 10 tem exatamente a mesma chance de
             ganhar que um "muito típico" com nota 95 — porque cada sorteio é um evento
-            aleatório e independente. O índice descreve o padrão histórico, não o futuro.
+            aleatório e independente. O índice descreve o perfil do jogo, não o futuro.
           </div>
         </div>
       )}

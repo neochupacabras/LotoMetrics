@@ -14,14 +14,14 @@ C = componente compartilhado.
 
 | ID | Gravidade | Status | Origem | Ferramenta | Arquivo | Resumo |
 |---|---|---|---|---|---|---|
-| MS-14 | ALTO | Comprovado | P/C | Destaques | `lib/destaques.ts:141` | Limiar de 15% com soma em faixas de 10 (máx. 10,4% na Mega-Sena): **100% dos 3.084 concursos** seriam "resultado incomum" |
+| MS-14 | ALTO | Corrigido (Etapa 3.1) | P/C | Destaques | `lib/destaques.ts:141` | Limiar de 15% com soma em faixas de 10 (máx. 10,4% na Mega-Sena): **100% dos 3.084 concursos** seriam "resultado incomum" |
 | MS-13 | ALTO | Corrigido (texto na Etapa 1, cálculo na Etapa 2) | R/A | Simulador histórico | `components/SimuladorHistoricoClient.tsx:645` | Compara o retorno com "média histórica de ~43% para qualquer combinação"; a média real de todas as combinações no próprio simulador é 9,5% (R$ 6 fixo) ou ≥ 16,8% (preço da época). Quase todo jogo aparece "abaixo da média". Fase 5: a página do Simulador ("espera perder ~57%") e a do Conferidor repetem a referência de ~43% |
 | MS-32 | ALTO | Corrigido (Etapa 1) | A | Artigo "acúmulos longos" | `lib/analises.ts` (slug `megasena-acumulos-longos-historico`) | "Sequências de acúmulo de 30, 40 e até mais concursos", "ultrapassaram os 20": o recorde é 17 sem ganhador (18 com o que pagou) |
 | MS-33 | ALTO | Corrigido (Etapa 1) | R/A | Artigo "quina vs sena" | `lib/analises.ts` (slug `mega-sena-chance-real-quina-vs-sena`) | "35% sena, 19% quina, 19% quadra": a regra oficial é 40/10/10 do prêmio bruto, mais 25% para final 0/5 e 15% para a Virada |
 | MS-03 | ALTO | Corrigido (Etapa 2; antes de 2015 com preço-teto) | P/C | Simulador histórico, comparador, card | `lib/precos-loteria.ts:24-34` | Sem eras de preço: R$ 6,00 em todos os concursos desde 1996 (R$ 2,50 até 2015, menos antes). Retorno do histórico completo cai de ≥ 16,8% para 9,5%. Mesmo defeito do LF-04 |
 | MS-02 | ALTO | Corrigido (Etapa 2) | A/C | Analisador | `lib/analisador.ts:322-334`, `components/AnalisadorClient.tsx:82` | Soma exibida como "% das combinações possíveis" usando a "centralidade": soma 183 → 99,0% (real 9,55% para 180–189); soma 120 → 12,6% e "Raro" (real 3,65%). Mesmo defeito do LF-16 |
 | MS-01 | MÉDIO | Corrigido (Etapa 2) | P | Analisador | `lib/analisador.ts:90` | Tabela da moldura com pontas erradas: 0 → 0,02% (exato 1,81%); 6 → 2,52% (exato 0,75%) |
-| MS-15 | MÉDIO | Comprovado | R/P | Equilíbrio | `lib/equilibrio.ts:51-54, 109-112` | 84,7% das combinações são "típico", 0% "atípico"; nota 100 impossível (máx. 96, teto de 12% herdado da Lotofácil); pesos "calibrados" sem registro; moldura com peso 0 sem justificativa |
+| MS-15 | MÉDIO | Corrigido (Etapa 3.2) | R/P | Equilíbrio | `lib/equilibrio.ts:51-54, 109-112` | 84,7% das combinações são "típico", 0% "atípico"; nota 100 impossível (máx. 96, teto de 12% herdado da Lotofácil); pesos "calibrados" sem registro; moldura com peso 0 sem justificativa |
 | MS-16 | MÉDIO | Corrigido (Etapa 2) | P/C | Probabilidades, Gerador | `components/ProbabilidadesClient.tsx:9`, `components/GeradorClient.tsx:24` | `QTD_EXTRA_DEZENAS_MAX = 5` (15 + 5 = 20 na Lotofácil) limita a Mega-Sena a **11** dezenas; o máximo oficial é 20 |
 | MS-17 | MÉDIO | Comprovado | R/P | Projeção de acúmulo | `lib/probabilidades.ts:130-135, 203-245` | Superestima a chance de ganhador nos concursos normais (20,5% x 16,6% observados, ≈ 3,4 EP; 251 x 210 ganhadores); `ticketsMedios` 80 mi x 9,7 mi reais. O fator +20% confere até ~7 acumulados e subestima depois |
 | MS-05 | MÉDIO | Comprovado | R | Projeção de acúmulo | `lib/probabilidades.ts:213` | Ignora a regra de final 0 ou 5 (25% do bruto) e a reserva da Virada (15%); concursos de final 0/5 pagam mais (mediana R$ 81,5 mi x R$ 53,9 mi desde 2024) |
@@ -73,6 +73,10 @@ Total: 41 itens. Ver `09-correcoes-etapa1.md` e `10-correcoes-etapa2.md`.
 Etapa 3.4 (04/12/2026): MS-06 corrigido (grade 6×10, migration no banco);
 1 item novo (MS-42, também corrigido). Total: 42 itens. Ver
 `11-correcoes-etapa3-grade.md`.
+
+Etapas 3.1 e 3.2 (12/12/2026): MS-14 e MS-15 corrigidos com a régua da
+cauda (decisão 0.4: "incomum" = cauda de até 2,5%). Ver
+`12-correcoes-etapa3-destaques-equilibrio.md`.
 
 Registrado para outras auditorias (fora do escopo): Quiz "+Milionária 1 em
 238.360.656" (238.360.500); Quiz "Quina, 2 acertos ≈ 1 em 37" (35,6);

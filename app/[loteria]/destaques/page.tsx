@@ -42,8 +42,10 @@ export default async function DestaquesPage({
   }
 
   const destaques = await gerarDestaques(loteria.id, codigoLoteria, {
+    dezenaMin: loteria.dezenaMin,
     dezenaMax: loteria.dezenaMax,
     gridColunas: loteria.gridColunas,
+    qtdDezenasSorteadas: loteria.qtdDezenasSorteadas,
   });
 
   return (

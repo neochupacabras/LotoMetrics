@@ -108,7 +108,7 @@ export const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: "loteria", id: "equilibrio", aba: "equilibrio", nome: "Índice de Equilíbrio", categoria: "estudar",
-    descricao: "Uma nota de 0 a 100 para o quão típico é o seu jogo frente ao histórico.",
+    descricao: "Uma nota de 0 a 100 para o quão típico é o seu jogo entre as combinações possíveis.",
     termos: ["nota", "equilíbrio", "típico"],
   },
   {

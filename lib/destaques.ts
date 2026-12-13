@@ -9,6 +9,7 @@ import { getCategoriasParaLoteria } from "./categorias";
 import { getUltimoConcurso } from "./queries";
 import { analisarConcurso, AnaliseConcurso } from "./analise-concurso";
 import { formatarDezena } from "./format";
+import { cauda, distribuicoesTipicidade, LIMIAR_INCOMUM_PCT, type Metrica, type ParametrosLoteria } from "./tipicidade";
 
 export interface Destaque {
   titulo: string;
@@ -18,7 +19,9 @@ export interface Destaque {
 
 interface CandidatoConcurso {
   rotulo: string;
-  percentual: number;
+  percentual: number;   // % do histórico com o mesmo valor (como na tabela)
+  metrica: Metrica;
+  valor: number;
   link: string;
 }
 
@@ -37,6 +40,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `${analise.pares} pares e ${analise.impares} ímpares`,
       percentual: analise.percentualParImpar,
+      metrica: "pares",
+      valor: analise.pares,
       link: `/${codigoLoteria}/tabelas/pares-impares`,
     });
   }
@@ -44,6 +49,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `soma ${analise.soma}`,
       percentual: analise.percentualSoma,
+      metrica: "soma",
+      valor: analise.soma,
       link: `/${codigoLoteria}/tabelas/soma`,
     });
   }
@@ -51,6 +58,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `${analise.primos} números primos`,
       percentual: analise.percentualPrimos,
+      metrica: "primos",
+      valor: analise.primos,
       link: `/${codigoLoteria}/tabelas/primos`,
     });
   }
@@ -58,6 +67,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `${analise.fibonacci} números de Fibonacci`,
       percentual: analise.percentualFibonacci,
+      metrica: "fibonacci",
+      valor: analise.fibonacci,
       link: `/${codigoLoteria}/tabelas/fibonacci`,
     });
   }
@@ -65,6 +76,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `${analise.multiplos3} múltiplos de 3`,
       percentual: analise.percentualMultiplos3,
+      metrica: "multiplos3",
+      valor: analise.multiplos3,
       link: `/${codigoLoteria}/tabelas/multiplos-de-3`,
     });
   }
@@ -72,6 +85,8 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `${analise.moldura} dezenas na moldura e ${analise.centro} no centro`,
       percentual: analise.percentualMolduraCentro,
+      metrica: "moldura",
+      valor: analise.moldura,
       link: `/${codigoLoteria}/tabelas/moldura-centro`,
     });
   }
@@ -79,17 +94,25 @@ function candidatosDoConcurso(
     candidatos.push({
       rotulo: `uma sequência de ${analise.maiorSequencia} dezenas seguidas`,
       percentual: analise.percentualSequencia,
+      metrica: "sequencia",
+      valor: analise.maiorSequencia ?? 0,
       link: `/${codigoLoteria}/tabelas/sequencias`,
     });
   }
 
-  return candidatos.sort((a, b) => a.percentual - b.percentual);
+  return candidatos;
+}
+
+// "2,5%", "12%" — vírgula decimal; abaixo de 10%, uma casa (MS-37).
+function formatarPct(p: number): string {
+  const casas = p < 10 ? 1 : 0;
+  return `${p.toFixed(casas).replace(".", ",")}%`;
 }
 
 export async function gerarDestaques(
   loteriaId: number,
   codigoLoteria: string,
-  config: { dezenaMax: number; gridColunas: number }
+  config: { dezenaMin: number; dezenaMax: number; gridColunas: number; qtdDezenasSorteadas: number }
 ): Promise<Destaque[]> {
   const [atraso, ciclos, ultimoConcurso] = await Promise.all([
     getAtraso(loteriaId),
@@ -133,16 +156,39 @@ export async function gerarDestaques(
   }
 
   // ---------- Fato do concurso mais recente ----------
+  // Régua (auditoria da Mega-Sena, MS-14, Etapa 3.1; também LF-21): o fato
+  // escolhido é a característica mais EXTREMA do concurso — a de menor cauda
+  // entre todas as combinações possíveis (lib/tipicidade.ts) — e o concurso
+  // só é "incomum" se essa cauda for de até 2,5%. Antes, valia a frequência
+  // do valor exato < 15%, e 100% dos concursos da Mega-Sena saíam
+  // "incomum" (a soma em faixas de 10 nunca passa de ~10%).
   if (ultimoConcurso) {
     const analise = await analisarConcurso(loteriaId, ultimoConcurso.dezenas, null, config);
-    const candidatos = candidatosDoConcurso(analise, codigoLoteria);
-    const maisIncomum = candidatos[0];
-    if (maisIncomum) {
-      const raro = maisIncomum.percentual < 15;
+    const params: ParametrosLoteria = {
+      codigo: codigoLoteria,
+      dezenaMin: config.dezenaMin,
+      dezenaMax: config.dezenaMax,
+      gridColunas: config.gridColunas,
+      sorteadas: config.qtdDezenasSorteadas,
+    };
+    const dist = distribuicoesTipicidade(params);
+    const fato = candidatosDoConcurso(analise, codigoLoteria)
+      .flatMap((c) => {
+        const d = dist[c.metrica];
+        return d ? [{ ...c, cauda: cauda(d, c.valor) }] : [];
+      })
+      .sort((a, b) => a.cauda.pct - b.cauda.pct)[0];
+    if (fato) {
+      const incomum = fato.cauda.pct <= LIMIAR_INCOMUM_PCT;
+      const extremo = fato.cauda.pct < 50
+        ? ` Só ${formatarPct(fato.cauda.pct)} das combinações possíveis têm valor tão ${fato.cauda.lado} ou mais ${fato.cauda.lado}.`
+        : "";
       destaques.push({
-        titulo: `Concurso ${ultimoConcurso.numero}: ${raro ? "resultado incomum" : "dentro do padrão típico"}`,
-        descricao: `Saiu ${maisIncomum.rotulo} — isso já aconteceu em ${maisIncomum.percentual}% do histórico.`,
-        link: maisIncomum.link,
+        titulo: `Concurso ${ultimoConcurso.numero}: ${incomum ? "resultado incomum" : "dentro do padrão típico"}`,
+        descricao: incomum
+          ? `Saiu ${fato.rotulo}.${extremo} No histórico, esse valor saiu em ${formatarPct(fato.percentual)} dos concursos.`
+          : `A característica menos central foi ${fato.rotulo}.${extremo} Nenhuma ficou entre os ${formatarPct(LIMIAR_INCOMUM_PCT)} mais extremos.`,
+        link: fato.link,
       });
     }
   }

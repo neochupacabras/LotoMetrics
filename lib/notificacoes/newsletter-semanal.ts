@@ -87,8 +87,10 @@ async function montarConteudo(): Promise<{
   const loteriaDestaque = loterias.find((l) => l?.codigo === codigoDestaque);
   if (loteriaDestaque) {
     const destaques = await gerarDestaques(loteriaDestaque.id, loteriaDestaque.codigo, {
+      dezenaMin: loteriaDestaque.dezenaMin,
       dezenaMax: loteriaDestaque.dezenaMax,
       gridColunas: loteriaDestaque.gridColunas,
+      qtdDezenasSorteadas: loteriaDestaque.qtdDezenasSorteadas,
     });
     destaque = destaques[0] ? { ...destaques[0], link: `${BASE_URL}${destaques[0].link}` } : null;
   }
