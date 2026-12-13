@@ -6,10 +6,7 @@ import { describe, it } from "vitest";
 describe("pendentes (ver docs/auditorias/mega-sena/06-problemas-encontrados.md)", () => {
   // MS-07 virou teste em gerador.test.ts (Etapa 2).
   // MS-08 virou teste em textos.test.ts (Etapa 1).
-  // lib/queries.ts getAcumulos + components/AcumulosClient.tsx
-  it.todo("MS-21: Viradas não aparecem como fim de série de acúmulo paga pelo acumulado");
-  // lib/insights.ts estimarDiasCorridos
-  it.todo("MS-12: atraso em dias usa a frequência de sorteios de cada período");
+  // MS-21, MS-12 e MS-09 viraram testes em ajustes.test.ts (Etapa 3.6).
   // Fonte oficial pendente
   it.todo("MS-10: regras da Mega 30 Anos tratadas como concurso especial");
 });

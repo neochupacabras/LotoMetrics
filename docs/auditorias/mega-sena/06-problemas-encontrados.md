@@ -36,17 +36,17 @@ C = componente compartilhado.
 | MS-35 | MÉDIO | Corrigido (Etapa 1) | A | Artigo do prêmio anunciado | `lib/analises.ts` | "Concurso típico sem acúmulo: 20–30% de chance de ganhador": observado 9,3% (237 concursos desde 2016) |
 | MS-07 | BAIXO | Corrigido (Etapa 2) | P | Calc. probabilidade | `app/calculadoras/probabilidade-loteria/CalcClient.tsx:8` | Sem `max`: aceita 6 a 60 dezenas (ex.: 55 → "sena: 1 em 2") |
 | MS-19 | BAIXO | Corrigido (Etapa 2) | I | Gerador | `lib/gerador.ts:81-87` | "Faixa de soma mais comum" = mín. a máx. das 3 maiores faixas (180, 200, 170) → 170–209, incluindo 190–199, que não está entre as 3 |
-| MS-21 | BAIXO | Comprovado | R/A | Acúmulos | `lib/queries.ts:459` | As 17 Viradas fecham "séries de acúmulo" como se pagassem o acumulado delas; o prêmio da Virada vem da reserva especial e a Virada não acumula |
+| MS-21 | BAIXO | Corrigido (Etapa 3.6) | R/A | Acúmulos | `lib/queries.ts:459` | As 17 Viradas fecham "séries de acúmulo" como se pagassem o acumulado delas; o prêmio da Virada vem da reserva especial e a Virada não acumula |
 | MS-22 | BAIXO | Corrigido (Etapa 2) | P | Analisador | `lib/analisador.ts:88` | Tabela fixa da maior sequência mal arredondada em 2 células: 2 seguidas 38,8% (exato 38,883%), 3 seguidas 3,1% (exato 3,042%) |
 | MS-08 | BAIXO | Corrigido (Etapa 1) | A | Calc. valor esperado | `app/calculadoras/valor-esperado-aposta/CalcClient.tsx:9` | Exemplo "Mega-Sena (sena)" correto como cálculo, mas não avisa que Quina e Quadra (8,76% da arrecadação) ficam de fora |
-| MS-12 | BAIXO | Suspeita | R | Tabelas (atraso), Destaques | `lib/insights.ts:37` | Atraso convertido em dias com a frequência atual (3/semana); histórico teve 1, 2 e 3 por semana. Verificar na Fase 5 |
+| MS-12 | BAIXO | Corrigido (Etapa 3.6) | R | Tabelas (atraso), Destaques | `lib/insights.ts:37` | Atraso convertido em dias com a frequência atual (3/semana); histórico teve 1, 2 e 3 por semana. Verificar na Fase 5 |
 | MS-24 | BAIXO | Corrigido (Etapa 1) | A | Analisador | `components/AnalisadorClient.tsx` | "6 de 7 características batem com o que a maioria já jogou": a comparação é com as combinações possíveis, não com jogos feitos |
 | MS-25 | BAIXO | Corrigido (Etapa 1) | A/C | Tabela de ciclos | `app/[loteria]/tabelas/[categoria]/page.tsx` | "Faltam apenas 34 dezenas" (texto da Lotofácil); média dos 15 últimos ciclos (49) sem dizer que o histórico é 47,4 e o esperado 45,2 (como o LF-45) |
 | MS-26 | BAIXO | Corrigido (Etapa 1) | A | Tabela de linhas/colunas | `app/[loteria]/tabelas/[categoria]/page.tsx` | "O ponto quente do volante: linha 6 e coluna 5" sem a variação esperada (coluna 5 a +2,4 dp, a maior de 6; linha 6 a +1,4 dp); sugere tendência |
 | MS-36 | BAIXO | Corrigido (Etapa 2) | A | Tabela de soma | `app/[loteria]/tabelas/[categoria]/page.tsx` | Histograma pula as faixas vazias 300–309 e 320–329; a cauda parece contínua |
 | MS-37 | BAIXO | Comprovado (Fase 5) | A/C | Várias telas | — | Decimais com ponto ("7.6%", "R$324.9M", "183.04", "30.77%") e rótulos "Nao Primo", "Multiplo De 3" (como o LF-46) |
 | MS-18 | INFORMATIVO | Comprovado (estatística) | D? | Tabelas, textos | — | Frequências rejeitam uniformidade: χ² 90,1 (59 gl), p Monte Carlo 0,0077; concentrado nos concursos 1–500, 1001–1500, 2001–2500. Mesma natureza do LF-18 |
-| MS-09 | INFORMATIVO | Comprovado | A | Bolão | `components/BolaoClient.tsx` | O organizador é rateio entre amigos, não o bolão oficial (2–100 cotas, até 10 apostas); oportunidade de explicar a diferença |
+| MS-09 | INFORMATIVO | Corrigido (Etapa 3.6) | A | Bolão | `components/BolaoClient.tsx` | O organizador é rateio entre amigos, não o bolão oficial (2–100 cotas, até 10 apostas); oportunidade de explicar a diferença |
 | MS-10 | INFORMATIVO | Pendente (fonte) | R | Hub da Virada, Acúmulos | — | Regra da "Mega 30 Anos" (F1) não identificada no banco nem no código |
 | MS-27 | INFORMATIVO | Corrigido (Etapa 1) | D/A | Hub da Virada, artigos | `app/mega-da-virada/page.tsx`, `lib/analises.ts` | "A primeira edição foi em 2009": em 31/12/2008 houve concurso especial de fim de ano (nº 1035, outro nome, acumulou); explicar o critério |
 | MS-28 | PENDENTE | Pendente (fonte) | R/A | Calc. imposto, artigo de prêmios, imprensa, calc. rendimento | `app/calculadoras/imposto-premio-loteria`, `app/dicas/como-os-premios-sao-calculados`, `app/imprensa` | Contradição interna: calculadora "30% sem isenção" x artigo "isentos até R$ 2.280" (notícias: R$ 2.259,20). Notícias também divergem se o prêmio anunciado pela Caixa é bruto ou líquido ("R$ 1 bi vira R$ 700 mi") |
@@ -83,6 +83,9 @@ calibrada, final 0/5, Virada). Ver `13-correcoes-etapa3-projecao.md`.
 
 Etapa 3.5 (12/12/2026): MS-20 corrigido (fechamento com menos jogos e
 aviso do mínimo teórico). Ver `14-correcoes-etapa3-fechamentos.md`.
+
+Etapa 3.6 (12/12/2026): MS-21 (premissa revista: a Virada fecha a série;
+agora é marcada), MS-12 e MS-09 corrigidos. Ver `15-correcoes-etapa3-ajustes.md`.
 
 Registrado para outras auditorias (fora do escopo): Quiz "+Milionária 1 em
 238.360.656" (238.360.500); Quiz "Quina, 2 acertos ≈ 1 em 37" (35,6);

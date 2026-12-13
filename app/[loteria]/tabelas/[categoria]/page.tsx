@@ -386,16 +386,21 @@ async function ConteudoAtraso({
   const valoresPorDezena = Object.fromEntries(dados.map((d) => [d.dezena, d.atraso]));
 
   const maisAtrasada = dados[0];
-  const sorteiosPorSemana = qtdSorteiosPorSemana(codigoLoteria);
-  const diasEstimados = estimarDiasCorridos(maisAtrasada.atraso, sorteiosPorSemana);
+  // Dias pelas datas reais dos sorteios (MS-12); a estimativa pela frequência
+  // atual fica só como reserva se a data não vier.
+  const diasReais = maisAtrasada.ultimoConcurso
+    ? await Estat.getDiasDesdeConcurso(loteriaId, maisAtrasada.ultimoConcurso)
+    : null;
+  const diasEstimados =
+    diasReais ?? estimarDiasCorridos(maisAtrasada.atraso, qtdSorteiosPorSemana(codigoLoteria));
   const comparacao = compararTempoComMundoReal(diasEstimados);
 
   return (
     <div className="bloco">
       <InsightCallout kicker="A mais sumida do momento">
         A dezena <strong>{formatarDezena(maisAtrasada.dezena)}</strong> não aparece
-        há <strong>{maisAtrasada.atraso} concursos</strong> — cerca de{" "}
-        {diasEstimados} dias corridos, ou seja, {comparacao}.
+        há <strong>{maisAtrasada.atraso} concursos</strong> —{" "}
+        {diasReais != null ? `${diasEstimados} dias corridos` : `cerca de ${diasEstimados} dias corridos`}, ou seja, {comparacao}.
       </InsightCallout>
       <h2 className="bloco__titulo">Mapa de calor</h2>
       <p className="bloco__nota">

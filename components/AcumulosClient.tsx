@@ -62,6 +62,11 @@ function TooltipPersonalizado({ active, payload }: any) {
         <span>{d.duracao} sorteio{d.duracao > 1 ? "s" : ""} acumulando</span>
         <span>{d.ganhadores} ganhador{d.ganhadores > 1 ? "es" : ""}</span>
       </div>
+      {d.virada && (
+        <div className="acumulos-tooltip-periodo">
+          Mega da Virada: prêmio com a reserva especial do ano
+        </div>
+      )}
       {d.duracao > 1 && (
         <div className="acumulos-tooltip-periodo">
           {formatarData(d.dataInicio)} → {formatarData(d.dataFim)}
@@ -168,7 +173,10 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
             <>
               {" "}Já o maior prêmio pago por um único acúmulo foi{" "}
               <strong>{formatarMilhoes(stats.recordePremio.premio)}</strong>, no
-              concurso #{stats.recordePremio.concursoFim}.
+              concurso #{stats.recordePremio.concursoFim}
+              {stats.recordePremio.virada
+                ? " — uma Mega da Virada, cujo prêmio soma ao acumulado a reserva especial do ano."
+                : "."}
             </>
           )}
         </InsightCallout>
@@ -334,6 +342,14 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
                     <span style={{ color: "var(--ink-faint)", fontSize: "0.75rem", marginLeft: "8px", fontFamily: "var(--font-mono)" }}>
                       #{a.concursoFim}
                     </span>
+                    {a.virada && (
+                      <span
+                        title="Mega da Virada: o prêmio soma a reserva especial do ano ao acumulado, e a Virada não acumula"
+                        style={{ fontSize: "0.72rem", marginLeft: "8px", color: "var(--ink-soft)" }}
+                      >
+                        Virada
+                      </span>
+                    )}
                   </td>
                   <td className="num">
                     <span

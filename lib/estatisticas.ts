@@ -42,6 +42,21 @@ export async function getAtraso(loteriaId: number): Promise<AtrasoDezena[]> {
   }));
 }
 
+// Dias corridos entre o sorteio do concurso `numero` e o último sorteio da
+// loteria (MS-12: converter atraso em dias pela frequência atual erra quando
+// o período atravessa mudanças de calendário, como 2 → 3 sorteios por semana).
+export async function getDiasDesdeConcurso(loteriaId: number, numero: number): Promise<number | null> {
+  const { rows } = await pool.query(
+    `SELECT (MAX(data_sorteio)::date - (
+        SELECT data_sorteio::date FROM concurso WHERE loteria_id = $1 AND numero = $2
+     ))::int AS dias
+     FROM concurso WHERE loteria_id = $1`,
+    [loteriaId, numero]
+  );
+  const dias = rows[0]?.dias;
+  return dias == null ? null : Number(dias);
+}
+
 // ---------- Ciclos ----------
 export interface CicloHistorico {
   ciclo: number;
