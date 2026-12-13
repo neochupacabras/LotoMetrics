@@ -4,10 +4,11 @@ import { calcularRendimentos, lerValor, ultimoValorSgs, type Taxas } from "./ren
 const TAXAS: Taxas = { poupancaMensal: 0.65, cdiAnual: 13.65, selicAnual: 13.65, data: "10/11/2026", fonte: "bcb" };
 
 describe("calcularRendimentos", () => {
-  it("valor anunciado (bruto): desconta 30% antes de render", () => {
+  it("valor anunciado (bruto): desconta 30% do que passa do limite de isenção antes de render", () => {
     const r = calcularRendimentos(1_000_000_000, true, TAXAS);
-    expect(r.impostoPremio).toBe(300_000_000);
-    expect(r.liquido).toBe(700_000_000);
+    // Lei 11.941/2009, art. 56: só o excedente de R$ 2.428,80 é tributado
+    expect(r.impostoPremio).toBeCloseTo(0.3 * (1_000_000_000 - 2428.8), 2);
+    expect(r.liquido).toBeCloseTo(700_000_000 + 0.3 * 2428.8, 2);
   });
 
   it("valor já pago (líquido): não desconta nada", () => {

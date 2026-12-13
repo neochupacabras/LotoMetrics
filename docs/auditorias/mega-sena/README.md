@@ -31,7 +31,8 @@ Lotofácil), branch `auditoria/mega-sena`, worktree
 | `13-correcoes-etapa3-projecao.md` | Projeção de acúmulo (Etapa 3.3) | Concluída (PR #86) |
 | `14-correcoes-etapa3-fechamentos.md` | Fechamentos (Etapa 3.5) | Concluída (PR #87) |
 | `15-correcoes-etapa3-ajustes.md` | Ajustes menores (Etapa 3.6) | Concluída (PR #88) |
-| `16-correcoes-etapa0-precos.md` | Preço por período (Etapa 0.2) | Concluída, aguardando PR |
+| `16-correcoes-etapa0-precos.md` | Preço por período (Etapa 0.2) | Concluída (PR #89) |
+| `17-correcoes-etapa0-imposto.md` | Imposto sobre prêmios (Etapa 0.3) | Concluída, aguardando PR |
 
 ## Fase 1 — o que foi feito (11/11/2026)
 

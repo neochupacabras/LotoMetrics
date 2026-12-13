@@ -7,7 +7,9 @@
 // as taxas mudam, e o rendimento real depende do produto, do prazo e da
 // instituição.
 
-export const ALIQUOTA_IR_PREMIO = 0.3; // retido na fonte pela Caixa
+import { impostoSobrePremio } from "./imposto-premio";
+
+export { ALIQUOTA_IR_PREMIO } from "./imposto-premio"; // 30% sobre o que passa do limite de isenção
 // IR regressivo de renda fixa para quem deixa o dinheiro aplicado mais de
 // 2 anos (prazos menores pagam 22,5% a 17,5%).
 export const ALIQUOTA_IR_LONGO_PRAZO = 0.15;
@@ -42,7 +44,7 @@ const mensalDeAnual = (anualPct: number) => Math.pow(1 + anualPct / 100, 1 / 12)
 
 export function calcularRendimentos(valor: number, valorBruto: boolean, taxas: Taxas): Rendimentos {
   const v = Number.isFinite(valor) && valor > 0 ? valor : 0;
-  const impostoPremio = valorBruto ? v * ALIQUOTA_IR_PREMIO : 0;
+  const impostoPremio = valorBruto ? impostoSobrePremio(v) : 0;
   const liquido = v - impostoPremio;
 
   // Poupança: rendimento do mês já é líquido (isenta de IR).

@@ -235,16 +235,17 @@ export default function ArtigoPremiosPage() {
           Prêmios e imposto de renda
         </h2>
         <p>
-          Prêmios acima de R$2.280 têm 30% de imposto de renda retido na fonte pela
-          Caixa antes do pagamento — o ganhador recebe o prêmio líquido diretamente,
-          sem necessidade de declaração separada dessa retenção. Prêmios até esse valor
-          são isentos.
+          A Caixa retém na fonte 30% de imposto de renda sobre a parte do prêmio que
+          passa da primeira faixa da tabela mensal do IR — R$ 2.428,80 em 2026 (Lei
+          11.941/2009, art. 56). O ganhador recebe o prêmio líquido diretamente; a
+          retenção é definitiva, e o prêmio só precisa constar na declaração anual
+          como rendimento de tributação exclusiva. Prêmios até esse valor são isentos.
         </p>
         <p>
           Na prática, qualquer prêmio de faixa alta (15 acertos na Lotofácil, sena na
-          Mega-Sena) vai muito além desse limite, então o ganhador recebe 70% do valor
-          bruto do rateio. Prêmios de faixas intermediárias podem ou não ultrapassar
-          o limite de R$2.280 dependendo do concurso — em concursos com pouco acúmulo
+          Mega-Sena) vai muito além desse limite, então o ganhador recebe praticamente
+          70% do valor bruto do rateio. Prêmios de faixas intermediárias podem ou não
+          ultrapassar o limite de R$ 2.428,80 dependendo do concurso — em concursos com pouco acúmulo
           e muitos ganhadores de faixa 14, o prêmio por ganhador pode ficar abaixo
           desse limite e ser isento de IR.
         </p>

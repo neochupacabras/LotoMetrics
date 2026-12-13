@@ -4,10 +4,11 @@ import Masthead from "@/components/Masthead";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import { CalcImpostoPremio } from "./CalcClient";
+import { LIMITE_ISENCAO_PREMIO_TEXTO } from "@/lib/imposto-premio";
 
 export const metadata: Metadata = {
   title: "Calculadora de Imposto sobre Prêmio de Loteria — LotoAnalítica",
-  description: "Quanto o Leão leva de um prêmio de loteria: os 30% de imposto de renda retidos na fonte pela Caixa incidem sobre qualquer prêmio, de qualquer faixa, em Mega-Sena, Lotofácil e as outras loterias.",
+  description: "Quanto o Leão leva de um prêmio de loteria: os 30% de imposto de renda retidos na fonte pela Caixa sobre a parte do prêmio acima de R$ 2.428,80, em Mega-Sena, Lotofácil e as outras loterias.",
   alternates: { canonical: `${SITE_URL}/calculadoras/imposto-premio-loteria` },
   openGraph: { title: "Imposto sobre Prêmio de Loteria", description: "Quanto sobra líquido de um prêmio de loteria depois do imposto de renda.", url: `${SITE_URL}/calculadoras/imposto-premio-loteria`, siteName: SITE_NAME, locale: "pt_BR", type: "website", images: [`${SITE_URL}/opengraph-image`] },
 };
@@ -25,7 +26,7 @@ export default function CalcImpostoPremioPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
-            articleJsonLd({ titulo: "Calculadora de Imposto sobre Prêmio de Loteria — LotoAnalítica", descricao: "Quanto o Leão leva de um prêmio de loteria: os 30% de imposto de renda retidos na fonte pela Caixa incidem sobre qualquer prêmio, de qualquer faixa, em Mega-Sena, Lotofácil e as outras loterias.", caminho: "/calculadoras/imposto-premio-loteria" })
+            articleJsonLd({ titulo: "Calculadora de Imposto sobre Prêmio de Loteria — LotoAnalítica", descricao: "Quanto o Leão leva de um prêmio de loteria: os 30% de imposto de renda retidos na fonte pela Caixa sobre a parte do prêmio acima de R$ 2.428,80, em Mega-Sena, Lotofácil e as outras loterias.", caminho: "/calculadoras/imposto-premio-loteria" })
           ),
         }}
       />
@@ -43,7 +44,7 @@ export default function CalcImpostoPremioPage() {
         <CalcImpostoPremio />
 
         <div className="calc-info calc-info--rust">
-          <strong>A alíquota é fixa em 30%, sem faixa de isenção.</strong> Diferente das apostas esportivas de quota fixa (bets), que só são tributadas sobre o lucro anual acima de um limite isento, prêmios das loterias da Caixa — Mega-Sena, Lotofácil, Quina, Lotomania, Dia de Sorte, +Milionária, Timemania, Dupla Sena e Super Sete — pagam 30% de imposto de renda sobre o valor total do prêmio, retido na fonte pela própria Caixa antes do pagamento. Isso vale para qualquer faixa premiada, inclusive prêmios pequenos como uma quadra ou uma quina — não existe piso de isenção para loteria tradicional.
+          <strong>30% sobre o que passa de {LIMITE_ISENCAO_PREMIO_TEXTO}.</strong> Os prêmios das loterias da Caixa — Mega-Sena, Lotofácil, Quina, Lotomania, Dia de Sorte, +Milionária, Timemania, Dupla Sena e Super Sete — têm imposto de renda de 30% retido na fonte pela própria Caixa antes do pagamento (Lei 4.506/1964, art. 14). Desde 2008, o imposto incide só sobre o valor que excede a primeira faixa da tabela mensal do IRPF (Lei 11.941/2009, art. 56), hoje {LIMITE_ISENCAO_PREMIO_TEXTO}: um prêmio de até esse valor, como muitas quadras, é isento. Em prêmios grandes a diferença é pequena — o ganhador recebe praticamente 70% do valor bruto.
         </div>
 
         <div style={{ marginTop: 28 }}>
@@ -66,7 +67,7 @@ export default function CalcImpostoPremioPage() {
             </li>
             <li className="calc-manual__passo">
               <span className="calc-manual__num">2</span>
-              <div className="calc-manual__texto"><strong>Veja o valor líquido</strong> — os 30% de imposto já retirados, exatamente como a Caixa faz antes de pagar o ganhador.</div>
+              <div className="calc-manual__texto"><strong>Veja o valor líquido</strong> — o imposto já retirado (30% sobre o que passa do limite de isenção), como a Caixa faz antes de pagar o ganhador.</div>
             </li>
           </ol>
           <div className="calc-manual__dica" dangerouslySetInnerHTML={{__html: "<strong>Sobre declarar no Imposto de Renda:</strong> mesmo com o imposto já retido na fonte, o valor recebido precisa ser informado na declaração anual, na ficha \"Rendimentos Sujeitos à Tributação Exclusiva/Definitiva\". Os valores de prêmio que a Caixa divulga oficialmente após o sorteio já são os valores líquidos, efetivamente pagos ao ganhador — o imposto já foi descontado antes da divulgação."}} />
