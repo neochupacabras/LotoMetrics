@@ -11,12 +11,17 @@
 // são só deduzidas da série de prêmios.
 //
 // Mega-Sena: sem prêmio fixo, o preço não pode ser deduzido dos prêmios.
-// As quatro eras desde 2015 vêm de notícias dos reajustes (auditoria da
-// Mega-Sena, MS-03; ficha matemática, seção 4); o concurso é o primeiro
-// sorteado depois da data do reajuste. Antes de 24/05/2015 o preço oficial
-// por período não foi encontrado: a aposta custava R$ 2,50 ou menos, então
-// R$ 2,50 entra como teto — o custo desse período fica superestimado e o
-// retorno calculado é um limite inferior.
+// As eras vêm de notícias dos reajustes (auditoria da Mega-Sena, MS-03 e
+// Etapa 0.2; docs/auditorias/mega-sena/16-correcoes-etapa0-precos.md); o
+// concurso é o primeiro sorteado depois da data do reajuste.
+// - set/2009, R$ 1,75 → R$ 2,00 (Agência Brasil, 12/08/2009; a Caixa cita
+//   "setembro de 2009"). O concurso vem da Lotofácil, reajustada junto: o
+//   prêmio fixo dela muda no concurso 460, de 10/09/2009.
+// - 11/05/2014, R$ 2,00 → R$ 2,50, a partir do concurso 1599 (notícias).
+// Antes de set/2009 só se sabe que a aposta custava R$ 1,75 no fim do
+// período (e menos antes: R$ 1,00 a R$ 1,50 segundo fontes secundárias, sem
+// datas). R$ 1,75 entra como teto — o custo desse período fica
+// superestimado e o retorno calculado é um limite inferior.
 //
 // Loterias sem tabela aqui usam o preço atual (PARAMS_LOTERIA) em todo o
 // histórico, como antes.
@@ -42,12 +47,20 @@ export const ERAS_PRECO: Partial<Record<string, EraPreco[]>> = {
     { aPartirDoConcurso: 3439, preco: 3.5, fonte: "confirmado" }, // 09/07/2025
   ],
   megasena: [
-    { aPartirDoConcurso: 1, preco: 2.5, fonte: "teto" }, // 1996 a 23/05/2015: R$ 2,50 ou menos
+    { aPartirDoConcurso: 1, preco: 1.75, fonte: "teto" }, // 1996 a set/2009: R$ 1,75 ou menos
+    { aPartirDoConcurso: 1108, preco: 2.0, fonte: "confirmado" }, // set/2009 (concurso pela Lotofácil)
+    { aPartirDoConcurso: 1599, preco: 2.5, fonte: "confirmado" }, // 11/05/2014
     { aPartirDoConcurso: 1708, preco: 3.5, fonte: "confirmado" }, // 24/05/2015
     { aPartirDoConcurso: 2207, preco: 4.5, fonte: "confirmado" }, // 10/11/2019
     { aPartirDoConcurso: 2588, preco: 5.0, fonte: "confirmado" }, // 30/04/2023
     { aPartirDoConcurso: 2886, preco: 6.0, fonte: "confirmado" }, // 09/07/2025
   ],
+};
+
+// Texto para a tela do simulador: qual período usa preço-teto e qual valor.
+export const NOTA_PRECO_TETO: Partial<Record<string, string>> = {
+  megasena:
+    "Antes de setembro de 2009 não há tabela oficial de preços: o simulador usa R$ 1,75, o preço do fim desse período (antes disso a aposta custava menos), então o custo ali pode estar um pouco acima do real e o retorno, um pouco abaixo.",
 };
 
 // Verdadeiro quando algum período usa um preço-teto: o custo ali está
