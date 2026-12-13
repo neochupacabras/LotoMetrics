@@ -72,19 +72,23 @@ export function gerarFechamentoCompleto(
 }
 
 // ------------------------------------------------------------------
-// Fechamento REDUZIDO: construção gulosa (greedy set-cover) + verificação
-// por força bruta. Pode gerar menos jogos que o completo, garantindo uma
-// faixa de pontos menor que o máximo (k < tamanhoJogo).
+// Fechamento REDUZIDO: cobertura gulosa + verificação por força bruta.
+// Pode gerar menos jogos que o completo, garantindo uma faixa de pontos
+// menor que o máximo (k < tamanhoJogo).
+//
+// Roda duas construções e fica com a que der MENOS jogos (auditoria da
+// Mega-Sena, MS-20, Etapa 3.5):
+// - "por semente" (a original): parte de um k-subconjunto descoberto e
+//   completa o jogo com as dezenas mais frequentes entre os descobertos;
+// - "gulosa completa": a cada passo escolhe, entre TODOS os jogos possíveis
+//   do pool, o que cobre mais k-subconjuntos ainda descobertos (avaliação
+//   preguiçosa com heap) e no fim descarta jogos redundantes.
+// Na Mega-Sena, 12 dezenas garantindo a quina caem de 226 para 174 jogos e
+// 16/5 de 1.420 para 840. Nenhuma das duas é ótima: o mínimo conhecido
+// para 12/5 é 132 (sistema de Steiner S(5,6,12)); a tela diz isso.
 // ------------------------------------------------------------------
-export function gerarFechamentoReduzido(
-  pool: number[],
-  tamanhoJogo: number,
-  k: number
-): ResultadoFechamento {
-  const poolOrdenado = [...pool].sort((a, b) => a - b);
-  const b = poolOrdenado.length;
-  const indicesLocais = poolOrdenado.map((_, i) => i);
-
+function coberturaPorSemente(b: number, tamanhoJogo: number, k: number): number[][] {
+  const indicesLocais = Array.from({ length: b }, (_, i) => i);
   // Todos os k-subconjuntos (em índices locais) que precisam ser cobertos.
   const todosKSubsets = combinacoes(indicesLocais, k);
   const uncovered = new Map<number, number[]>(); // mask -> indices
@@ -139,6 +143,115 @@ export function gerarFechamentoReduzido(
     }
   }
 
+  return ticketsIndices;
+}
+
+const LIMITE_GULOSA_COMPLETA = 1_200_000;
+
+function binomialExato(n: number, k: number): number {
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+
+function indicesDaMascara(mask: number): number[] {
+  const r: number[] = [];
+  for (let i = 0; mask; i++, mask >>>= 1) if (mask & 1) r.push(i);
+  return r;
+}
+
+function coberturaGulosaCompleta(b: number, tamanhoJogo: number, k: number): number[][] {
+  const indices = Array.from({ length: b }, (_, i) => i);
+  const kSubs = combinacoes(indices, k).map(maskDeIndices);
+  const idDoSub = new Map<number, number>(kSubs.map((m, i) => [m, i]));
+  const coberto = new Uint8Array(kSubs.length);
+  let faltam = kSubs.length;
+
+  const candidatos = combinacoes(indices, tamanhoJogo).map(maskDeIndices);
+  const subsDe = (m: number) => combinacoes(indicesDaMascara(m), k).map((s) => idDoSub.get(maskDeIndices(s))!);
+  const cacheSubs = new Map<number, number[]>();
+  const subs = (c: number) => {
+    let r = cacheSubs.get(c);
+    if (!r) { r = subsDe(candidatos[c]); cacheSubs.set(c, r); }
+    return r;
+  };
+
+  // Max-heap de [ganho (possivelmente desatualizado), candidato]; no empate,
+  // o candidato de menor índice (ordem lexicográfica), que dá menos jogos.
+  const inicial = combinacoes(Array.from({ length: tamanhoJogo }, (_, i) => i), k).length;
+  const heap: [number, number][] = candidatos.map((_, c) => [inicial, c]);
+  const maior = (a: [number, number], b: [number, number]) => a[0] > b[0] || (a[0] === b[0] && a[1] < b[1]);
+  const subir = (i: number) => {
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!maior(heap[i], heap[p])) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const descer = (i: number) => {
+    for (;;) {
+      const l = 2 * i + 1, r = l + 1;
+      let m = i;
+      if (l < heap.length && maior(heap[l], heap[m])) m = l;
+      if (r < heap.length && maior(heap[r], heap[m])) m = r;
+      if (m === i) break;
+      [heap[m], heap[i]] = [heap[i], heap[m]];
+      i = m;
+    }
+  };
+  const tirarTopo = () => {
+    const topo = heap[0];
+    const ultimo = heap.pop()!;
+    if (heap.length) { heap[0] = ultimo; descer(0); }
+    return topo;
+  };
+
+  const escolhidos: number[] = [];
+  while (faltam > 0 && heap.length) {
+    const [, c] = tirarTopo();
+    const ganho = subs(c).reduce((g, x) => g + (coberto[x] ? 0 : 1), 0);
+    if (ganho === 0) continue;
+    // Ganho atualizado ainda é o maior? (os ganhos só diminuem)
+    if (heap.length && maior(heap[0], [ganho, c])) {
+      heap.push([ganho, c]);
+      subir(heap.length - 1);
+      continue;
+    }
+    escolhidos.push(c);
+    for (const x of subs(c)) if (!coberto[x]) { coberto[x] = 1; faltam--; }
+  }
+
+  // Poda: descarta jogos cujos k-subconjuntos estão todos em outros jogos.
+  const vezes = new Uint16Array(kSubs.length);
+  for (const c of escolhidos) for (const x of subs(c)) vezes[x]++;
+  const finais: number[] = [];
+  for (let i = escolhidos.length - 1; i >= 0; i--) {
+    const s = subs(escolhidos[i]);
+    if (s.every((x) => vezes[x] > 1)) for (const x of s) vezes[x]--;
+    else finais.push(escolhidos[i]);
+  }
+  return finais.reverse().map((c) => indicesDaMascara(candidatos[c]));
+}
+
+export function gerarFechamentoReduzido(
+  pool: number[],
+  tamanhoJogo: number,
+  k: number
+): ResultadoFechamento {
+  const poolOrdenado = [...pool].sort((a, b) => a - b);
+  const b = poolOrdenado.length;
+
+  const porSemente = coberturaPorSemente(b, tamanhoJogo, k);
+  // A gulosa completa guarda, para cada jogo possível do pool, os
+  // k-subconjuntos que ele cobre: só roda quando isso cabe (até ~1,2 milhão
+  // de pares, ~0,7 s no pior caso, Lotofácil com 18 dezenas). Ficam de
+  // fora a Lotofácil com 19 e 20 dezenas (1,8 a 21 milhões; 3 a 12 s),
+  // que segue só com a construção por semente.
+  const custo = binomialExato(b, tamanhoJogo) * binomialExato(tamanhoJogo, k);
+  const gulosa = custo <= LIMITE_GULOSA_COMPLETA ? coberturaGulosaCompleta(b, tamanhoJogo, k) : null;
+  const ticketsIndices = gulosa && gulosa.length < porSemente.length ? gulosa : porSemente;
+
   const tickets = ticketsIndices.map((indices) =>
     indices.map((i) => poolOrdenado[i]).sort((a, c) => a - c)
   );
@@ -183,4 +296,16 @@ export function verificarGarantia(
     if (!coberto) return false;
   }
   return true;
+}
+
+// ------------------------------------------------------------------
+// Cota inferior de Schönheim: nenhum fechamento de jogos de `tamanhoJogo`
+// dezenas que garanta `k` pontos num pool de `tamanhoPool` dezenas pode ter
+// menos jogos que isto. L(v, m, k) = ⌈v/m · L(v−1, m−1, k−1)⌉, L(·,·,0) = 1.
+// Serve para dizer ao usuário o quanto o fechamento gerado pode estar acima
+// do mínimo (MS-20): o algoritmo é guloso e não garante o menor número.
+// ------------------------------------------------------------------
+export function cotaSchonheim(tamanhoPool: number, tamanhoJogo: number, k: number): number {
+  if (k <= 0) return 1;
+  return Math.ceil((tamanhoPool / tamanhoJogo) * cotaSchonheim(tamanhoPool - 1, tamanhoJogo - 1, k - 1));
 }

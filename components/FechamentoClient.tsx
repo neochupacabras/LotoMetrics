@@ -294,6 +294,21 @@ export default function FechamentoClient({
             Mostrando {Math.min(PREVIEW_MAX, resultado.tickets.length)} de {resultado.totalTickets}{" "}
             jogos. Baixe o arquivo completo para ver todos.
           </p>
+          {resultado.tipo === "reduzido" && resultado.cotaMinima !== undefined && (
+            <p className="bloco__nota">
+              {resultado.totalTickets === resultado.cotaMinima ? (
+                <>Este é o menor fechamento possível com essa garantia.</>
+              ) : (
+                <>
+                  A garantia foi conferida em todos os casos, mas este não é
+                  necessariamente o menor fechamento possível: nenhum fechamento com
+                  essa garantia tem menos de {resultado.cotaMinima.toLocaleString("pt-BR")}{" "}
+                  jogos, e para alguns tamanhos existem coberturas conhecidas mais
+                  enxutas do que a gerada aqui.
+                </>
+              )}
+            </p>
+          )}
 
           {resultado.tickets.slice(0, PREVIEW_MAX).map((ticket, i) => (
             <div key={i} className="fechamento-ticket">

@@ -25,7 +25,7 @@ C = componente compartilhado.
 | MS-16 | MÉDIO | Corrigido (Etapa 2) | P/C | Probabilidades, Gerador | `components/ProbabilidadesClient.tsx:9`, `components/GeradorClient.tsx:24` | `QTD_EXTRA_DEZENAS_MAX = 5` (15 + 5 = 20 na Lotofácil) limita a Mega-Sena a **11** dezenas; o máximo oficial é 20 |
 | MS-17 | MÉDIO | Corrigido (Etapa 3.3) | R/P | Projeção de acúmulo | `lib/probabilidades.ts:130-135, 203-245` | Superestima a chance de ganhador nos concursos normais (20,5% x 16,6% observados, ≈ 3,4 EP; 251 x 210 ganhadores); `ticketsMedios` 80 mi x 9,7 mi reais. O fator +20% confere até ~7 acumulados e subestima depois |
 | MS-05 | MÉDIO | Corrigido (Etapa 3.3) | R | Projeção de acúmulo | `lib/probabilidades.ts:213` | Ignora a regra de final 0 ou 5 (25% do bruto) e a reserva da Virada (15%); concursos de final 0/5 pagam mais (mediana R$ 81,5 mi x R$ 53,9 mi desde 2024) |
-| MS-20 | MÉDIO | Comprovado | F | Fechamentos, Bolão | `lib/fechamento.ts`, `lib/bolao-opcoes.ts:46-67` | Garantias corretas, mas algoritmo guloso bem acima do ótimo: 12 números/garantia 5 = 226 jogos, o ótimo (Steiner S(5,6,12)) é 132 (R$ 1.356 x R$ 792); 16/5 = 1.420 x cota inferior 728. A ferramenta não diz que o fechamento não é mínimo |
+| MS-20 | MÉDIO | Corrigido (Etapa 3.5) | F | Fechamentos, Bolão | `lib/fechamento.ts`, `lib/bolao-opcoes.ts:46-67` | Garantias corretas, mas algoritmo guloso bem acima do ótimo: 12 números/garantia 5 = 226 jogos, o ótimo (Steiner S(5,6,12)) é 132 (R$ 1.356 x R$ 792); 16/5 = 1.420 x cota inferior 728. A ferramenta não diz que o fechamento não é mínimo |
 | MS-04 | MÉDIO | Corrigido (Etapa 2) | P | Relatórios PDF | `app/api/relatorio/route.ts:12`, `app/api/cron/relatorio/route.ts:20` | Preço fixo R$ 5,00 (atual R$ 6,00); Lotofácil em R$ 3,00 |
 | MS-06 | MÉDIO | Corrigido (Etapa 3.4; volante físico confirmado em 04/12/2026) | D/P | Moldura/centro, linhas/colunas, Heatmap, Analisador, Quiz, 2 artigos | banco `grid_colunas = 6`; `lib/analisador.ts:18-19` | Volante oficial e seletor do próprio site: 6 linhas × 10 colunas. Heatmap, moldura, linhas/colunas, Analisador, Quiz e `dicas/linhas-colunas` e `dicas/moldura-centro` usam 10 × 6. Ex.: o Analisador diz "2 na borda" para 10-20-30-35-40-48; no volante são 4. Os percentuais de distribuição da moldura não mudam (28 dezenas nas duas) |
 | MS-23 | MÉDIO | Corrigido (Etapa 1) | A/C | Bolão | `app/[loteria]/bolao/page.tsx` | Texto com números da Lotofácil na página da Mega-Sena: "18 dezenas", "garantia de 13 … um bilhete faz 13 pontos" (impossível: 6 sorteadas, pool até 16, garantia 4 ou 5) |
@@ -80,6 +80,9 @@ cauda (decisão 0.4: "incomum" = cauda de até 2,5%). Ver
 
 Etapa 3.3 (12/12/2026): MS-05 e MS-17 corrigidos (projeção de um passo
 calibrada, final 0/5, Virada). Ver `13-correcoes-etapa3-projecao.md`.
+
+Etapa 3.5 (12/12/2026): MS-20 corrigido (fechamento com menos jogos e
+aviso do mínimo teórico). Ver `14-correcoes-etapa3-fechamentos.md`.
 
 Registrado para outras auditorias (fora do escopo): Quiz "+Milionária 1 em
 238.360.656" (238.360.500); Quiz "Quina, 2 acertos ≈ 1 em 37" (35,6);
