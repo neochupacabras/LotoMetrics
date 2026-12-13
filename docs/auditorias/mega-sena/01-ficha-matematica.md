@@ -48,7 +48,7 @@ como verdade até a validação.
 | R17 | Teimosinha | 2, 3, 4, 6, 8, 9 ou 12 concursos | F1 | Sem efeito na probabilidade por concurso |
 | R18 | Bolão | 2 a 100 cotas (6 números: máx. 8; 7 números: máx. 50); até 10 apostas por bolão, todas com a mesma quantidade de números; cota mínima R$ 7,00 (6 números), R$ 8,00 (7 a 9); tarifa de até 35% | F1 | Restrições para o organizador de bolão |
 | R19 | Sorteios | Terças e quintas às 21h e domingos às 11h | F1 | 3 sorteios por semana (o código diz o mesmo: `lib/calendario.ts:33-37`) |
-| R20 | Disposição do volante | O banco usa `grid_colunas = 6` (10 linhas × 6 colunas). **Não confirmado** com o volante oficial; a lembrança do auditor é de 6 linhas × 10 colunas (01–10 na primeira linha) | F3 | **PENDENTE e importante**: define moldura/centro, linhas e colunas e o desenho do heatmap. A *quantidade* de dezenas na moldura é 28 nas duas grades (2·10+2·4 = 2·6+2·8), mas o *conjunto* muda |
+| R20 | Disposição do volante | O banco usa `grid_colunas = 6` (10 linhas × 6 colunas). **Não confirmado** com o volante oficial; a lembrança do auditor é de 6 linhas × 10 colunas (01–10 na primeira linha) | F3 | **CONFIRMADO em 04/12/2026** (volante físico: 6 linhas × 10 colunas, 01–10 na primeira linha; o banco está errado, correção na Etapa 3.4). Importante: define moldura/centro, linhas e colunas e o desenho do heatmap. A *quantidade* de dezenas na moldura é 28 nas duas grades (2·10+2·4 = 2·6+2·8), mas o *conjunto* muda |
 | R21 | Prescrição | 90 dias após o sorteio | F1 | Só texto |
 | R22 | Imposto | A F1 não fala de imposto | — | A calculadora de imposto será conferida com a lei (Fase 5) |
 

@@ -1,7 +1,8 @@
 # 07 — Plano de correção (Mega-Sena)
 
 12/11/2026. **Etapas 1 e 2 concluídas** (ver `09-correcoes-etapa1.md` e
-`10-correcoes-etapa2.md`); as demais dependem de autorização. A ordem considera gravidade, risco da mudança, dependências e
+`10-correcoes-etapa2.md`); **0.1 e 3.4 concluídas em 04/12/2026** (ver
+`11-correcoes-etapa3-grade.md`); as demais dependem de autorização. A ordem considera gravidade, risco da mudança, dependências e
 impacto nas outras loterias. Cada item diz como provar que ficou certo: os
 testes de `lib/auditoria/mega-sena/` já cobrem vários (trocar `it.fails`
 por `it` ou implementar o `it.todo`).
@@ -19,7 +20,7 @@ item diz o que conferir nas outras 7 loterias.
 
 | # | Ação | Resolve / habilita |
 |---|---|---|
-| 0.1 | **Grade do volante**: confirmar com um volante físico ou a tela de aposta da Caixa que a Mega-Sena é 6 linhas × 10 colunas (a imagem oficial e o seletor do site indicam isso) | MS-06 |
+| 0.1 | **Grade do volante**: confirmar com um volante físico ou a tela de aposta da Caixa que a Mega-Sena é 6 linhas × 10 colunas (a imagem oficial e o seletor do site indicam isso) | MS-06 — **Confirmado em 04/12/2026** com a imagem de um volante físico enviada pelo usuário: 6 linhas × 10 colunas, 01–10 na primeira linha e 51–60 na última |
 | 0.2 | **Preço por período**: obter da Caixa (ou de normativos) os preços e as datas de vigência, inclusive antes de 2015 (notícias: R$ 2,50 até 23/05/2015; 3,50; 4,50 em 2019; 5,00 em 30/04/2023; 6,00 em 09/07/2025). Converter datas em números de concurso | MS-03 |
 | 0.3 | **Imposto**: regra vigente (limite de isenção, se existe) e se o prêmio anunciado pela Caixa é bruto ou líquido | MS-28 |
 | 0.4 | **Destaques e Equilíbrio**: decidir o que "incomum" e "típico" devem significar (ver Etapa 3) | MS-14, MS-15 |
@@ -66,7 +67,7 @@ fontes aparecerem.
 | 3.1 | **MS-14** (ALTO) Destaques "incomum" em 100% dos concursos | (a) comparar cada característica pelo percentil (cauda) e não pela frequência do valor exato; (b) limiar por métrica ajustado à granularidade; (c) dizer "o fato menos frequente deste concurso" sem rótulo "incomum". Testar: % de concursos marcados como incomuns deve ficar perto da taxa nominal escolhida |
 | 3.2 | **MS-15** (MÉDIO) Equilíbrio sem poder de discriminação | Mesma base do 3.1: nota pela probabilidade de cauda de cada critério e pesos documentados; ou assumir no texto que é uma escala de "não atípico" |
 | 3.3 | **MS-05, MS-17** (MÉDIO) Projeção | Receber o número do concurso; tratar final 0/5 e Virada; calibrar com o backtest (`proj.mjs`); trocar `ticketsMedios` 80 mi pela mediana recente; mostrar que é um modelo |
-| 3.4 | **MS-06** (MÉDIO) Grade | Depois da 0.1: `grid_colunas = 10` para a Mega-Sena no banco (migration), `MOLDURA_MS`/`CENTRO_MS` gerados da grade, Heatmap, Quiz e 2 artigos. As tabelas de moldura, linhas e colunas mudam de valor: avisar no texto |
+| 3.4 | **MS-06** (MÉDIO) Grade | 0.1 confirmada (6×10): `grid_colunas = 10` para a Mega-Sena no banco (migration), `MOLDURA_MS`/`CENTRO_MS` gerados da grade, Heatmap, Quiz e 2 artigos. As tabelas de moldura, linhas e colunas mudam de valor: avisar no texto |
 | 3.5 | **MS-20** (MÉDIO) Fechamentos não mínimos | (a) usar coberturas conhecidas (ex.: Steiner S(5,6,12) com 132 jogos) para os casos da tabela; (b) dizer que o fechamento é "bom, não mínimo" |
 | 3.6 | **MS-21, MS-12, MS-09** (BAIXO/INFO) | Viradas fora das séries de acúmulo (ou marcadas); conversão de atraso em dias pela frequência de cada período; explicar a diferença entre o organizador e o bolão oficial |
 

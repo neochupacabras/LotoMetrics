@@ -25,7 +25,8 @@ Lotofácil), branch `auditoria/mega-sena`, worktree
 | `07-plano-de-correcao.md` | Plano priorizado | Fase 6 concluída |
 | `08-relatorio-final.md` | Relatório final | Fase 6 concluída |
 | `09-correcoes-etapa1.md` | Correções de texto (Etapa 1) | Concluída (PR #74) |
-| `10-correcoes-etapa2.md` | Correções de cálculo (Etapa 2) | Concluída, aguardando PR |
+| `10-correcoes-etapa2.md` | Correções de cálculo (Etapa 2) | Concluída (PR #82) |
+| `11-correcoes-etapa3-grade.md` | Grade 6×10 do volante (Etapa 3.4) | Concluída, aguardando PR; migration não aplicada em produção |
 
 ## Fase 1 — o que foi feito (11/11/2026)
 
@@ -45,7 +46,7 @@ Lotofácil), branch `auditoria/mega-sena`, worktree
 
 ## Pendências que atravessam fases
 
-- Disposição do volante oficial (6×10 ou 10×6) — ficha R20, problema MS-06.
+- ~~Disposição do volante oficial (6×10 ou 10×6)~~ — confirmada em 04/12/2026: 6 linhas × 10 colunas (ficha R20, MS-06; correção na Etapa 3.4).
   Pode ser resolvida pelo usuário com um volante ou a tela de aposta.
 - Histórico oficial de preços (antes de 2015 desconhecido; data exata de 2019).
 - Concurso da Mega 30 Anos e suas regras.
@@ -99,11 +100,19 @@ referência de retorno do simulador (MS-13), máximo de dezenas (MS-16,
 MS-07), preço único (MS-04, MS-11), faixa e histograma da soma (MS-19,
 MS-36). Ver `10-correcoes-etapa2.md`.
 
+## Etapa 3.4 — grade do volante (04/12/2026)
+
+Branch `fix/mega-sena-grade`. Volante físico confirmou 6 linhas × 10
+colunas (Etapa 0.1). Migration `20261204000000_megasena_grade_6x10.sql`
+troca `grid_colunas` de 6 para 10; artigos e Quiz corrigidos; achado MS-42
+(11,7% → 31,7% no artigo de linhas e colunas). Ver
+`11-correcoes-etapa3-grade.md`.
+
 ## Próximos passos (dependem de autorização)
 
-1. Etapa 0 do plano: confirmar a grade do volante, os preços antes de 2015
+1. Etapa 0 do plano: confirmar os preços antes de 2015
    e a regra do imposto.
-3. Etapa 3: decisões sobre Destaques, Equilíbrio, Projeção, grade e
+3. Etapa 3: decisões sobre Destaques, Equilíbrio, Projeção e
    fechamentos mínimos.
 4. Fase 3 (conferência do histórico com a Caixa), se desejado.
 

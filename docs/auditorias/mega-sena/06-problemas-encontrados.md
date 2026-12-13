@@ -27,7 +27,7 @@ C = componente compartilhado.
 | MS-05 | MÉDIO | Comprovado | R | Projeção de acúmulo | `lib/probabilidades.ts:213` | Ignora a regra de final 0 ou 5 (25% do bruto) e a reserva da Virada (15%); concursos de final 0/5 pagam mais (mediana R$ 81,5 mi x R$ 53,9 mi desde 2024) |
 | MS-20 | MÉDIO | Comprovado | F | Fechamentos, Bolão | `lib/fechamento.ts`, `lib/bolao-opcoes.ts:46-67` | Garantias corretas, mas algoritmo guloso bem acima do ótimo: 12 números/garantia 5 = 226 jogos, o ótimo (Steiner S(5,6,12)) é 132 (R$ 1.356 x R$ 792); 16/5 = 1.420 x cota inferior 728. A ferramenta não diz que o fechamento não é mínimo |
 | MS-04 | MÉDIO | Corrigido (Etapa 2) | P | Relatórios PDF | `app/api/relatorio/route.ts:12`, `app/api/cron/relatorio/route.ts:20` | Preço fixo R$ 5,00 (atual R$ 6,00); Lotofácil em R$ 3,00 |
-| MS-06 | MÉDIO | Comprovado (Fase 5; imagem oficial em baixa resolução) | D/P | Moldura/centro, linhas/colunas, Heatmap, Analisador, Quiz, 2 artigos | banco `grid_colunas = 6`; `lib/analisador.ts:18-19` | Volante oficial e seletor do próprio site: 6 linhas × 10 colunas. Heatmap, moldura, linhas/colunas, Analisador, Quiz e `dicas/linhas-colunas` e `dicas/moldura-centro` usam 10 × 6. Ex.: o Analisador diz "2 na borda" para 10-20-30-35-40-48; no volante são 4. Os percentuais de distribuição da moldura não mudam (28 dezenas nas duas) |
+| MS-06 | MÉDIO | Corrigido (Etapa 3.4; volante físico confirmado em 04/12/2026) | D/P | Moldura/centro, linhas/colunas, Heatmap, Analisador, Quiz, 2 artigos | banco `grid_colunas = 6`; `lib/analisador.ts:18-19` | Volante oficial e seletor do próprio site: 6 linhas × 10 colunas. Heatmap, moldura, linhas/colunas, Analisador, Quiz e `dicas/linhas-colunas` e `dicas/moldura-centro` usam 10 × 6. Ex.: o Analisador diz "2 na borda" para 10-20-30-35-40-48; no volante são 4. Os percentuais de distribuição da moldura não mudam (28 dezenas nas duas) |
 | MS-23 | MÉDIO | Corrigido (Etapa 1) | A/C | Bolão | `app/[loteria]/bolao/page.tsx` | Texto com números da Lotofácil na página da Mega-Sena: "18 dezenas", "garantia de 13 … um bilhete faz 13 pontos" (impossível: 6 sorteadas, pool até 16, garantia 4 ou 5) |
 | MS-29 | MÉDIO | Corrigido (Etapa 1) | A | Artigo de atraso | `app/dicas/atraso/page.tsx:199-205` | "Atraso de 100 concursos: 0,0000265%" (correto 0,00265%, erro de 100×); "atrasos acima de 100 já ocorreram para dezenas" (só a 42, com 108) |
 | MS-30 | MÉDIO | Corrigido (Etapa 1) | A | Artigo de duques e trincas | `app/dicas/duques-trincas/page.tsx:185-190` | "A maioria das 34.220 trincas nunca apareceu junta" (83,2% já saíram, segundo a própria página Inéditas); "1 em 1.670 sorteios" (1 em 1.711) |
@@ -55,6 +55,7 @@ C = componente compartilhado.
 | MS-39 | BAIXO | Corrigido (Etapa 1) | A | Artigo "ganhadores por concurso" | `lib/analises.ts` (slug `mega-sena-ganhadores-por-concurso-media`) | Achado na Etapa 1. "Concursos acima de ~R$ 300 milhões tendem a ter valor esperado positivo": para a aposta de R$ 6 empatar, o prêmio por ganhador precisa passar de ~R$ 263 mi sem dividir e antes do imposto (quina e quadra devolvem ~R$ 0,74 pelas medianas de 2023–2026); só um concurso regular pagou isso a um único ganhador (3077, R$ 325 mi), e prêmios assim atraem mais apostas e mais divisão |
 | MS-40 | BAIXO | Corrigido (Etapa 1) | A | Artigo "Lotofácil vs Mega-Sena" | `lib/analises.ts` (slug `lotofacil-vs-megasena-qual-tem-maior-retorno`) | Achado na Etapa 1. Agendas erradas das duas loterias: Mega-Sena "terça, quinta e sábado" (domingo desde 19/07/2026) e Lotofácil "segunda, quarta e sábado" (segunda a sexta e domingo) |
 | MS-41 | ALTO (nas outras loterias) | Corrigido (Etapa 2) | P/C | Analisador (Quina, Lotomania, Dia de Sorte, +Milionária, Timemania, Dupla Sena, Super Sete) | `lib/analisador.ts` | Achado na Etapa 2. As tabelas por amostragem dessas 7 loterias estavam em fração (0,32), não em %, e a régua do rótulo é em % (≥ 20 / 10 / 3): todo jogo saía "Raro" em todas as características. Ex.: Quina 10-25-33-47-62 (2 pares = 32,1%) → 0 de 7 típicas. A soma usava a "centralidade" (o MS-02 em todas). Hoje todas as distribuições são calculadas pela regra de cada loteria |
+| MS-42 | BAIXO | Corrigido (Etapa 3.4) | A | Artigo "linhas e colunas" | `app/dicas/linhas-colunas/page.tsx` | Achado na Etapa 3.4. A tabela dava 11,7% de chance de um grupo de 10 dezenas da Mega-Sena ficar sem nenhuma sorteada; o exato é C(50,6)/C(60,6) = 31,7%. (51,6% para 6 dezenas estava certo) |
 
 Total após a Fase 5: 6 altos, 14 médios, 11 baixos (1 suspeita),
 5 informativos, 1 pendente — 37 itens (MS-01 a MS-37). Confirmados também
@@ -68,6 +69,10 @@ Etapa 1 (12/11/2026): 13 itens corrigidos e MS-13 corrigido só no texto;
 Etapa 2 (12/11/2026): MS-01, MS-02, MS-03, MS-04, MS-07, MS-11, MS-13 (cálculo),
 MS-16, MS-19, MS-22 e MS-36 corrigidos; 1 item novo (MS-41, também corrigido).
 Total: 41 itens. Ver `09-correcoes-etapa1.md` e `10-correcoes-etapa2.md`.
+
+Etapa 3.4 (04/12/2026): MS-06 corrigido (grade 6×10, migration no banco);
+1 item novo (MS-42, também corrigido). Total: 42 itens. Ver
+`11-correcoes-etapa3-grade.md`.
 
 Registrado para outras auditorias (fora do escopo): Quiz "+Milionária 1 em
 238.360.656" (238.360.500); Quiz "Quina, 2 acertos ≈ 1 em 37" (35,6);

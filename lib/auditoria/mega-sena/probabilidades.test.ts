@@ -167,7 +167,7 @@ describe("probabilidadeAoMenosK() — pré-condição dos fechamentos", () => {
   });
 });
 
-describe("classificação no volante (grade atual do site: 10 × 6)", () => {
+describe("classificação no volante", () => {
   it("primos (17), Fibonacci (9), múltiplos de 3 (20) = conjuntos da regra", () => {
     expect(R.UNIVERSO.filter(ehPrimo)).toEqual(R.PRIMOS);
     expect(R.UNIVERSO.filter(ehFibonacci)).toEqual(R.FIBONACCI);
@@ -182,10 +182,23 @@ describe("classificação no volante (grade atual do site: 10 × 6)", () => {
       expect(colunaDaDezena(d, 6)).toBe(((d - 1) % 6) + 1);
     }
   });
-  // MS-06 (PENDENTE de fonte): se o volante oficial for 6 linhas × 10
-  // colunas, a moldura deve ser R.MOLDURA_6X10 e o banco deve ter
-  // grid_colunas = 10. Confirmar com o volante antes de escrever o teste.
-  it.todo("MS-06: moldura, linhas e colunas seguem a grade do volante oficial");
+  // MS-06: o volante oficial tem 6 linhas × 10 colunas (volante físico,
+  // 04/12/2026). A grade vem do banco; a migration troca grid_colunas de 6
+  // para 10 e o resto do código segue esse valor.
+  it("MS-06: migration põe a Mega-Sena em grid_colunas = 10", () => {
+    const sql = readFileSync(path.join(raiz, "supabase/migrations/20261204000000_megasena_grade_6x10.sql"), "utf8");
+    expect(sql).toMatch(/SET grid_colunas = 10\s+WHERE codigo = 'megasena'/);
+  });
+  it("MS-06: com 10 colunas, moldura, linhas e colunas seguem o volante oficial", () => {
+    expect(R.UNIVERSO.filter((d) => zonaDaDezena(d, 60, 10) === "moldura")).toEqual(R.MOLDURA_6X10);
+    expect(R.UNIVERSO.filter((d) => linhaDaDezena(d, 10) === 1)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(R.UNIVERSO.filter((d) => colunaDaDezena(d, 10) === 1)).toEqual([1, 11, 21, 31, 41, 51]);
+    expect(Math.max(...R.UNIVERSO.map((d) => linhaDaDezena(d, 10)))).toBe(6);
+    // Exemplo da auditoria: 10-20-30-35-40-48 tinha "2 na borda" na grade 10×6.
+    const jogo = [10, 20, 30, 35, 40, 48];
+    expect(jogo.filter((d) => zonaDaDezena(d, 60, 6) === "moldura")).toHaveLength(2);
+    expect(jogo.filter((d) => zonaDaDezena(d, 60, 10) === "moldura")).toHaveLength(4);
+  });
 
   it("maiorSequenciaConsecutiva = referência (5.000 jogos aleatórios)", () => {
     for (let t = 0; t < 5000; t++) {

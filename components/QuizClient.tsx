@@ -170,10 +170,10 @@ const BANCO: Pergunta[] = [
   },
   {
     afirmacao:
-      "Na grade do volante da Mega-Sena (10 linhas × 6 colunas), o centro contém mais dezenas do que a borda.",
+      "Na grade do volante da Mega-Sena (6 linhas × 10 colunas), o centro contém mais dezenas do que a borda.",
     resposta: "verdade",
     explicacao:
-      "Na grade 10×6 da Mega-Sena, a moldura (borda) tem 28 dezenas e o centro tem 32 — o centro é maior. Isso é o oposto da Lotofácil, onde a grade 5×5 tem 16 dezenas na borda e só 9 no centro. A geometria do volante determina essa proporção.",
+      "Na grade 6×10 da Mega-Sena, a moldura (borda) tem 28 dezenas e o centro tem 32 — o centro é maior. Isso é o oposto da Lotofácil, onde a grade 5×5 tem 16 dezenas na borda e só 9 no centro. A geometria do volante determina essa proporção.",
     link: { href: "/dicas/moldura-centro", label: "Artigo: Moldura e Centro" },
   },
   {
