@@ -1,13 +1,14 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { criarGeradorComSeed } from "@/lib/gerar-jogo";
 
 interface Ponto { x: number; y: number; dentro: boolean; }
 
-function gerarPontos(qtd: number): Ponto[] {
+function gerarPontos(qtd: number, aleatorio: () => number = Math.random): Ponto[] {
   const pontos: Ponto[] = [];
   for (let i = 0; i < qtd; i++) {
-    const x = Math.random();
-    const y = Math.random();
+    const x = aleatorio();
+    const y = aleatorio();
     const dentro = x * x + y * y <= 1;
     pontos.push({ x, y, dentro });
   }
@@ -15,7 +16,10 @@ function gerarPontos(qtd: number): Ponto[] {
 }
 
 export function SimuladorMonteCarlo() {
-  const [pontos, setPontos] = useState<Ponto[]>(() => gerarPontos(200));
+  // 1º lote com semente fixa: o HTML do servidor e a hidratação no navegador
+  // desenham os mesmos pontos (com Math.random() aqui, cada lado sorteava
+  // os seus — LOTOANALITICA-N). Os cliques seguintes usam Math.random().
+  const [pontos, setPontos] = useState<Ponto[]>(() => gerarPontos(200, criarGeradorComSeed(314159)));
 
   const dentro = pontos.filter(p => p.dentro).length;
   const estimativaPi = (dentro / pontos.length) * 4;
