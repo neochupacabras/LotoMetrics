@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
+import { criarGeradorComSeed } from "@/lib/gerar-jogo";
 
 export function SimuladorPesquisaEleitoral() {
   const [percentualReal, setPercentualReal] = useState(50); // % real do Candidato A na população
@@ -9,10 +10,14 @@ export function SimuladorPesquisaEleitoral() {
   const { estimativa, margemErro, intervaloBaixo, intervaloAlto } = useMemo(() => {
     // Simula uma amostra aleatória de `tamanhoAmostra` pessoas de uma população
     // com percentualReal% preferindo o Candidato A.
+    // Semente derivada dos controles: servidor e navegador chegam ao mesmo
+    // resultado no 1º render (Math.random() causava erro de hidratação), e
+    // "Simular nova pesquisa" muda a semente para sortear outra amostra.
+    const aleatorio = criarGeradorComSeed(semente * 1_000_003 + percentualReal * 10_007 + tamanhoAmostra);
     let votosA = 0;
     const p = percentualReal / 100;
     for (let i = 0; i < tamanhoAmostra; i++) {
-      if (Math.random() < p) votosA++;
+      if (aleatorio() < p) votosA++;
     }
     const estimativaAmostral = (votosA / tamanhoAmostra) * 100;
 
@@ -25,7 +30,6 @@ export function SimuladorPesquisaEleitoral() {
       intervaloBaixo: Math.max(0, estimativaAmostral - erro),
       intervaloAlto: Math.min(100, estimativaAmostral + erro),
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [percentualReal, tamanhoAmostra, semente]);
 
   return (
