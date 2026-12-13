@@ -34,7 +34,8 @@ describe("LF-04 — preço da aposta por época", () => {
   });
 
   it("loterias sem tabela continuam com o preço atual em todo concurso", () => {
-    expect(precoApostaNoConcurso("megasena", 1)).toBe(precoAtual("megasena"));
+    // A Mega-Sena ganhou tabela na auditoria dela (MS-03); a Quina ainda não.
+    expect(precoApostaNoConcurso("quina", 1)).toBe(precoAtual("quina"));
   });
 });
 

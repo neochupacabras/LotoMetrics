@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { precoAtual } from "@/lib/precos-loteria";
 import { gerarRelatorioPdf, type DadosRelatorio, type JogoRelatorio, type ResumoLoteria } from "@/lib/relatorio-pdf";
 import { emailRelatorioMensal } from "@/lib/email-templates";
 import pool from "@/lib/db";
@@ -17,7 +18,8 @@ export const maxDuration = 300; // 5 minutos — pode ser pesado com muitos usu�
 // pré-existente do relatório mensal (não introduzida nem expandida aqui).
 // Fora do escopo da tarefa 1.5 do plano de implementação, que corrige só
 // o listUsers() e a falta de idempotência.
-const PRECO: Record<string, number> = { lotofacil: 3.0, megasena: 5.0 };
+// Preço vem de precoAtual (fonte única): a tabela digitada aqui ficou em
+// R$ 3,00 / R$ 5,00 depois do reajuste de 2025 (auditoria da Mega-Sena, MS-04).
 const FAIXAS: Record<string, Record<number, string>> = {
   lotofacil: { 15: "15 pontos", 14: "14 pontos", 13: "13 pontos", 12: "12 pontos", 11: "11 pontos" },
   megasena:  { 6: "Sena", 5: "Quina", 4: "Quadra" },
@@ -251,7 +253,7 @@ async function executarRelatorio(startedAt: Date, dryRun: boolean) {
     const resumos: ResumoLoteria[] = loteriasCom.map(lc => {
       const concursos = concursosPorLoteria[lc] ?? [];
       const jogosDaLoteria = jogosRelatorio.filter(j => j.loteria === lc);
-      const preco = PRECO[lc] ?? 3.0;
+      const preco = precoAtual(lc);
       const totalJogos = jogosDaLoteria.length;
       const totalGasto = concursos.length * preco * totalJogos;
       const totalGanho = jogosDaLoteria.reduce((s, j) => s + j.ganhoTotal, 0);

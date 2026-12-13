@@ -1,9 +1,13 @@
 // Auditoria Mega-Sena — simulador histórico (preço por época e pontuação).
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ERAS_PRECO, precoApostaNoConcurso, precoAtual } from "@/lib/precos-loteria";
 import { pontuarDraw } from "@/lib/simulador-pontuacao";
 import type { ConcessaoSimulacao } from "@/lib/queries";
 import * as R from "./referencia";
+
+const raiz = path.resolve(__dirname, "../../..");
 
 describe("pontuarDraw — concurso 3084 (mapa 6→1, 5→2, 4→3)", () => {
   const mapaFaixas = { 6: 1, 5: 2, 4: 3 };
@@ -40,13 +44,25 @@ describe("preço da aposta por época", () => {
   // (1996). Até 23/05/2015 a aposta custava R$ 2,50 ou menos (notícias; preço
   // oficial por período PENDENTE). Ao corrigir, trocar por `it` e acrescentar
   // os concursos de fronteira de cada era.
-  // ATENÇÃO: lib/auditoria/lotofacil/simulador.test.ts afirma hoje que a
-  // Mega-Sena usa o preço atual em todo concurso; esse teste precisa ser
-  // ajustado junto com a correção.
-  it.fails("MS-03: concursos de 1996 a 2015 não custam o preço atual", () => {
+  // Corrigido na Etapa 2 (eras de notícias; antes de 2015, teto de R$ 2,50).
+  it("MS-03: concursos de 1996 a 2015 não custam o preço atual", () => {
     expect(ERAS_PRECO.megasena).toBeDefined();
     expect(precoApostaNoConcurso("megasena", 1)).toBeLessThanOrEqual(2.5);
     expect(precoApostaNoConcurso("megasena", 1600)).toBeLessThanOrEqual(2.5); // 2014
+  });
+
+  it("MS-03: fronteiras de cada era (primeiro concurso depois do reajuste)", () => {
+    const casos: [number, number][] = [
+      [1707, 2.5], [1708, 3.5], // 23/05/2015 → 27/05/2015
+      [2206, 3.5], [2207, 4.5], // 09/11/2019 → 13/11/2019
+      [2587, 4.5], [2588, 5.0], // 29/04/2023 → 03/05/2023
+      [2885, 5.0], [2886, 6.0], // 08/07/2025 → 10/07/2025
+      [3084, 6.0],
+    ];
+    for (const [concurso, preco] of casos) {
+      expect(precoApostaNoConcurso("megasena", concurso), `concurso ${concurso}`).toBe(preco);
+    }
+    expect(precoApostaNoConcurso("megasena", 3084)).toBe(precoAtual("megasena"));
   });
 
   // MS-13: a tela compara o retorno com "~43% para qualquer combinação"; a
@@ -54,5 +70,15 @@ describe("preço da aposta por época", () => {
   // fixo) ou ≥ 16,8% com preço da época (evidencias/fase2/sim.mjs, dados de
   // produção). A frase está em SimuladorHistoricoClient; ao corrigir, extrair
   // o valor de referência para uma função testável.
-  it.todo("MS-13: a referência de retorno médio exibida vem do histórico da própria loteria");
+  // Corrigido na Etapa 2: lib/simulador-referencia.ts calcula a média de
+  // todas as combinações no período (fórmula conferida por força bruta em
+  // lib/simulador-referencia.test.ts; com os dados de produção dá 16,8% no
+  // histórico completo com preço da época e 9,5% com R$ 6 fixo, como o sim.mjs).
+  it("MS-13: a referência de retorno médio exibida vem do histórico da própria loteria", () => {
+    const sim = readFileSync(path.join(raiz, "lib/simulador-actions.ts"), "utf8");
+    expect(sim.match(/retornoMedioReferencia\(/g)?.length).toBe(2); // simulador e comparador
+    const tela = readFileSync(path.join(raiz, "components/SimuladorHistoricoClient.tsx"), "utf8");
+    expect(tela).toContain("retornoReferenciaPct");
+    expect(tela).not.toContain("~43%");
+  });
 });

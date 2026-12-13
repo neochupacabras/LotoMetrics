@@ -1,4 +1,5 @@
 import { binomial } from "./probabilidades";
+import { precoAtual } from "./precos-loteria";
 import type { PremiacaoFaixa } from "./types";
 
 // Hub /mega-da-virada (roadmap de growth, semana 2 — docs/growth/
@@ -30,9 +31,9 @@ export const CONCURSOS_VIRADA: Readonly<Record<number, number>> = {
   2025: 2955,
 };
 
-// Preço da aposta simples (6 dezenas) da Mega-Sena desde julho de 2025.
-// Conferir a cada reajuste da Caixa.
-export const PRECO_APOSTA_SIMPLES = 6;
+// Preço da aposta simples (6 dezenas) da Mega-Sena. Lido de precoAtual, a
+// fonte única dos preços (auditoria da Mega-Sena, MS-11).
+export const PRECO_APOSTA_SIMPLES = precoAtual("megasena");
 
 const TOTAL_COMBINACOES = binomial(60, 6); // 50.063.860
 

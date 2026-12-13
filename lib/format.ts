@@ -26,6 +26,29 @@ export function qtdDezenasAposta(codigoLoteria: string, qtdDezenasSorteadas: num
   return DEZENAS_APOSTA[codigoLoteria] ?? qtdDezenasSorteadas;
 }
 
+// Maior aposta permitida pela regra oficial da Caixa, por loteria. Antes,
+// Gerador e Probabilidades somavam 5 ao tamanho padrão (certo só para a
+// Lotofácil: 15 + 5 = 20) e limitavam a Mega-Sena a 11; a calculadora de
+// probabilidade aceitava até o universo inteiro (auditoria da Mega-Sena,
+// MS-16 e MS-07). Mega-Sena e Lotofácil conferidas nas tabelas de preço da
+// Caixa durante as auditorias; as demais seguem as regras publicadas e devem
+// ser reconferidas na auditoria de cada uma. Super Sete fica de fora (aposta
+// por coluna).
+export const DEZENAS_APOSTA_MAX: Partial<Record<string, number>> = {
+  lotofacil: 20,
+  megasena: 20,
+  quina: 15,
+  lotomania: 50,
+  diadesorte: 15,
+  maismilionaria: 12,
+  timemania: 10,
+  duplasena: 15,
+};
+
+export function maxDezenasAposta(codigoLoteria: string, qtdDezenasPadrao: number): number {
+  return Math.max(qtdDezenasPadrao, DEZENAS_APOSTA_MAX[codigoLoteria] ?? qtdDezenasPadrao);
+}
+
 export function isCodigoLoteriaValido(valor: string): valor is CodigoLoteria {
   return ["lotofacil", "megasena", "quina", "lotomania", "diadesorte", "maismilionaria", "timemania", "duplasena", "supersete"].includes(valor);
 }
