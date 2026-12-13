@@ -62,7 +62,7 @@ export function CalcRendimentoPremio({ taxas }: { taxas: Taxas }) {
         <div className="calc-resultado-numero">{fmtBRL(poupanca.mensal)}</div>
         <div className="calc-resultado-extra">
           {bruto
-            ? `Sobre ${fmtBRL(r.liquido)} líquidos: os 30% de IR (${fmtBRL(r.impostoPremio)}) ficam com a Receita antes do pagamento.`
+            ? `Sobre ${fmtBRL(r.liquido)} líquidos: o IR retido (${fmtBRL(r.impostoPremio)}, 30% do que passa de R$ 2.428,80) fica com a Receita antes do pagamento.`
             : `Sobre ${fmtBRL(r.liquido)} aplicados.`}
         </div>
 

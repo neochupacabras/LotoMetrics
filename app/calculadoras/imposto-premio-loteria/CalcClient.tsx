@@ -1,7 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-
-const ALIQUOTA = 0.30;
+import { impostoSobrePremio, LIMITE_ISENCAO_PREMIO, LIMITE_ISENCAO_PREMIO_TEXTO } from "@/lib/imposto-premio";
 
 function fmtBRL(v: number): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -18,7 +17,7 @@ export function CalcImpostoPremio() {
 
   const { bruto, imposto, liquido } = useMemo(() => {
     const bruto = parseValor(valorTexto);
-    const imposto = bruto * ALIQUOTA;
+    const imposto = impostoSobrePremio(bruto);
     return { bruto, imposto, liquido: bruto - imposto };
   }, [valorTexto]);
 
@@ -37,14 +36,18 @@ export function CalcImpostoPremio() {
             onChange={(e) => setValorTexto(e.target.value)}
           />
           <span className="campo-filtro__nota">
-            Use o valor estimado que costuma ser anunciado antes do sorteio — é sobre ele que os 30% incidem.
+            Use o valor estimado que costuma ser anunciado antes do sorteio — é o valor bruto, antes do imposto.
           </span>
         </div>
       </div>
       <div className="calc-painel__resultado calc-painel__resultado--rust">
         <div className="calc-resultado-label">Desse prêmio, você recebe líquido</div>
         <div className="calc-resultado-numero calc-resultado-numero--rust">{fmtBRL(liquido)}</div>
-        <div className="calc-resultado-extra">70% do valor bruto — os outros 30% ficam retidos na fonte</div>
+        <div className="calc-resultado-extra">
+          {bruto <= LIMITE_ISENCAO_PREMIO
+            ? `Até ${LIMITE_ISENCAO_PREMIO_TEXTO} o prêmio é isento de imposto de renda`
+            : `30% sobre o que passa de ${LIMITE_ISENCAO_PREMIO_TEXTO} ficam retidos na fonte (${((100 * imposto) / bruto).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do prêmio)`}
+        </div>
         <div className="calc-metricas" style={{ marginTop: 16 }}>
           <div className="calc-metrica">
             <div className="calc-metrica__valor">{fmtBRL(bruto)}</div>
@@ -52,7 +55,7 @@ export function CalcImpostoPremio() {
           </div>
           <div className="calc-metrica">
             <div className="calc-metrica__valor" style={{ color: "var(--rust)" }}>{fmtBRL(imposto)}</div>
-            <div className="calc-metrica__label">Imposto retido (30%)</div>
+            <div className="calc-metrica__label">Imposto retido</div>
           </div>
           <div className="calc-metrica">
             <div className="calc-metrica__valor" style={{ color: "var(--pine)" }}>{fmtBRL(liquido)}</div>

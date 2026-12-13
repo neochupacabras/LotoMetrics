@@ -26,7 +26,7 @@ item diz o que conferir nas outras 7 loterias.
 |---|---|---|
 | 0.1 | **Grade do volante**: confirmar com um volante físico ou a tela de aposta da Caixa que a Mega-Sena é 6 linhas × 10 colunas (a imagem oficial e o seletor do site indicam isso) | MS-06 — **Confirmado em 04/12/2026** com a imagem de um volante físico enviada pelo usuário: 6 linhas × 10 colunas, 01–10 na primeira linha e 51–60 na última |
 | 0.2 | **Preço por período**: obter da Caixa (ou de normativos) os preços e as datas de vigência, inclusive antes de 2015 (notícias: R$ 2,50 até 23/05/2015; 3,50; 4,50 em 2019; 5,00 em 30/04/2023; 6,00 em 09/07/2025). Converter datas em números de concurso | MS-03 — **Feito em 12/12/2026** (`16-correcoes-etapa0-precos.md`): R$ 2,00 de set/2009 (concurso 1108), R$ 2,50 de 11/05/2014 (1599); antes de set/2009, teto R$ 1,75 |
-| 0.3 | **Imposto**: regra vigente (limite de isenção, se existe) e se o prêmio anunciado pela Caixa é bruto ou líquido | MS-28 |
+| 0.3 | **Imposto**: regra vigente (limite de isenção, se existe) e se o prêmio anunciado pela Caixa é bruto ou líquido | MS-28 — **Feito em 12/12/2026** (`17-correcoes-etapa0-imposto.md`): isento até R$ 2.428,80, 30% sobre o excedente (Lei 11.941/2009, art. 56); prêmio anunciado tratado como bruto |
 | 0.4 | **Destaques e Equilíbrio**: decidir o que "incomum" e "típico" devem significar (ver Etapa 3) | MS-14, MS-15 |
 
 ## Etapa 1 — Textos que afirmam algo falso (risco baixo)

@@ -124,7 +124,7 @@ export const CALCULADORAS: Calculadora[] = [
     emoji: "🦁",
     cor: "rust",
     categoria: "loteria",
-    descricao: "Calculadora de imposto de renda sobre prêmio de loteria: os 30% retidos na fonte pela Caixa incidem sobre qualquer prêmio, de qualquer faixa, em qualquer uma das 9 loterias — descubra quanto sobra líquido.",
+    descricao: "Calculadora de imposto de renda sobre prêmio de loteria: os 30% retidos na fonte pela Caixa sobre a parte do prêmio acima de R$ 2.428,80, em qualquer uma das 9 loterias — descubra quanto sobra líquido.",
   },
   {
     slug: "quanto-rende-o-premio",
