@@ -1,6 +1,6 @@
 "use server";
 
-import { gerarFechamentoCompleto, gerarFechamentoReduzido } from "./fechamento";
+import { cotaSchonheim, gerarFechamentoCompleto, gerarFechamentoReduzido } from "./fechamento";
 import { FECHAMENTO_CONFIG } from "./fechamento-config";
 import { getLoteriaPorCodigo } from "./queries";
 
@@ -12,6 +12,9 @@ export interface FechamentoActionResult {
   pontosGarantidos?: number;
   garantiaVerificada?: boolean;
   tipo?: "completo" | "reduzido";
+  /** Reduzido: menor número de jogos que QUALQUER fechamento com essa garantia
+   * pode ter (cota de Schönheim). O gerado pode ficar acima (MS-20). */
+  cotaMinima?: number;
 }
 
 export async function calcularFechamentoAction(
@@ -86,5 +89,6 @@ export async function calcularFechamentoAction(
     pontosGarantidos: resultado.pontosGarantidos,
     garantiaVerificada: resultado.garantiaVerificada,
     tipo,
+    cotaMinima: cotaSchonheim(pool.length, loteria.qtdDezenasSorteadas, k),
   };
 }

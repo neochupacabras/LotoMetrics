@@ -168,7 +168,7 @@ export default function ArtigoFechamentoPage() {
               <tr>
                 <td>18 dezenas</td>
                 <td className="num">816 jogos / R$2.856</td>
-                <td className="num">258 jogos / R$903</td>
+                <td className="num">226 jogos / R$791</td>
                 <td className="num">13 acertos</td>
               </tr>
               <tr>

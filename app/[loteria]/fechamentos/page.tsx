@@ -128,6 +128,14 @@ export default async function FechamentosPage({
               seus bilhetes vai ter pelo menos {ex.k} pontos — mesmo que as dezenas
               estejam espalhadas de formas diferentes.
             </p>
+            <p>
+              Os {ex.reduzido} jogos são o que o nosso algoritmo encontra, e a garantia
+              é conferida caso a caso antes de aparecer na tela. Mas o número não é
+              necessariamente o menor possível: montar o menor fechamento é um problema
+              difícil, e para alguns tamanhos existem coberturas conhecidas com menos
+              jogos. A ferramenta mostra, junto do resultado, o mínimo teórico para
+              comparar.
+            </p>
 
             <h2 className="bloco__titulo" style={{ marginTop: 28 }}>
               O que o fechamento <em>não</em> faz

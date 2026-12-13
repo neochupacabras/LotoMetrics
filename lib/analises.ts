@@ -471,7 +471,7 @@ export const ANALISES: Analise[] = [
         <strong>Em bolões com orçamento fixo.</strong> Se um grupo vai gastar R$500
         no próximo concurso de qualquer jeito, cabem por exemplo um pool de 17
         dezenas com garantia de 14 acertos (64 jogos, R$224) ou um de 18 dezenas
-        com garantia de 11 acertos (100 jogos, R$350). Comparado a apostas simples
+        com garantia de 11 acertos (89 jogos, R$311,50). Comparado a apostas simples
         aleatórias com o mesmo valor, o fechamento não muda a chance de as dezenas
         saírem — só cobre o pool de forma sistemática, sem buracos.
       </p>
@@ -485,7 +485,7 @@ export const ANALISES: Analise[] = [
       <h2>Quando o fechamento não vale</h2>
       <p>
         <strong>Quando o orçamento é pequeno.</strong> O fechamento reduzido de 18
-        dezenas com cobertura de 12+ acertos gerado pelo site tem 164 jogos (R$574) —
+        dezenas com cobertura de 12+ acertos gerado pelo site tem 139 jogos (R$487) —
         e nenhum fechamento com essa garantia pode ter menos de 71 jogos.
         Para orçamentos menores, apostar em apostas simples diversificadas ou com mais
         dezenas por bilhete tem resultado equivalente com menos complexidade.

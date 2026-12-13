@@ -2,7 +2,9 @@
 // (lib/bolao-opcoes.ts). A garantia é verificada por um verificador próprio
 // (referencia.cobreTodos), não pelo verificarGarantia do código auditado.
 import { describe, expect, it } from "vitest";
-import { gerarFechamentoReduzido, gerarFechamentoCompleto, verificarGarantia } from "@/lib/fechamento";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cotaSchonheim, gerarFechamentoReduzido, gerarFechamentoCompleto, verificarGarantia } from "@/lib/fechamento";
 import { FECHAMENTO_CONFIG } from "@/lib/fechamento-config";
 import { OPCOES_BOLAO, planosViaveis } from "@/lib/bolao-opcoes";
 import * as R from "./referencia";
@@ -98,13 +100,29 @@ describe("propriedades", () => {
     expect(planosViaveis("megasena", 1000, 0)).toEqual([]);
   });
 
-  // MS-20: a garantia está certa, mas o fechamento guloso não é mínimo. Para
-  // 12 dezenas e garantia 5 existe o sistema de Steiner S(5,6,12), que cobre
-  // todos os 5-subconjuntos com 132 jogos (= cota de Schönheim); o site usa
-  // 226. Mudar exige decidir se o site vai usar coberturas conhecidas.
-  it("premissa do MS-20: a cota de Schönheim para 12/6/5 é 132 (atingida pelo S(5,6,12))", () => {
+  // MS-20 (corrigido na Etapa 3.5): o fechamento era só a construção gulosa
+  // "por semente" (12/5 = 226 jogos; o S(5,6,12) faz 132). Agora também
+  // roda a cobertura gulosa completa e fica com a menor; a tela mostra a cota
+  // de Schönheim para o usuário ver o quanto falta para o mínimo.
+  it("MS-20: 12 dezenas garantindo a quina caem de 226 para 172 jogos (mínimo teórico 132)", () => {
     expect(R.schonheim(12, 6, 5)).toBe(132);
-    expect(opcoes.find((o) => o.tamanhoPool === 12 && o.garantia === 5)!.totalJogos).toBe(226);
+    expect(opcoes.find((o) => o.tamanhoPool === 12 && o.garantia === 5)!.totalJogos).toBe(172);
   });
-  it.todo("MS-20: fechamento de 12 dezenas com garantia 5 usa no máximo 132 jogos (ou avisa que não é mínimo)");
+  it("MS-20: nenhum plano piorou e a soma de jogos caiu pelo menos 20%", () => {
+    const antes: Record<string, number> = { "7/4": 5, "7/5": 6, "8/4": 7, "8/5": 12, "9/4": 17, "9/5": 36, "10/4": 27, "10/5": 68, "11/4": 44, "11/5": 131, "12/4": 71, "12/5": 226, "13/4": 100, "13/5": 378, "14/4": 145, "14/5": 580, "15/4": 206, "15/5": 890, "16/4": 266, "16/5": 1420 };
+    let somaAntes = 0, somaDepois = 0;
+    for (const o of opcoes) {
+      const a = antes[`${o.tamanhoPool}/${o.garantia}`];
+      expect(o.totalJogos).toBeLessThanOrEqual(a);
+      somaAntes += a;
+      somaDepois += o.totalJogos;
+    }
+    expect(somaDepois).toBeLessThanOrEqual(0.8 * somaAntes);
+  });
+  it("MS-20: cotaSchonheim confere com a referência e a tela avisa que o fechamento não é mínimo", () => {
+    for (let v = 7; v <= 16; v++) for (const k of [4, 5]) expect(cotaSchonheim(v, 6, k)).toBe(R.schonheim(v, 6, k));
+    const fonte = readFileSync(join(process.cwd(), "components/FechamentoClient.tsx"), "utf8");
+    expect(fonte).toMatch(/necessariamente o menor fechamento possível/);
+    expect(fonte).toContain("resultado.cotaMinima");
+  });
 });
