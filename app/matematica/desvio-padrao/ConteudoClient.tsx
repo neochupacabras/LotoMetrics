@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { useState, useMemo } from "react";
+import { criarGeradorComSeed } from "@/lib/gerar-jogo";
 
 export function VisualizadorDP() {
   const [dispersao, setDispersao] = useState(15);
   const media = 170;
   const dados = useMemo(() => {
+    // Semente derivada da dispersão: servidor e navegador geram as mesmas
+    // alturas no 1º render (Math.random() causava erro de hidratação).
+    const aleatorio = criarGeradorComSeed(1700 + dispersao);
     const arr: number[] = [];
     for (let i = 0; i < 60; i++) {
       let v = 0;
-      for (let j = 0; j < 6; j++) v += Math.random();
+      for (let j = 0; j < 6; j++) v += aleatorio();
       arr.push(Math.round(media + (v - 3) * dispersao / 1.5));
     }
     return arr;
