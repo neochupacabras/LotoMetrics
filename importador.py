@@ -48,8 +48,10 @@ HEADERS = {
 # Fonte alternativa (espelho nao oficial), usada so quando a API da Caixa falha.
 # Em 10/2026 a Caixa passou a devolver 500 para o Super Sete (erro interno de
 # SharePoint no servidor deles); o espelho continuou servindo os resultados.
+# Desde 27/11/2026 a Caixa devolve 403 para os servidores do GitHub Actions em
+# todas as loterias, entao o espelho vale para todas. Fora de la (PC) a Caixa
+# segue respondendo e continua sendo a fonte usada.
 URL_FALLBACK = "https://loteriascaixa-api.herokuapp.com/api"
-LOTERIAS_COM_FALLBACK = {"supersete"}
 TIMEOUT_SEGUNDOS = 10
 TIMEOUT_NOTIFICACOES = 65  # maxDuration=60 no lado do Next.js
 INTERVALO_ENTRE_CHAMADAS = 1.0
@@ -93,14 +95,40 @@ def conectar_banco():
     return psycopg2.connect(**DB_CONFIG)
 
 
+def _normalizar_time(nome: Optional[str]) -> Optional[str]:
+    """O espelho manda "FLAMENGO /RJ"; a Caixa (e o banco) alinham a UF na
+    coluna 18: "FLAMENGO         /RJ". Sem isso o mesmo time viraria dois."""
+    if not nome or "/" not in nome:
+        return nome
+    time_, _, uf = nome.rpartition("/")
+    return f"{time_.strip():<17}/{uf.strip()}"
+
+
+def _espelho_completo(d: Optional[dict]) -> bool:
+    """O incremental nao regrava concurso ja salvo, entao um resultado ainda
+    sem o rateio ficaria incompleto para sempre. A faixa mais baixa sempre tem
+    ganhadores: se nenhuma tem, o rateio ainda nao saiu."""
+    if not d or d.get("concurso") is None or not d.get("data") or not d.get("dezenas"):
+        return False
+    if d.get("loteria") == "duplasena" and len(d["dezenas"]) != 12:
+        return False  # dois sorteios de 6 numa lista so (ver _normalizar_fallback)
+    return any((f.get("ganhadores") or 0) > 0 for f in d.get("premiacoes") or [])
+
+
 def _normalizar_fallback(d: dict) -> dict:
     """Converte a resposta do espelho para o formato da API da Caixa."""
     local = d.get("local") or ""
     local_sorteio, _, municipio = local.partition(" em ")
+    dezenas = d.get("dezenas") or []
+    segundo_sorteio = None
+    if d.get("loteria") == "duplasena":
+        # O espelho junta os dois sorteios numa lista so (6 + 6).
+        dezenas, segundo_sorteio = dezenas[:6], dezenas[6:]
     return {
         "numero": d.get("concurso"),
         "dataApuracao": d.get("data"),
-        "listaDezenas": d.get("dezenas"),
+        "listaDezenas": dezenas,
+        "listaDezenasSegundoSorteio": segundo_sorteio,
         "dezenasSorteadasOrdemSorteio": d.get("dezenasOrdemSorteio"),
         "acumulado": d.get("acumulou", False),
         "localSorteio": local_sorteio,
@@ -109,7 +137,7 @@ def _normalizar_fallback(d: dict) -> dict:
         "valorAcumuladoProximoConcurso": d.get("valorAcumuladoProximoConcurso"),
         "valorEstimadoProximoConcurso": d.get("valorEstimadoProximoConcurso"),
         "dataProximoConcurso": d.get("dataProximoConcurso"),
-        "nomeTimeCoracaoMesSorte": d.get("mesSorte") or d.get("timeCoracao"),
+        "nomeTimeCoracaoMesSorte": d.get("mesSorte") or _normalizar_time(d.get("timeCoracao")),
         "trevosSorteados": d.get("trevos"),
         "listaRateioPremio": [
             {
@@ -135,12 +163,17 @@ loterias_via_espelho: set = set()
 
 def buscar_resultado_api(loteria_codigo: str, numero: Optional[int] = None) -> Optional[dict]:
     dados = _buscar_url(f"{BASE_URL}/{loteria_codigo}" + (f"/{numero}" if numero is not None else ""))
-    if dados is None and loteria_codigo in LOTERIAS_COM_FALLBACK:
+    if dados is None:
         log.warning("API da Caixa falhou para %s; tentando fonte alternativa.", loteria_codigo)
         alt = _buscar_url(f"{URL_FALLBACK}/{loteria_codigo}/{numero if numero is not None else 'latest'}")
-        if alt and alt.get("concurso") is not None:
+        if _espelho_completo(alt):
             dados = _normalizar_fallback(alt)
             loterias_via_espelho.add(loteria_codigo)
+        elif alt:
+            # A fonte respondeu, so nao tem tudo ainda: a proxima execucao
+            # tenta de novo. Nao conta como "sem fonte".
+            log.warning("Espelho ainda sem o resultado completo de %s.", loteria_codigo)
+            return None
     if dados is None:
         loterias_sem_fonte.add(loteria_codigo)
     return dados
@@ -163,6 +196,8 @@ def _buscar_url(url: str) -> Optional[dict]:
                 return None
 
         log.warning("Status %d em %s (tentativa %d/%d)", resposta.status_code, url, tentativa, MAX_TENTATIVAS)
+        if resposta.status_code == 403:
+            return None  # bloqueio por IP: insistir nao muda a resposta
         time.sleep(2 * tentativa)
 
     log.error("Falhou apos %d tentativas: %s", MAX_TENTATIVAS, url)
@@ -543,6 +578,11 @@ def main():
         detalhes=detalhes,
         erro=f"Nenhuma fonte respondeu para: {', '.join(sorted(loterias_sem_fonte))}" if loterias_sem_fonte else None,
     )
+    # Deixa a execucao vermelha (o GitHub avisa por e-mail). Em 11/2026 ela
+    # ficou semanas verde sem importar nada.
+    if loterias_sem_fonte:
+        log.error("Sem fonte para: %s", ", ".join(sorted(loterias_sem_fonte)))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

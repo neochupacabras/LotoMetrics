@@ -10,12 +10,19 @@ on:
     # não precisa de um cron por loteria: um só cobre segunda a sexta.
     # 21h20 BRT = 00h20 UTC do dia seguinte → UTC terça a sábado.
     - cron: "20 0 * * 2-6"
+    # Repescagem: o GitHub atrasa e pula horários agendados, e o resultado
+    # pode sair depois das 21h20. Sem concurso novo, a execução não faz nada.
+    - cron: "50 0 * * 2-6"
+    - cron: "35 1 * * 2-6"
+    - cron: "5 3 * * 2-6"
 
     # Desde 19/07/2026 a Caixa moveu o sorteio de sábado para domingo às
     # 11h em Lotofácil, Mega-Sena, Quina, Dia de Sorte, +Milionária e
     # Timemania (Lotomania, Dupla Sena e Super Sete não sorteiam fim de
     # semana, ficam de fora). 11h20 BRT = 14h20 UTC, mesmo domingo.
     - cron: "20 14 * * 0"
+    - cron: "50 14 * * 0"
+    - cron: "5 16 * * 0"
 
     # Segurança: roda todo dia às 3h BRT (6h UTC) pra pegar qualquer
     # resultado que os horários acima tenham perdido.
