@@ -16,9 +16,8 @@ const ATALHOS = [
 
 export function CalcRendimentoPremio({ taxas }: { taxas: Taxas }) {
   const [valorTexto, setValorTexto] = useState("1.000.000.000");
-  const [bruto, setBruto] = useState(true);
 
-  const r = useMemo(() => calcularRendimentos(lerValor(valorTexto), bruto, taxas), [valorTexto, bruto, taxas]);
+  const r = useMemo(() => calcularRendimentos(lerValor(valorTexto), taxas), [valorTexto, taxas]);
   const poupanca = r.linhas.find((l) => l.id === "poupanca")!;
 
   return (
@@ -44,26 +43,16 @@ export function CalcRendimentoPremio({ taxas }: { taxas: Taxas }) {
           </div>
         </div>
 
-        <fieldset className="rendimento-tipo">
-          <legend>Esse valor é</legend>
-          <label>
-            <input type="radio" name="tipo" checked={bruto} onChange={() => setBruto(true)} /> o anunciado antes do sorteio
-            (a Caixa ainda vai reter 30% de IR)
-          </label>
-          <label>
-            <input type="radio" name="tipo" checked={!bruto} onChange={() => setBruto(false)} /> o que caiu na conta (já
-            sem o imposto)
-          </label>
-        </fieldset>
+        <p className="campo-filtro__nota">
+          Use o valor anunciado ou o publicado pela Caixa: os dois já vêm sem o imposto do prêmio.
+        </p>
       </div>
 
       <div className="calc-painel__resultado calc-painel__resultado--pine">
         <div className="calc-resultado-label">Na poupança, isso rende por mês</div>
         <div className="calc-resultado-numero">{fmtBRL(poupanca.mensal)}</div>
         <div className="calc-resultado-extra">
-          {bruto
-            ? `Sobre ${fmtBRL(r.liquido)} líquidos: o IR retido (${fmtBRL(r.impostoPremio)}, 30% do que passa de R$ 2.428,80) fica com a Receita antes do pagamento.`
-            : `Sobre ${fmtBRL(r.liquido)} aplicados.`}
+          Sobre {fmtBRL(r.valor)} aplicados.
         </div>
 
         <ul className="rendimento-lista">

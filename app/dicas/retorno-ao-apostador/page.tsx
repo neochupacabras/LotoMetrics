@@ -96,10 +96,10 @@ export default function ArtigoRetornoPage() {
           dezenas aposta.
         </p>
         <p>
-          O "retorno líquido" é ainda menor porque a parte de cada prêmio acima de
-          R$ 2.428,80 tem 30% de imposto de renda retido na fonte. Como qualquer prêmio
-          de faixa principal vai muito além desse limite, o ganhador recebe na prática
-          70% do valor bruto.
+          O "retorno líquido" é ainda menor porque os prêmios acima de
+          R$ 2.428,80 têm 30% de imposto de renda retido na fonte. Qualquer prêmio
+          de faixa principal vai muito além desse limite. O valor que a Caixa divulga
+          já vem com esse desconto: ele corresponde a 70% do valor bruto.
           Isso reduz o retorno efetivo de prêmios grandes de 43% para perto de 30%.
         </p>
 

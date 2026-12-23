@@ -1,5 +1,9 @@
 # 17 — Imposto sobre prêmios (Etapa 0.3)
 
+> **Revisto em 23/12/2026** pela auditoria da Quina (QN-01): o valor divulgado pela
+> Caixa já é líquido e os 30% incidem sobre o prêmio inteiro. A premissa e a regra
+> abaixo não valem mais; ver `../quina/09-correcoes-etapa1-imposto.md`.
+
 12/12/2026, branch `fix/mega-sena-imposto` (sobre `fix/mega-sena-precos`).
 Item MS-28.
 

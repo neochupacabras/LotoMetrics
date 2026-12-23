@@ -43,7 +43,7 @@ export default function CalcRateioBolaoPage() {
         <CalcRateioBolao />
 
         <div className="calc-info calc-info--pine">
-          O valor do prêmio informado aqui deve ser o valor <strong>já líquido</strong> (depois de eventual imposto de renda retido na fonte), já que é esse o valor efetivamente pago pela Caixa. Veja como funciona a tributação de prêmios nas nossas{" "}
+          O valor do prêmio informado aqui deve ser o valor <strong>já líquido</strong> (depois de eventual imposto de renda retido na fonte), que é como a Caixa já divulga o prêmio: não desconte os 30% de novo. Veja como funciona a tributação de prêmios nas nossas{" "}
           <Link href="/perguntas-frequentes" className="breadcrumb">perguntas frequentes</Link>.
         </div>
 
@@ -61,7 +61,7 @@ export default function CalcRateioBolaoPage() {
           <ol className="calc-manual__passos">
             <li className="calc-manual__passo">
               <span className="calc-manual__num">1</span>
-              <div className="calc-manual__texto"><strong>Informe o valor total do prêmio</strong> — o valor líquido recebido, já com eventual imposto retido.</div>
+              <div className="calc-manual__texto"><strong>Informe o valor total do prêmio</strong> — o publicado pela Caixa, que já vem sem o imposto.</div>
             </li>
             <li className="calc-manual__passo">
               <span className="calc-manual__num">2</span>

@@ -47,7 +47,7 @@ Sou do LotoAnalítica (lotoanalitica.com.br), um site de estatísticas das loter
 
 - **Mega da Virada desde 2009:** [N] edições, com o maior prêmio total de [R$ X] em [ano], dividido entre [N] apostas. Todas as edições estão em CSV.
 - **Recordes das loterias:** o maior prêmio por aposta já pago foi de [R$ X] na [loteria], no concurso [N]. Há uma página por loteria, atualizada a cada sorteio.
-- **Quanto rende R$ 1 bilhão:** depois dos 30% de imposto, sobram [R$ 700 milhões], que renderiam cerca de [R$ X] por mês na poupança, com a taxa de [data].
+- **Quanto rende R$ 1 bilhão:** o prêmio anunciado já vem sem os 30% de imposto; R$ 1 bilhão renderia cerca de [R$ X] por mês na poupança, com a taxa de [data].
 
 Tudo está em https://lotoanalitica.com.br/imprensa: números, CSV para baixar e imagens com o recorde de cada loteria. Os dados vêm dos resultados oficiais da Caixa, em valores nominais, sem correção pela inflação.
 

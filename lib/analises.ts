@@ -295,7 +295,7 @@ export const ANALISES: Analise[] = [
       </ul>
       <p>
         No final, um resumo mostra o total gasto (custo de todas as apostas no período),
-        o total ganho em prêmios brutos e o saldo final — que, para a grande maioria
+        o total ganho em prêmios e o saldo final — que, para a grande maioria
         dos jogos, é negativo.
       </p>
 
@@ -326,7 +326,7 @@ export const ANALISES: Analise[] = [
         </li>
       </ul>
       <p>
-        O total de prêmios brutos somados raramente ultrapassa 40-45% do total gasto
+        O total de prêmios somados raramente ultrapassa 40-45% do total gasto
         — exatamente o retorno ao apostador de 43,79% que a Caixa destina a prêmios.
       </p>
 
@@ -1287,7 +1287,7 @@ export const ANALISES: Analise[] = [
       <ul>
         <li>Quantas vezes o jogo teve 11, 12, 13, 14 e 15 acertos</li>
         <li>O total gasto (número de concursos × R$3,50)</li>
-        <li>O total recebido em prêmios brutos</li>
+        <li>O total recebido em prêmios</li>
         <li>O saldo final (quase sempre negativo)</li>
         <li>A evolução do saldo ao longo do tempo</li>
       </ul>
@@ -1376,8 +1376,8 @@ export const ANALISES: Analise[] = [
       <p>
         Em valor esperado, a aposta continua perdedora mesmo com prêmio muito alto.
         Para uma aposta de R$ 6,00 empatar, o prêmio de cada ganhador da sena
-        precisaria passar de cerca de R$ 260 milhões, antes do imposto e sem
-        dividir com ninguém. Como prêmios assim atraem muito mais apostas, a chance
+        precisaria passar de cerca de R$ 260 milhões, já sem o imposto (é
+        assim que a Caixa divulga) e sem dividir com ninguém. Como prêmios assim atraem muito mais apostas, a chance
         de dividir também sobe. E a variância é enorme: o mesmo acerto pode render
         o prêmio inteiro ou uma pequena fração dele.
       </p>
@@ -3261,7 +3261,7 @@ export const ANALISES: Analise[] = [
       { pergunta: "Até quando dá pra entrar no bolão da Mega da Virada?", resposta: "As apostas costumam fechar no fim da tarde do dia 31 de dezembro (historicamente por volta das 19h de Brasília), mas o ideal é fechar o bolão com bem mais antecedência — reunir dinheiro e conferir a lista de participantes de última hora é o maior motivo de bolão sair errado." },
       { pergunta: "O prêmio da Mega da Virada acumula se ninguém acertar as 6 dezenas?", resposta: "Não. É o único tipo de concurso da Mega-Sena que nunca acumula: se ninguém fizer a sena, o prêmio principal desce pra quem fez a quina (5 acertos) e, se necessário, pra quadra (4 acertos). Não há prêmio pra terno." },
       { pergunta: "Quanto custa um bolão de 10 dezenas na Mega da Virada?", resposta: "Uma aposta múltipla de 10 dezenas custa R$ 1.260 (são 210 combinações de 6 dezenas dentro das 10 escolhidas, a R$ 6 cada). Dividido por 10 cotas de R$ 126, por exemplo." },
-      { pergunta: "Como o prêmio é dividido entre os participantes do bolão?", resposta: "Proporcionalmente ao número de cotas de cada pessoa — quem entrou com 2 cotas de um bolão de 20 recebe 2/20 do prêmio total, descontado o imposto de renda retido na fonte." },
+      { pergunta: "Como o prêmio é dividido entre os participantes do bolão?", resposta: "Proporcionalmente ao número de cotas de cada pessoa — quem entrou com 2 cotas de um bolão de 20 recebe 2/20 do prêmio total. O valor divulgado pela Caixa já vem sem o imposto de renda, então é ele que se divide." },
     ],
     corpo: `
       <p>
@@ -3335,10 +3335,10 @@ export const ANALISES: Analise[] = [
         quantas cotas o bolão comporta. Quem quiser mais de uma cota, compra mais de
         uma. Se o bolão ganhar, o prêmio é dividido <strong>proporcionalmente ao
         número de cotas de cada pessoa</strong> — nunca em partes iguais se alguém
-        entrou com mais cotas que os outros. Lembre que <strong>30% do prêmio bruto
-        fica retido na fonte como imposto de renda</strong> antes do pagamento —
-        use a <a href="/calculadoras/imposto-premio-loteria">calculadora de imposto
-        sobre prêmio de loteria</a> pra saber o valor líquido de cada faixa.
+        entrou com mais cotas que os outros. O <strong>prêmio divulgado pela Caixa
+        já vem sem os 30% de imposto de renda</strong>, então é esse valor que se
+        divide — a <a href="/calculadoras/imposto-premio-loteria">calculadora de
+        imposto sobre prêmio de loteria</a> mostra quanto foi retido.
       </p>
       <p>
         Registre por escrito (mesmo que só numa lista simples) quem entrou com

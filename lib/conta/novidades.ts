@@ -26,7 +26,7 @@ export const NOVIDADES: Novidade[] = [
   {
     data: "2026-11-10",
     titulo: "Quanto rende o prêmio",
-    descricao: "Quanto um prêmio rende por mês na poupança, no Tesouro Selic e num CDB, já sem o imposto.",
+    descricao: "Quanto um prêmio rende por mês na poupança, no Tesouro Selic e num CDB.",
     href: "/calculadoras/quanto-rende-o-premio",
   },
   {

@@ -15,17 +15,17 @@ export const revalidate = 86400;
 
 const CAMINHO = "/calculadoras/quanto-rende-o-premio";
 
-// Exemplo do título: R$ 1 bilhão anunciado (R$ 700 milhões líquidos) na poupança.
+// Exemplo do título: R$ 1 bilhão anunciado, que já vem sem o imposto, na poupança.
 async function exemplo() {
   const taxas = await getTaxasBcb();
-  const r = calcularRendimentos(1_000_000_000, true, taxas);
+  const r = calcularRendimentos(1_000_000_000, taxas);
   return { taxas, poupancaMes: r.linhas.find((l) => l.id === "poupanca")!.mensal };
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const { poupancaMes } = await exemplo();
   const titulo = `Quanto rende R$ 1 bilhão da loteria? ${formatarMoedaCompacta(poupancaMes)} por mês na poupança`;
-  const descricao = `Calculadora de rendimento do prêmio da Mega da Virada e das outras loterias: quanto rende por mês na poupança, no Tesouro Selic e num CDB, já sem os 30% de imposto do prêmio e com as taxas do Banco Central de hoje.`;
+  const descricao = `Calculadora de rendimento do prêmio da Mega da Virada e das outras loterias: quanto rende por mês na poupança, no Tesouro Selic e num CDB, com as taxas do Banco Central de hoje.`;
   const url = `${SITE_URL}${CAMINHO}`;
   return {
     title: titulo,
@@ -51,7 +51,7 @@ export default async function CalcRendimentoPremioPage() {
           __html: JSON.stringify(
             articleJsonLd({
               titulo: "Quanto rende o prêmio da loteria",
-              descricao: "Quanto um prêmio de loteria rende por mês na poupança, no Tesouro Selic e num CDB, já sem o imposto do prêmio.",
+              descricao: "Quanto um prêmio de loteria rende por mês na poupança, no Tesouro Selic e num CDB.",
               caminho: CAMINHO,
             })
           ).replace(/</g, "\\u003c"),
@@ -66,7 +66,7 @@ export default async function CalcRendimentoPremioPage() {
             <p className="calc-header__cat">Loteria</p>
             <h1 className="titulo-edicao" style={{ marginBottom: 4 }}>Quanto rende o prêmio da loteria</h1>
             <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem" }}>
-              Poupança, Tesouro Selic e CDB, com as taxas de hoje e sem o imposto do prêmio
+              Poupança, Tesouro Selic e CDB, com as taxas de hoje
             </p>
           </div>
         </div>
@@ -74,10 +74,9 @@ export default async function CalcRendimentoPremioPage() {
         <CalcRendimentoPremio taxas={taxas} />
 
         <div className="calc-info calc-info--pine">
-          <strong>Primeiro sai o imposto, depois o dinheiro rende.</strong> A Caixa retém 30% de imposto de
-          renda sobre o prêmio antes de pagar, então um prêmio anunciado de R$ 1 bilhão vira R$ 700
-          milhões na conta. É sobre esse valor líquido que a calculadora mostra o rendimento. Na
-          poupança o rendimento é isento; no Tesouro Selic e no CDB há imposto sobre o ganho (aqui, 15%,
+          <strong>O prêmio anunciado já vem sem o imposto.</strong> A Caixa retém 30% de imposto de renda
+          antes de divulgar o valor, então quem ganha sozinho um prêmio anunciado de R$ 1 bilhão recebe
+          cerca de R$ 1 bilhão. O que ainda paga imposto é o rendimento: na poupança ele é isento; no Tesouro Selic e no CDB há imposto sobre o ganho (aqui, 15%,
           a alíquota de quem deixa o dinheiro aplicado por mais de 2 anos).
         </div>
 
@@ -97,8 +96,8 @@ export default async function CalcRendimentoPremioPage() {
             <li className="calc-manual__passo">
               <span className="calc-manual__num">1</span>
               <div className="calc-manual__texto">
-                <strong>Valor líquido.</strong> Se o valor digitado é o anunciado antes do sorteio, saem os 30% de
-                imposto retidos pela Caixa. Se já é o valor pago, ele entra como está.
+                <strong>Valor do prêmio.</strong> Entra como está, porque o valor da Caixa já é líquido. Se houver
+                mais de um ganhador, digite só a sua parte.
               </div>
             </li>
             <li className="calc-manual__passo">

@@ -99,7 +99,7 @@ export default async function BolaoPublicoPage({
                     <p className="transicao-resumo__valor">{moeda(r.premioTotalCents)}</p>
                   </div>
                   <div className="transicao-resumo__item">
-                    <p className="analise-cartao__rotulo">Por cota (bruto)</p>
+                    <p className="analise-cartao__rotulo">Por cota</p>
                     <p className="transicao-resumo__valor">{moeda(r.porCotaCents)}</p>
                   </div>
                 </div>
@@ -118,7 +118,7 @@ export default async function BolaoPublicoPage({
               </p>
             )}
             <p className="bloco__nota">
-              Valores brutos, antes do imposto de renda retido na fonte. Confira sempre o resultado
+              Valores divulgados pela Caixa, que já vêm sem o imposto de renda. Confira sempre o resultado
               oficial da Caixa.
             </p>
           </section>
