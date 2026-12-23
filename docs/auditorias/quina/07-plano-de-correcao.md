@@ -1,8 +1,8 @@
 # 07 — Plano de correção (Quina)
 
 22/12/2026. **Andamento:** Etapas 1 a 3 publicadas em 23/12/2026 (`09`
-a `11`); Etapa 4 publicada em 23/12/2026 (`12`, PR 97); Etapa 5 feita em 23/12/2026 (`13`),
-ainda não publicada.
+a `11`); Etapa 4 publicada em 23/12/2026 (`12`, PR 97); Etapa 5 publicada em 23/12/2026 (`13`,
+PR 98); Etapa 6 feita em 23/12/2026 (`15`), ainda não publicada.
 Cada etapa depende de autorização e vira um
 branch e um PR próprios. A ordem segue gravidade, urgência, risco e dependências.
 
@@ -87,6 +87,8 @@ A dificuldade de 5.1 é identificar os especiais: o banco não os marca. Uma lis
 de concursos no código resolve o passado; o próximo depende da data anunciada.
 
 ## Etapa 6 — Informativos
+
+**Feita em 23/12/2026** (`15-correcoes-etapa6-informativos.md`).
 
 - QN-10: atualizar os preços fixos de `lib/relatorio-pdf.ts:325`.
 - QN-11: aceitar apostas de 6 a 15 números (funcionalidade nova).

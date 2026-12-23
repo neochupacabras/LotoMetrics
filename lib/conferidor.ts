@@ -2,6 +2,7 @@ import pool from "./db";
 import { contarColunasAcertadas } from "./classificacao";
 import { FAIXAS_DUPLASENA_POR_SORTEIO } from "./probabilidades";
 import { acertosPremiavamNoConcurso } from "./situacao-concurso";
+import { apostasSimples, simplesComAcertos } from "./aposta-multipla";
 
 export interface ResultadoConcurso {
   numero: number;
@@ -170,7 +171,7 @@ export async function conferirJogoDuplaSena(
 // atualizado.
 
 export interface PremioDetalhado extends ResultadoConcurso {
-  valorPremio: number | null;
+  valorPremio: number | null; // aposta múltipla: soma de todas as faixas pagas
   acumulado: boolean;
 }
 
@@ -187,12 +188,16 @@ export async function calcularRetornoFinanceiro(
   acertosRecebidos: ResultadoConcurso[], // vêm do navegador
   totalConcursosAnalisados: number,
   precoAposta: number,
-  codigoLoteria: string
+  codigoLoteria: string,
+  // Aposta com mais números que a simples (QN-11). Sem isto, aposta simples.
+  aposta?: { marcados: number; qtdSimples: number; faixas: number[] }
 ): Promise<RetornoFinanceiro> {
   const acertosNasFaixas = acertosRecebidos.filter((a) =>
     acertosPremiavamNoConcurso(codigoLoteria, a.numero, a.pontos)
   );
-  const custoTotal = Math.round(totalConcursosAnalisados * precoAposta * 100) / 100;
+  const multipla = aposta && aposta.marcados > aposta.qtdSimples ? aposta : null;
+  const qtdSimples = multipla ? apostasSimples(multipla.marcados, multipla.qtdSimples) : 1;
+  const custoTotal = Math.round(totalConcursosAnalisados * precoAposta * qtdSimples * 100) / 100;
 
   if (acertosNasFaixas.length === 0) {
     return {
@@ -232,6 +237,31 @@ export async function calcularRetornoFinanceiro(
   let qtdNaoCalculavel = 0;
   const premiosDetalhados: PremioDetalhado[] = acertosNasFaixas.map((acerto) => {
     const faixasDoConcurso = porConcurso.get(acerto.numero) ?? [];
+
+    if (multipla) {
+      // Uma aposta de 7 números com 3 acertos tem várias simples com 3, 2 e 1
+      // acertos: soma cada faixa. A que não teve ganhador no concurso fica de
+      // fora da soma e conta em qtdNaoCalculavel, como na aposta simples.
+      let soma = 0;
+      let faltou = false;
+      let semGanhador = false;
+      for (const alvo of multipla.faixas) {
+        const vezes = simplesComAcertos(multipla.marcados, multipla.qtdSimples, acerto.pontos, alvo);
+        if (vezes === 0 || !acertosPremiavamNoConcurso(codigoLoteria, acerto.numero, alvo)) continue;
+        const faixa = faixasDoConcurso.find(
+          (f) => Number(f.descricaoFaixa.match(/(\d+)\s*acerto/i)?.[1] ?? -1) === alvo
+        );
+        if (faixa && faixa.qtdGanhadores > 0) soma += vezes * faixa.valorPremio;
+        else {
+          faltou = true;
+          if (faixa) semGanhador = true;
+        }
+      }
+      if (faltou) qtdNaoCalculavel++;
+      totalGanho += soma;
+      return { ...acerto, valorPremio: soma > 0 ? Math.round(soma * 100) / 100 : null, acumulado: semGanhador };
+    }
+
     const faixaCorrespondente = faixasDoConcurso.find((f) => {
       // Dupla Sena: 1º e 2º sorteio compartilham a mesma descrição ("6
       // acertos" etc.), então o texto sozinho não diferencia qual dos dois

@@ -24,7 +24,8 @@ Código auditado: `origin/main` em `a6cf1cc` (inclui o PR #92), branch
 | `11-correcoes-etapa3-compartilhados.md` | Textos e apresentação compartilhados | Publicada (PR 96) |
 | `12-correcoes-etapa4-simulador.md` | Simulador, Conferidor e acúmulos | Publicada (PR 97) |
 | `13-correcoes-etapa5-projecao.md` | Projeção do próximo concurso | Publicada (PR 98) |
-| `14-correcoes-virada-e-chances.md` | Mega da Virada em 01/01 e chances da projeção | PR 99 |
+| `14-correcoes-virada-e-chances.md` | Mega da Virada em 01/01 e chances da projeção | Publicada (PR 99) |
+| `15-correcoes-etapa6-informativos.md` | Relatório, aposta múltipla e código sem uso | PR aberto |
 | `04-validacao-dados.md` | Histórico contra a Caixa | Fase 3 pulada |
 
 ## Fase 1 — o que foi feito (22/12/2026)

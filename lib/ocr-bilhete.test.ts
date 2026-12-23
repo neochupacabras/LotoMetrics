@@ -23,7 +23,7 @@ describe("CONFIG_OCR", () => {
     expect(CONFIG_OCR.timemania).toEqual({ min: 1, max: 80, qtd: 10 });
     expect(CONFIG_OCR.supersete).toEqual({ min: 0, max: 9, qtd: 7, porColuna: true });
     expect(CONFIG_OCR.diadesorte.qtd).toBe(7);
-    expect(CONFIG_OCR.quina).toEqual({ min: 1, max: 80, qtd: 5 });
+    expect(CONFIG_OCR.quina).toEqual({ min: 1, max: 80, qtd: 5, qtdMax: 15 });
   });
 });
 

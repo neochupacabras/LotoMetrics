@@ -24,6 +24,7 @@ import {
 } from "./conferidor";
 import { getLoteriaPorCodigo } from "./queries";
 import { qtdDezenasAposta } from "./format";
+import { maxDezenasConferidor } from "./aposta-multipla";
 import { FAIXAS_PREMIADAS, FAIXAS_MILIONARIA } from "./probabilidades";
 
 export interface ConferidorActionResult {
@@ -138,10 +139,14 @@ async function conferirJogoInterno(
   // (sorteia 20) e 10 na Timemania (sorteia 7). A pontuação é a interseção
   // com o sorteio, então a conta não muda.
   const qtdAposta = qtdDezenasAposta(codigoLoteria, loteria.qtdDezenasSorteadas);
-  if (dezenas.length !== qtdAposta) {
+  const qtdMax = maxDezenasConferidor(codigoLoteria, qtdAposta);
+  if (dezenas.length < qtdAposta || dezenas.length > qtdMax) {
     return {
       ok: false,
-      erro: `Selecione exatamente ${qtdAposta} dezenas (o tamanho de um jogo simples).`,
+      erro:
+        qtdMax > qtdAposta
+          ? `Selecione de ${qtdAposta} a ${qtdMax} dezenas.`
+          : `Selecione exatamente ${qtdAposta} dezenas (o tamanho de um jogo simples).`,
     };
   }
   if (dezenas.some((d) => d < loteria.dezenaMin || d > loteria.dezenaMax)) {
@@ -203,7 +208,8 @@ export async function calcularRetornoFinanceiroAction(
   codigoLoteria: string,
   acertosNasFaixas: ResultadoConcurso[],
   totalConcursosAnalisados: number,
-  precoAposta: number
+  precoAposta: number,
+  qtdMarcadas?: number
 ): Promise<RetornoFinanceiroActionResult> {
   const loteria = await getLoteriaPorCodigo(codigoLoteria);
   if (!loteria) {
@@ -215,13 +221,22 @@ export async function calcularRetornoFinanceiroAction(
   if (totalConcursosAnalisados <= 0) {
     return { ok: false, erro: "Confira o jogo antes de calcular o retorno financeiro." };
   }
+  const qtdSimples = qtdDezenasAposta(codigoLoteria, loteria.qtdDezenasSorteadas);
+  const marcados = qtdMarcadas ?? qtdSimples;
+  if (
+    !Number.isInteger(marcados) || marcados < qtdSimples ||
+    marcados > maxDezenasConferidor(codigoLoteria, qtdSimples)
+  ) {
+    return { ok: false, erro: "Quantidade de dezenas inválida para esta loteria." };
+  }
 
   const dados = await calcularRetornoFinanceiro(
     loteria.id,
     acertosNasFaixas,
     totalConcursosAnalisados,
     precoAposta,
-    codigoLoteria
+    codigoLoteria,
+    { marcados, qtdSimples, faixas: FAIXAS_PREMIADAS[codigoLoteria] ?? [] }
   );
 
   return { ok: true, dados };

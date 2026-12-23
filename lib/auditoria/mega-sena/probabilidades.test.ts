@@ -85,13 +85,14 @@ describe("parâmetros da Mega-Sena no código", () => {
     expect(qtdSorteiosPorSemana("megasena")).toBe(3);
   });
 
-  // MS-04: os relatórios em PDF têm o preço fixo em R$ 5,00. A constante
-  // fica dentro da rota (não exportada); ao corrigir, extrair o preço para
-  // precoAtual() e testar aqui.
-  it("MS-04: relatórios PDF leem precoAtual (sem tabela de preço própria)", () => {
+  // MS-04: os relatórios em PDF tinham o preço fixo em R$ 5,00. O gasto agora
+  // é somado em lib/relatorio-dados.ts, no preço de cada concurso; os valores
+  // são testados em lib/auditoria/quina/etapa6.test.ts.
+  it("MS-04: relatórios PDF usam a tabela de preços do site", () => {
+    expect(readFileSync(path.join(raiz, "lib/relatorio-dados.ts"), "utf8")).toContain("precoApostaNoConcurso(lc, c.numero)");
     for (const arq of ["app/api/relatorio/route.ts", "app/api/cron/relatorio/route.ts"]) {
       const fonte = readFileSync(path.join(raiz, arq), "utf8");
-      expect(fonte, arq).toContain("precoAtual(lc)");
+      expect(fonte, arq).toContain("montarRelatorio(");
       expect(fonte, arq).not.toMatch(/megasena: 5\.0/);
     }
   });

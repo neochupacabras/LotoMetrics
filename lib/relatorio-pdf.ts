@@ -25,22 +25,25 @@ const M = 48;
 export interface JogoRelatorio {
   id: string;
   loteria: string;
+  nomeLoteria: string;
   dezenas: number[];
   label: string | null;
   concursosNoMes: number;
   premiosNoMes: { concurso: number; acertos: number; faixa: string; premio: number }[];
-  ganhoTotal: number;
+  gastoTotal: number;
+  ganhoTotal: number | null; // null = não calculável (+Milionária: trevos)
 }
 
 export interface ResumoLoteria {
   nomeLoteria: string;
   concursosNoMes: number;
-  precoAposta: number;
+  gastoPorJogo: number;
   totalJogos: number;
   totalGasto: number;
-  totalGanho: number;
-  saldoFinal: number;
+  totalGanho: number | null;
+  saldoFinal: number | null;
   porFaixa: { descricao: string; qtd: number; ganhoTotal: number }[];
+  observacao?: string;
 }
 
 export interface DadosRelatorio {
@@ -60,6 +63,14 @@ function moeda(v: number): string {
   const s = v < 0 ? "-" : "";
   if (abs >= 1_000_000) return `${s}R$ ${(abs/1_000_000).toFixed(2).replace(".", ",")}M`;
   return `${s}R$ ${abs.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+}
+
+function moedaOuTraco(v: number | null): string {
+  return v === null ? "—" : moeda(v);
+}
+
+function corSaldo(v: number | null) {
+  return v === null ? INK_FAINT : v >= 0 ? GREEN : RUST;
 }
 
 function nomeMes(mes: number): string {
@@ -169,8 +180,10 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
 
   // Resumo rápido na capa
   let capY = H - 368;
-  for (const r of dados.resumos) {
-    const cor = r.saldoFinal >= 0 ? GREEN : RUST;
+  // Cabem 3 loterias na capa; todas têm página própria adiante.
+  const NA_CAPA = 3;
+  for (const r of dados.resumos.slice(0, NA_CAPA)) {
+    const cor = corSaldo(r.saldoFinal);
     capa.drawText(r.nomeLoteria, { x: M, y: capY, size: 14, font: fraunces, color: INK });
     capa.drawText(`${r.concursosNoMes} concursos realizados  ·  ${r.totalJogos} jogo${r.totalJogos !== 1 ? "s" : ""} rastreado${r.totalJogos !== 1 ? "s" : ""}`, {
       x: M, y: capY - 18, size: 9, font: regular, color: INK_SOFT,
@@ -182,8 +195,8 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
     const cardY = capY - 64;
     for (const [i, item] of [
       { label: "Gasto", val: moeda(r.totalGasto), cor: RUST },
-      { label: "Ganho", val: moeda(r.totalGanho), cor: PINE },
-      { label: "Saldo", val: moeda(r.saldoFinal), cor },
+      { label: "Ganho", val: moedaOuTraco(r.totalGanho), cor: PINE },
+      { label: "Saldo", val: moedaOuTraco(r.saldoFinal), cor },
     ].entries()) {
       const cx = M + i * (cardW + 8);
       capa.drawRectangle({ x: cx, y: cardY, width: cardW, height: cardH,
@@ -197,6 +210,14 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
     }
 
     capY -= 100;
+  }
+
+  const foraDaCapa = dados.resumos.length - NA_CAPA;
+  if (foraDaCapa > 0) {
+    capa.drawText(`Mais ${foraDaCapa} loteria${foraDaCapa > 1 ? "s" : ""} nas paginas seguintes.`, {
+      x: M, y: capY + 6, size: 9, font: regular, color: INK_SOFT,
+    });
+    capY -= 8;
   }
 
   linhaSep(capa, capY);
@@ -230,8 +251,8 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
     const cardW = (W - 2*M - 24) / 3;
     const cards = [
       { label: "TOTAL GASTO",  val: moeda(r.totalGasto),  cor: RUST  },
-      { label: "TOTAL GANHO",  val: moeda(r.totalGanho),  cor: PINE  },
-      { label: "SALDO FINAL",  val: moeda(r.saldoFinal),  cor: r.saldoFinal >= 0 ? GREEN : RUST },
+      { label: "TOTAL GANHO",  val: moedaOuTraco(r.totalGanho),  cor: PINE  },
+      { label: "SALDO FINAL",  val: moedaOuTraco(r.saldoFinal),  cor: corSaldo(r.saldoFinal) },
     ];
     for (const [i, c] of cards.entries()) {
       const cx = M + i * (cardW + 12);
@@ -243,7 +264,7 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
     y -= 72;
 
     pg.drawText(
-      `Retorno: ${r.totalGasto > 0 ? ((r.totalGanho / r.totalGasto)*100).toFixed(1) : "0.0"}%  |  Concursos: ${r.concursosNoMes}  |  Jogos: ${r.totalJogos}  |  Gasto por jogo: ${moeda(r.precoAposta)}/concurso`,
+      `Retorno: ${r.totalGanho === null ? "—" : `${(r.totalGasto > 0 ? (r.totalGanho / r.totalGasto) * 100 : 0).toFixed(1).replace(".", ",")}%`}  |  Concursos: ${r.concursosNoMes}  |  Jogos: ${r.totalJogos}  |  Gasto por jogo no mes: ${moeda(r.gastoPorJogo)}`,
       { x: M, y, size: 8, font: regular, color: INK_SOFT }
     );
     y -= 16;
@@ -268,7 +289,13 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
     linhaSep(pg, y);
     y -= 20;
 
-    // Tabela de faixas
+    if (r.observacao) {
+      pg.drawText(r.observacao, { x: M, y, size: 8, font: regular, color: INK_SOFT });
+      y -= 20;
+    }
+
+    // Tabela de faixas (vazia quando o prêmio não é calculável)
+    if (r.porFaixa.length > 0) {
     pg.drawText("PREMIOS POR FAIXA", { x: M, y, size: 9, font: bold, color: INK_SOFT });
     y -= 18;
 
@@ -279,6 +306,8 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
       pg.drawText(txt, { x: xPos, y: y + 2, size: 8, font: bold, color: WHITE });
     }
     y -= 20;
+
+    }
 
     let idx = 0;
     for (const f of r.porFaixa) {
@@ -310,7 +339,7 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
       y -= 20;
 
       const nomeJogo = jogo.label ?? "Jogo sem nome";
-      const lotLabel = jogo.loteria === "lotofacil" ? "LOTOFACIL" : "MEGA-SENA";
+      const lotLabel = jogo.nomeLoteria.toUpperCase();
 
       pg.drawRectangle({ x: M, y: y - 4, width: W - 2*M, height: 20, color: PINE });
       pg.drawText(nomeJogo, { x: M + 8, y: y + 4, size: 9, font: bold, color: WHITE });
@@ -318,14 +347,15 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio): Promise<Uint8Arr
       y -= 20;
 
       // Dezenas em mono
-      const dezenasStr = jogo.dezenas.map(dezStr).join("   ");
-      pg.drawText(dezenasStr, { x: M + 8, y, size: 10, font: mono, color: INK });
-      y -= 18;
+      const numeros = jogo.dezenas.map(jogo.loteria === "supersete" ? String : dezStr);
+      for (let i = 0; i < numeros.length; i += 15) {
+        pg.drawText(numeros.slice(i, i + 15).join("   "), { x: M + 8, y, size: 10, font: mono, color: INK });
+        y -= i + 15 < numeros.length ? 13 : 18;
+      }
 
-      const preco = jogo.loteria === "lotofacil" ? 3.0 : 5.0;
-      const saldo = jogo.ganhoTotal - (jogo.concursosNoMes * preco);
+      const saldo = jogo.ganhoTotal === null ? null : jogo.ganhoTotal - jogo.gastoTotal;
       pg.drawText(
-        `Concursos: ${jogo.concursosNoMes}  ·  Premios: ${jogo.premiosNoMes.length}  ·  Ganhou: ${moeda(jogo.ganhoTotal)}  ·  Saldo: ${moeda(saldo)}`,
+        `Concursos: ${jogo.concursosNoMes}  ·  Premios: ${jogo.premiosNoMes.length}  ·  Gastou: ${moeda(jogo.gastoTotal)}  ·  Ganhou: ${moedaOuTraco(jogo.ganhoTotal)}  ·  Saldo: ${moedaOuTraco(saldo)}`,
         { x: M + 8, y, size: 8, font: regular, color: INK_SOFT }
       );
       y -= 16;
