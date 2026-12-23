@@ -20,6 +20,13 @@ Sentry.init({
     Sentry.replayIntegration(),
   ],
 
+  // Descarta erros lançados por /executors/<n>.js: o arquivo não existe no
+  // site (404) nem no build; é script injetado no navegador do visitante,
+  // provavelmente por extensão. O SDK troca a origem do arquivo por app://,
+  // então a comparação é pelo caminho. Nossos chunks ficam em /_next/static/.
+  // LOTOANALITICA-P, 13/12/2026.
+  denyUrls: [/\/executors\/\d+\.js/],
+
   // Descarta promessas rejeitadas com `undefined` e sem stack: é a
   // assinatura de scripts de terceiros (AdSense/qualidade de anúncios do
   // Google, sobretudo no Safari do iOS) — sem stack não há o que investigar
