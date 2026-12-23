@@ -11,7 +11,7 @@ import {
   getLoteriaPorCodigo, getUltimoConcurso, getConcursosAcumulados, getConcursosAcumuladosAntesDoUltimo,
   getConcursoAnteriorParaProjecao,
 } from "@/lib/queries";
-import { FAIXAS_PREMIADAS, calcularProjecao, PARAMS_LOTERIA, volumeDeEspecialQuina } from "@/lib/probabilidades";
+import { FAIXAS_PREMIADAS, calcularProjecao, PARAMS_LOTERIA, volumeNaoSeRepete } from "@/lib/probabilidades";
 import { isCodigoLoteriaValido } from "@/lib/format";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 
@@ -61,9 +61,10 @@ export default async function ProbabilidadesPage({
       // senão é a sequência atual menos o próprio último.
       const acumuladosAntesDoUltimo =
         acumulados > 0 ? acumulados - 1 : await getConcursosAcumuladosAntesDoUltimo(loteria.id);
-      // Depois de um especial da Quina, a base é o concurso anterior a ele.
+      // Depois de um especial da Quina ou da Mega da Virada, a base é o
+      // concurso anterior a ele.
       const anterior =
-        codigoLoteria === "quina" && volumeDeEspecialQuina(ultimo.valorArrecadado)
+        volumeNaoSeRepete(codigoLoteria, ultimo.valorArrecadado)
           ? await getConcursoAnteriorParaProjecao(loteria.id, ultimo.numero - 1)
           : null;
       projecao = calcularProjecao(
@@ -170,7 +171,7 @@ export default async function ProbabilidadesPage({
           </p>
           <p>
             A faixa 1 (6 dezenas + 2 trevos) combina as duas probabilidades independentes:
-            P(6 dezenas) × P(2 trevos) = (1/15.890.700) × (1/15) = 1 em 238.360.656.
+            P(6 dezenas) × P(2 trevos) = (1/15.890.700) × (1/15) = 1 em 238.360.500.
             Por isso a +Milionária tem o prêmio principal mais raro entre todas as loterias
             federais — e por isso ele tende a acumular mais e chegar a valores recordes.
           </p>

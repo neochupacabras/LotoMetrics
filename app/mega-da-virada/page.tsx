@@ -12,6 +12,8 @@ import { agoraBrasilia } from "@/lib/calendario";
 import { getEdicoesVirada } from "@/lib/queries";
 import {
   PRECO_APOSTA_SIMPLES,
+  agendaDaVirada,
+  dataDaViradaPorExtenso,
   destaquesVirada,
   diasAteVirada,
   frequenciaNaVirada,
@@ -32,7 +34,7 @@ function anoAtual() {
 export async function generateMetadata(): Promise<Metadata> {
   const ano = anoAtual();
   const titulo = `Mega da Virada ${ano}: data, prêmios de todas as edições e números que mais saem`;
-  const descricao = `Mega da Virada ${ano} é sorteada em 31 de dezembro. Veja o resultado e o prêmio de todas as edições desde 2009, as dezenas que mais saíram na Virada, quanto custa cada aposta e monte o bolão do seu grupo.`;
+  const descricao = `Mega da Virada ${ano} é sorteada em ${dataDaViradaPorExtenso(ano)}. Veja o resultado e o prêmio de todas as edições desde 2009, as dezenas que mais saíram na Virada, quanto custa cada aposta e monte o bolão do seu grupo.`;
   const url = `${SITE_URL}/mega-da-virada`;
   return {
     title: titulo,
@@ -71,6 +73,9 @@ function textoContagem(dias: number, ano: number): string {
 export default async function MegaDaViradaPage() {
   const { ano, dias } = diasAteVirada(agoraBrasilia());
 
+  const dataSorteio = dataDaViradaPorExtenso(ano);
+  const detalhe = agendaDaVirada(ano).detalhe;
+
   let edicoes: EdicaoVirada[] = [];
   try {
     edicoes = await getEdicoesVirada();
@@ -93,7 +98,9 @@ export default async function MegaDaViradaPage() {
   const perguntas = [
     {
       pergunta: `Quando é a Mega da Virada ${ano}?`,
-      resposta: `O sorteio é em 31 de dezembro de ${ano}, à noite, com transmissão ao vivo pela Caixa. As apostas fecham algumas horas antes do sorteio, no próprio dia 31. O horário exato, o período de apostas e a estimativa oficial do prêmio são divulgados pela Caixa.`,
+      resposta: detalhe
+        ? `O sorteio é em ${dataSorteio}, às ${detalhe.hora} (horário de Brasília). As apostas vão até as ${detalhe.apostasAte}. As cotas de bolão vendidas no portal e no app da Caixa vão até as ${detalhe.boloesCaixaAte}. Confirme os horários com a Caixa antes de apostar.`
+        : `A data tradicional é ${dataSorteio}. A data oficial, o horário, o período de apostas e a estimativa do prêmio são divulgados pela Caixa perto do fim do ano.`,
     },
     {
       pergunta: "A Mega da Virada acumula?",
@@ -154,8 +161,10 @@ export default async function MegaDaViradaPage() {
         <p className="eyebrow">Mega-Sena · concurso especial</p>
         <h1 className="titulo-edicao">Mega da Virada {ano}</h1>
         <p className="subtitulo-edicao" style={{ maxWidth: 640 }}>
-          {textoContagem(dias, ano)} O sorteio é em 31 de dezembro, o prêmio não acumula
-          e a aposta simples custa {formatarMoeda(PRECO_APOSTA_SIMPLES)}. Abaixo, o
+          {textoContagem(dias, ano)} {detalhe
+            ? `O sorteio é em ${dataSorteio}, às ${detalhe.hora}, e as apostas vão até as ${detalhe.apostasAte}.`
+            : `A data tradicional do sorteio é ${dataSorteio}.`}{" "}
+          O prêmio não acumula e a aposta simples custa {formatarMoeda(PRECO_APOSTA_SIMPLES)}. Abaixo, o
           resultado e o prêmio de todas as edições desde 2009, as dezenas que mais
           saíram e o montador de bolão para o seu grupo. Em 31/12/2008 houve um
           concurso especial de fim de ano (nº 1035), com outro nome,
@@ -192,7 +201,7 @@ export default async function MegaDaViradaPage() {
               Concurso{" "}
               <Link href={`/megasena/resultados/${ultima.numero}`}>{ultima.numero}</Link>, sorteado em{" "}
               {formatarData(ultima.dataSorteio)}
-              {ultima.dataSorteio.startsWith(`${ultima.ano + 1}-01-01`)
+              {ultima.ano === 2025
                 ? " (o sorteio de 31/12 atrasou e só aconteceu na manhã seguinte)"
                 : ""}
               :

@@ -54,13 +54,42 @@ export function anoDaEdicao(dataSorteioIso: string): number {
   return d.getUTCMonth() === 0 ? ano - 1 : ano;
 }
 
-// Dias corridos até 31/12 do ano de `agora` (data no fuso de Brasília, como
-// devolvida por agoraBrasilia()). 0 = é hoje.
+// Calendário anunciado de cada edição. A Caixa marcou a de 2026 para a manhã
+// de 01/01/2027 (CNN Brasil, 19/12/2026; Forbes, 21/12/2026; a mesma data veio
+// como próximo sorteio no resultado do concurso 3099). Sem anúncio, vale a
+// data tradicional, 31/12.
+export interface AgendaVirada {
+  dataIso: string; // "AAAA-MM-DD" em Brasília
+  concurso?: number;
+  detalhe?: { hora: string; apostasAte: string; boloesCaixaAte: string };
+}
+const AGENDA_VIRADA: Readonly<Record<number, AgendaVirada>> = {
+  2026: {
+    dataIso: "2027-01-01",
+    concurso: 3100,
+    detalhe: { hora: "11h", apostasAte: "22h de 31 de dezembro", boloesCaixaAte: "9h de 1º de janeiro" },
+  },
+};
+
+export function agendaDaVirada(ano: number): AgendaVirada {
+  return AGENDA_VIRADA[ano] ?? { dataIso: `${ano}-12-31` };
+}
+
+// "31 de dezembro de 2027" ou "1º de janeiro de 2027".
+export function dataDaViradaPorExtenso(ano: number): string {
+  const [a, mes] = agendaDaVirada(ano).dataIso.split("-");
+  return mes === "01" ? `1º de janeiro de ${a}` : `31 de dezembro de ${a}`;
+}
+
+// Dias corridos até o sorteio da próxima edição (`agora` no fuso de Brasília,
+// como devolvida por agoraBrasilia()). 0 = é hoje. No dia 1º de janeiro, a
+// edição do ano anterior ainda conta se for sorteada nesse dia.
 export function diasAteVirada(agora: Date): { ano: number; dias: number } {
-  const ano = agora.getFullYear();
-  const hoje = Date.UTC(ano, agora.getMonth(), agora.getDate());
-  const virada = Date.UTC(ano, 11, 31);
-  return { ano, dias: Math.round((virada - hoje) / 86_400_000) };
+  const hoje = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const dias = (ano: number) => Math.round((Date.parse(agendaDaVirada(ano).dataIso) - hoje) / 86_400_000);
+  const anterior = agora.getFullYear() - 1;
+  const ano = dias(anterior) >= 0 ? anterior : anterior + 1;
+  return { ano, dias: dias(ano) };
 }
 
 // Época em que a Virada domina as buscas: novembro, dezembro e a primeira

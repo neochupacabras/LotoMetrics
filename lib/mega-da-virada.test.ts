@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   anoDaEdicao,
   destaquesVirada,
+  dataDaViradaPorExtenso,
   diasAteVirada,
   emTemporadaDaVirada,
   frequenciaNaVirada,
@@ -33,9 +34,17 @@ describe("anoDaEdicao", () => {
 });
 
 describe("diasAteVirada", () => {
-  it("conta os dias corridos até 31/12", () => {
-    expect(diasAteVirada(new Date(2026, 10, 9, 23, 0))).toEqual({ ano: 2026, dias: 52 });
-    expect(diasAteVirada(new Date(2026, 11, 31, 8, 0))).toEqual({ ano: 2026, dias: 0 });
+  it("a edição de 2026 é em 01/01/2027", () => {
+    expect(diasAteVirada(new Date(2026, 10, 9, 23, 0))).toEqual({ ano: 2026, dias: 53 });
+    expect(diasAteVirada(new Date(2026, 11, 31, 8, 0))).toEqual({ ano: 2026, dias: 1 });
+    expect(diasAteVirada(new Date(2027, 0, 1, 8, 0))).toEqual({ ano: 2026, dias: 0 });
+    expect(dataDaViradaPorExtenso(2026)).toBe("1º de janeiro de 2027");
+  });
+  it("sem data anunciada, vale 31/12 do próprio ano", () => {
+    expect(diasAteVirada(new Date(2027, 0, 2, 0, 5))).toEqual({ ano: 2027, dias: 363 });
+    expect(diasAteVirada(new Date(2027, 11, 31, 8, 0))).toEqual({ ano: 2027, dias: 0 });
+    expect(diasAteVirada(new Date(2028, 0, 1, 8, 0)).ano).toBe(2028);
+    expect(dataDaViradaPorExtenso(2027)).toBe("31 de dezembro de 2027");
   });
 });
 
