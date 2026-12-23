@@ -119,6 +119,17 @@ describe("Equilíbrio e Destaques", () => {
     expect(soma([1, 2, 3, 4, 5])).toBe(0);
     expect(avaliarEquilibrio(PARAM, [1, 2, 3, 4, 5]).nota).toBeLessThan(avaliarEquilibrio(PARAM, [8, 25, 41, 54, 72]).nota);
   });
+  it("QN-25: 'muito típico' promete só a maioria dos critérios perto do meio", () => {
+    const r = avaliarEquilibrio(PARAM, [7, 23, 41, 58, 72]);
+    expect(r.classificacao).toBe("tipico");
+    expect(r.metricas.find((m) => m.nome === "Números primos")!.score).toBeLessThan(50);
+    expect(r.descricaoClassificacao).toContain("a maioria das características");
+    for (let i = 0; i < 2000; i++) {
+      const t = avaliarEquilibrio(PARAM, R.sortear(5));
+      if (t.classificacao === "tipico")
+        expect(t.metricas.filter((m) => m.score >= 50).length).toBeGreaterThan(3);
+    }
+  });
   it("na soma, as duas caudas de 2,5% juntas marcam no máximo 5% das combinações", () => {
     const d = distribuicoesTipicidade(PARAM).soma!;
     let incomuns = 0;

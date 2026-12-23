@@ -14,7 +14,7 @@ cálculo de prêmio, custo ou probabilidade mudou.
 | QN-21 | "desde sempre" | "nos N concursos analisados" |
 | QN-23 | 2.654 "acúmulos", média 2,7 | Só séries com 2 ou mais sorteios (D4); "prêmio por aposta" |
 | QN-24 | R$ 0,00 para o que a Caixa não informou | "não informado"; o duque some antes do concurso 4085 |
-| QN-25 | "batem com a maioria das combinações"; legenda por sorteios | "são comuns"; legenda pela posição entre as combinações |
+| QN-25 | "batem com a maioria das combinações"; legenda por sorteios | "são comuns"; legenda pela posição entre as combinações; "a maioria das características" (era "todas") no jogo muito típico do Equilíbrio |
 | QN-26 | A chance cresce na proporção do preço em cada faixa | Só a da faixa principal; corrigido também no artigo de quina e sena da Mega-Sena |
 | QN-15, QN-27 | "1 em 3"; "0.85%"; "1 prêmios"; "0,0%"; "somas de 0 a 24" | "1 em 3,5"; vírgula; singular; "menos de 0,1%"; "15 a 24" |
 
