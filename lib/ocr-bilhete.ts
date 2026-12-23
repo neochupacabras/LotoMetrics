@@ -9,6 +9,7 @@
 // mais algarismos saem), linhas de cabeçalho/rodapé são ignoradas e as
 // linhas "densas" (quase só números, como a linha do jogo) têm prioridade.
 
+import { maxDezenasConferidor } from "./aposta-multipla";
 import { qtdDezenasAposta } from "./format";
 import type { CodigoLoteria } from "./types";
 
@@ -17,6 +18,8 @@ export interface ConfigOcr {
   max: number;
   // Quantos números a pessoa marca num jogo simples.
   qtd: number;
+  // Maior aposta aceita, quando passa da simples (Quina: 15).
+  qtdMax?: number;
   // Super Sete: um algarismo por coluna, na ordem, pode repetir.
   porColuna?: boolean;
 }
@@ -42,6 +45,9 @@ export const CONFIG_OCR: Record<CodigoLoteria, ConfigOcr> = Object.fromEntries(
       min: f.min,
       max: f.max,
       qtd: qtdDezenasAposta(codigo, f.sorteadas),
+      ...(maxDezenasConferidor(codigo, qtdDezenasAposta(codigo, f.sorteadas)) > qtdDezenasAposta(codigo, f.sorteadas)
+        ? { qtdMax: maxDezenasConferidor(codigo, qtdDezenasAposta(codigo, f.sorteadas)) }
+        : {}),
       ...(codigo === "supersete" ? { porColuna: true } : {}),
     },
   ])
@@ -125,6 +131,14 @@ function primeirosDistintos(numeros: number[], cfg: ConfigOcr): number[] {
 
 function lerDezenas(texto: string, cfg: ConfigOcr): LeituraBilhete {
   const linhas = lerLinhas(texto, 2);
+  // Aposta múltipla (Quina, de 6 a 15): a primeira linha de números já traz
+  // mais que a aposta simples. Sem isto, só os 5 primeiros seriam lidos, com
+  // confiança "alta". Fica "media" para a pessoa conferir.
+  const primeira = linhas.find((l) => l.densa);
+  const naPrimeira = [...new Set((primeira?.numeros ?? []).filter((n) => n >= cfg.min && n <= cfg.max))];
+  if (naPrimeira.length > cfg.qtd && naPrimeira.length <= (cfg.qtdMax ?? cfg.qtd)) {
+    return { dezenas: naPrimeira.sort((a, b) => a - b), confianca: "media" };
+  }
   const densas = primeirosDistintos(linhas.filter((l) => l.densa).flatMap((l) => l.numeros), cfg);
   const todas = primeirosDistintos(linhas.flatMap((l) => l.numeros), cfg);
   // As linhas densas bastam quando formam o jogo inteiro; senão, completa

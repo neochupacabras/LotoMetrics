@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { precoAtual } from "@/lib/precos-loteria";
-import { gerarRelatorioPdf, type DadosRelatorio, type JogoRelatorio, type ResumoLoteria } from "@/lib/relatorio-pdf";
+import { gerarRelatorioPdf } from "@/lib/relatorio-pdf";
+import { getConcursosDoMes, montarRelatorio, nomeLoteriaRelatorio } from "@/lib/relatorio-dados";
 import { emailRelatorioMensal } from "@/lib/email-templates";
 import pool from "@/lib/db";
 import { calcularIsPremium } from "@/lib/plano";
@@ -14,21 +14,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lotoanalitica.com.
 export const runtime = "nodejs";
 export const maxDuration = 300; // 5 minutos — pode ser pesado com muitos usuários
 
-// PRECO/FAIXAS/MAPA_FAIXA_BANCO cobrem só lotofacil/megasena — limitação
-// pré-existente do relatório mensal (não introduzida nem expandida aqui).
-// Fora do escopo da tarefa 1.5 do plano de implementação, que corrige só
-// o listUsers() e a falta de idempotência.
-// Preço vem de precoAtual (fonte única): a tabela digitada aqui ficou em
-// R$ 3,00 / R$ 5,00 depois do reajuste de 2025 (auditoria da Mega-Sena, MS-04).
-const FAIXAS: Record<string, Record<number, string>> = {
-  lotofacil: { 15: "15 pontos", 14: "14 pontos", 13: "13 pontos", 12: "12 pontos", 11: "11 pontos" },
-  megasena:  { 6: "Sena", 5: "Quina", 4: "Quadra" },
-};
-const MAPA_FAIXA_BANCO: Record<string, Record<number, number>> = {
-  lotofacil: { 15: 1, 14: 2, 13: 3, 12: 4, 11: 5 },
-  megasena:  { 6: 1, 5: 2, 4: 3 },
-};
-
 function autorizado(request: Request): boolean {
   const auth = request.headers.get("authorization");
   return !!process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`;
@@ -40,27 +25,6 @@ function ehDryRun(request: Request): boolean {
   const url = new URL(request.url);
   const query = url.searchParams.get("dryRun");
   return query !== null ? query === "1" : process.env.NOTIFICACOES_DRY_RUN === "1";
-}
-
-async function getConcursosDoMes(loteriaId: number, mes: number, ano: number) {
-  const { rows } = await pool.query(
-    `SELECT c.numero, c.data_sorteio, c.dezenas,
-       json_object_agg(pf.faixa, pf.valor_premio) AS premios
-     FROM concurso c
-     JOIN premiacao_faixa pf ON pf.concurso_id = c.id
-     WHERE c.loteria_id = $1
-       AND EXTRACT(MONTH FROM c.data_sorteio) = $2
-       AND EXTRACT(YEAR FROM c.data_sorteio) = $3
-     GROUP BY c.numero, c.data_sorteio, c.dezenas
-     ORDER BY c.numero`,
-    [loteriaId, mes, ano]
-  );
-  return rows;
-}
-
-async function getLoteriaId(codigo: string): Promise<number | null> {
-  const { rows } = await pool.query("SELECT id FROM loteria WHERE codigo = $1", [codigo]);
-  return rows[0]?.id ?? null;
 }
 
 // Retenção de product_events (tarefa 2.3 do plano de implementação) —
@@ -178,11 +142,7 @@ async function executarRelatorio(startedAt: Date, dryRun: boolean) {
   const chaveRelatorio = `relatorio:${ano}-${String(mes).padStart(2, "0")}`;
 
   // Pré-carregar concursos do mês por loteria
-  const concursosPorLoteria: Record<string, any[]> = {};
-  for (const lc of ["lotofacil", "megasena"]) {
-    const id = await getLoteriaId(lc);
-    if (id) concursosPorLoteria[lc] = await getConcursosDoMes(id, mes, ano);
-  }
+  const concursosPorLoteria = await getConcursosDoMes([...new Set(jogosPremium.map((j) => j.loteria))], mes, ano);
 
   let enviados = 0;
   const erros: string[] = [];
@@ -207,80 +167,7 @@ async function executarRelatorio(startedAt: Date, dryRun: boolean) {
     }
     const loteriasCom = [...new Set(jogos.map(j => j.loteria))];
 
-    // Calcular resultados
-    const jogosRelatorio: JogoRelatorio[] = [];
-
-    for (const jogo of jogos) {
-      const concursos = concursosPorLoteria[jogo.loteria] ?? [];
-      const dezenas = jogo.dezenas as number[];
-      const setDezenas = new Set(dezenas);
-      const mapaFaixa = MAPA_FAIXA_BANCO[jogo.loteria] ?? {};
-      const minAc = jogo.loteria === "megasena" ? 4 : 11;
-      const premiosNoMes: JogoRelatorio["premiosNoMes"] = [];
-      let ganhoTotal = 0;
-
-      for (const c of concursos) {
-        const sorteio = c.dezenas as number[];
-        const acertos = sorteio.filter(d => setDezenas.has(d)).length;
-        if (acertos >= minAc) {
-          const faixaBanco = mapaFaixa[acertos];
-          if (faixaBanco !== undefined && c.premios) {
-            const premio = parseFloat(c.premios[faixaBanco] ?? "0");
-            if (premio > 0) {
-              ganhoTotal += premio;
-              premiosNoMes.push({
-                concurso: c.numero,
-                acertos,
-                faixa: FAIXAS[jogo.loteria]?.[acertos] ?? `${acertos} acertos`,
-                premio,
-              });
-            }
-          }
-        }
-      }
-
-      jogosRelatorio.push({
-        id: jogo.id,
-        loteria: jogo.loteria,
-        dezenas,
-        label: jogo.label,
-        concursosNoMes: concursos.length,
-        premiosNoMes,
-        ganhoTotal,
-      });
-    }
-
-    const resumos: ResumoLoteria[] = loteriasCom.map(lc => {
-      const concursos = concursosPorLoteria[lc] ?? [];
-      const jogosDaLoteria = jogosRelatorio.filter(j => j.loteria === lc);
-      const preco = precoAtual(lc);
-      const totalJogos = jogosDaLoteria.length;
-      const totalGasto = concursos.length * preco * totalJogos;
-      const totalGanho = jogosDaLoteria.reduce((s, j) => s + j.ganhoTotal, 0);
-      const faixasDef = FAIXAS[lc] ?? {};
-      const faixaMap = new Map<number, { qtd: number; ganhoTotal: number }>();
-      for (const ac of Object.keys(faixasDef).map(Number)) faixaMap.set(ac, { qtd: 0, ganhoTotal: 0 });
-      for (const j of jogosDaLoteria)
-        for (const p of j.premiosNoMes) {
-          const e = faixaMap.get(p.acertos);
-          if (e) { e.qtd++; e.ganhoTotal += p.premio; }
-        }
-
-      return {
-        nomeLoteria: lc === "lotofacil" ? "Lotofácil" : "Mega-Sena",
-        concursosNoMes: concursos.length,
-        precoAposta: preco,
-        totalJogos,
-        totalGasto,
-        totalGanho,
-        saldoFinal: totalGanho - totalGasto,
-        porFaixa: Array.from(faixaMap.entries()).map(([acertos, { qtd, ganhoTotal }]) => ({
-          descricao: faixasDef[acertos] ?? `${acertos} acertos`,
-          qtd,
-          ganhoTotal,
-        })),
-      };
-    });
+    const { jogos: jogosRelatorio, resumos } = montarRelatorio(jogos, concursosPorLoteria);
 
     const nomeMes = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho",
       "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][mes - 1];
@@ -308,7 +195,7 @@ async function executarRelatorio(startedAt: Date, dryRun: boolean) {
 
       const nomeArquivo = `lotoanalitica-relatorio-${String(mes).padStart(2, "0")}-${ano}.pdf`;
       const pdfBase64 = Buffer.from(pdfBytes).toString("base64");
-      const loterias = loteriasCom.map(lc => lc === "lotofacil" ? "Lotofácil" : "Mega-Sena");
+      const loterias = loteriasCom.map(nomeLoteriaRelatorio);
       const totalJogos = jogosRelatorio.length;
 
       const htmlCorpo = emailRelatorioMensal(

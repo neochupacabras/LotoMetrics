@@ -1,53 +1,12 @@
 import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { precoAtual } from "@/lib/precos-loteria";
-import { gerarRelatorioPdf, type DadosRelatorio, type JogoRelatorio, type ResumoLoteria } from "@/lib/relatorio-pdf";
-import pool from "@/lib/db";
+import { gerarRelatorioPdf } from "@/lib/relatorio-pdf";
+import { getConcursosDoMes, montarRelatorio } from "@/lib/relatorio-dados";
 import { calcularIsPremium } from "@/lib/plano";
 import { logToolEvent } from "@/lib/telemetry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-// Preços por loteria
-// Preço vem de precoAtual (fonte única): a tabela digitada aqui ficou em
-// R$ 3,00 / R$ 5,00 depois do reajuste de 2025 (auditoria da Mega-Sena, MS-04).
-
-// Descrições de faixa
-const FAIXAS: Record<string, Record<number, string>> = {
-  lotofacil: { 15: "15 pontos", 14: "14 pontos", 13: "13 pontos", 12: "12 pontos", 11: "11 pontos" },
-  megasena:  { 6: "Sena", 5: "Quina", 4: "Quadra" },
-};
-
-const MAPA_FAIXA_BANCO: Record<string, Record<number, number>> = {
-  lotofacil: { 15: 1, 14: 2, 13: 3, 12: 4, 11: 5 },
-  megasena:  { 6: 1, 5: 2, 4: 3 },
-};
-
-function minAcertos(loteria: string): number {
-  return loteria === "megasena" ? 4 : 11;
-}
-
-async function getConcursosDoMes(loteriaId: number, mes: number, ano: number) {
-  const { rows } = await pool.query(
-    `SELECT c.numero, c.data_sorteio, c.dezenas,
-       json_object_agg(pf.faixa, pf.valor_premio) AS premios
-     FROM concurso c
-     JOIN premiacao_faixa pf ON pf.concurso_id = c.id
-     WHERE c.loteria_id = $1
-       AND EXTRACT(MONTH FROM c.data_sorteio) = $2
-       AND EXTRACT(YEAR FROM c.data_sorteio) = $3
-     GROUP BY c.numero, c.data_sorteio, c.dezenas
-     ORDER BY c.numero`,
-    [loteriaId, mes, ano]
-  );
-  return rows;
-}
-
-async function getLoteriaId(codigo: string): Promise<number | null> {
-  const { rows } = await pool.query("SELECT id FROM loteria WHERE codigo = $1", [codigo]);
-  return rows[0]?.id ?? null;
-}
 
 export async function GET(request: Request) {
   const supabase = await createClient();
@@ -88,105 +47,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ erro: "Nenhum jogo ativo encontrado. Salve seus jogos primeiro." }, { status: 404 });
   }
 
-  // Agrupar jogos por loteria
-  const loteriasCom = [...new Set(jogosRaw.map(j => j.loteria))];
-  const concursosPorLoteria: Record<string, any[]> = {};
-  const idsPorLoteria: Record<string, number> = {};
-
-  for (const lc of loteriasCom) {
-    const id = await getLoteriaId(lc);
-    if (id) {
-      idsPorLoteria[lc] = id;
-      concursosPorLoteria[lc] = await getConcursosDoMes(id, mes, ano);
-    }
-  }
-
-  // Calcular resultados por jogo
-  const jogosRelatorio: JogoRelatorio[] = [];
-
-  for (const jogo of jogosRaw) {
-    const concursos = concursosPorLoteria[jogo.loteria] ?? [];
-    const dezenas = jogo.dezenas as number[];
-    const setDezenas = new Set(dezenas);
-    const mapaFaixa = MAPA_FAIXA_BANCO[jogo.loteria] ?? {};
-    const minAc = minAcertos(jogo.loteria);
-
-    const premiosNoMes: JogoRelatorio["premiosNoMes"] = [];
-    let ganhoTotal = 0;
-
-    for (const c of concursos) {
-      const sorteio = c.dezenas as number[];
-      const acertos = sorteio.filter(d => setDezenas.has(d)).length;
-
-      if (acertos >= minAc) {
-        const faixaBanco = mapaFaixa[acertos];
-        if (faixaBanco !== undefined && c.premios) {
-          const premio = parseFloat(c.premios[faixaBanco] ?? "0");
-          if (premio > 0) {
-            ganhoTotal += premio;
-            premiosNoMes.push({
-              concurso: c.numero,
-              acertos,
-              faixa: FAIXAS[jogo.loteria]?.[acertos] ?? `${acertos} acertos`,
-              premio,
-            });
-          }
-        }
-      }
-    }
-
-    jogosRelatorio.push({
-      id: jogo.id,
-      loteria: jogo.loteria,
-      dezenas,
-      label: jogo.label,
-      concursosNoMes: concursos.length,
-      premiosNoMes,
-      ganhoTotal,
-    });
-  }
-
-  // Montar resumos por loteria
-  const resumos: ResumoLoteria[] = loteriasCom.map(lc => {
-    const nomeLoteria = lc === "lotofacil" ? "Lotofácil" : "Mega-Sena";
-    const concursos = concursosPorLoteria[lc] ?? [];
-    const jogosDaLoteria = jogosRelatorio.filter(j => j.loteria === lc);
-    const preco = precoAtual(lc);
-    const totalJogos = jogosDaLoteria.length;
-    const totalGasto = concursos.length * preco * totalJogos;
-    const totalGanho = jogosDaLoteria.reduce((s, j) => s + j.ganhoTotal, 0);
-
-    // Tabela de faixas agregada
-    const faixaMap = new Map<number, { qtd: number; ganhoTotal: number }>();
-    const faixasDef = FAIXAS[lc] ?? {};
-    for (const ac of Object.keys(faixasDef).map(Number).sort((a, b) => b - a)) {
-      faixaMap.set(ac, { qtd: 0, ganhoTotal: 0 });
-    }
-
-    for (const jogo of jogosDaLoteria) {
-      for (const p of jogo.premiosNoMes) {
-        const entry = faixaMap.get(p.acertos);
-        if (entry) { entry.qtd++; entry.ganhoTotal += p.premio; }
-      }
-    }
-
-    const porFaixa = Array.from(faixaMap.entries()).map(([acertos, { qtd, ganhoTotal }]) => ({
-      descricao: faixasDef[acertos] ?? `${acertos} acertos`,
-      qtd,
-      ganhoTotal,
-    }));
-
-    return {
-      nomeLoteria,
-      concursosNoMes: concursos.length,
-      precoAposta: preco,
-      totalJogos,
-      totalGasto,
-      totalGanho,
-      saldoFinal: totalGanho - totalGasto,
-      porFaixa,
-    };
-  });
+  const concursosPorLoteria = await getConcursosDoMes([...new Set(jogosRaw.map((j) => j.loteria))], mes, ano);
+  const { jogos: jogosRelatorio, resumos } = montarRelatorio(jogosRaw, concursosPorLoteria);
 
   // Gerar PDF
   const pdfBytes = await gerarRelatorioPdf({

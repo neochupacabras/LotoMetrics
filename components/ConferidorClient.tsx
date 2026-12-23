@@ -1,11 +1,14 @@
 "use client";
 
-import { PRIMEIRO_CONCURSO_DUQUE_QUINA } from "@/lib/situacao-concurso";
+import { acertosPremiavamNoConcurso, PRIMEIRO_CONCURSO_DUQUE_QUINA } from "@/lib/situacao-concurso";
 import { memo, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import SeletorColunasSuperSete from "./SeletorColunasSuperSete";
 import dynamic from "next/dynamic";
 import { conferirJogoAction, calcularRetornoFinanceiroAction, ConferidorActionResult } from "@/lib/conferidor-actions";
+import { apostasSimples, maxDezenasConferidor, simplesComAcertos } from "@/lib/aposta-multipla";
+import { precoAtual } from "@/lib/precos-loteria";
+import { FAIXAS_PREMIADAS } from "@/lib/probabilidades";
 import { formatarData, formatarDezena, qtdDezenasAposta } from "@/lib/format";
 import GraficoBarras from "./GraficoBarras";
 import InsightCallout from "./InsightCallout";
@@ -38,6 +41,9 @@ export default function ConferidorClient({
   // Quantas dezenas a pessoa marca: 50 na Lotomania e 10 na Timemania, que
   // sorteiam 20 e 7. O servidor (lib/conferidor-actions.ts) usa a mesma regra.
   const qtdAposta = qtdDezenasAposta(codigoLoteria, qtdDezenasSorteadas);
+  // Na Quina, de 5 a 15 números (QN-11); nas demais, só a aposta simples.
+  const qtdMax = maxDezenasConferidor(codigoLoteria, qtdAposta);
+  const aceitaMultipla = qtdMax > qtdAposta;
   const [aba, setAba] = useState<"manual" | "foto">("manual");
   const [selecionadas, setSelecionadas] = useState<Set<number>>(new Set());
   const [colunas, setColunas] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
@@ -56,7 +62,7 @@ export default function ConferidorClient({
       // Colunas que o OCR não leu ficam em 0 para a pessoa corrigir.
       setColunas(Array.from({ length: 7 }, (_, i) => dezenas[i] ?? 0));
     } else {
-      setSelecionadas(new Set(dezenas.slice(0, qtdAposta)));
+      setSelecionadas(new Set(dezenas.slice(0, qtdMax)));
     }
     setAba("manual"); // volta para a aba manual para o usuário confirmar
     setResultado(null);
@@ -75,7 +81,7 @@ export default function ConferidorClient({
       const novo = new Set(prev);
       if (novo.has(d)) {
         novo.delete(d);
-      } else if (novo.size < qtdAposta) {
+      } else if (novo.size < qtdMax) {
         novo.add(d);
       }
       return novo;
@@ -86,7 +92,7 @@ export default function ConferidorClient({
     const numeros = (textoColar.match(/\d+/g) ?? [])
       .map(Number)
       .filter((n) => n >= dezenaMin && n <= dezenaMax);
-    return new Set(Array.from(new Set(numeros)).slice(0, qtdAposta));
+    return new Set(Array.from(new Set(numeros)).slice(0, qtdMax));
   }
 
   function aplicarTextoColado() {
@@ -141,12 +147,12 @@ export default function ConferidorClient({
       }
     }
 
-    if (!ehSuperSete && dezenas.size !== qtdAposta) {
+    if (!ehSuperSete && dezenas.size < qtdAposta) {
       const faltam = qtdAposta - dezenas.size;
       recusar(
         dezenas.size === 0
-          ? `Marque as ${qtdAposta} dezenas do seu jogo na grade (ou cole os números e clique em Usar).`
-          : `${faltam === 1 ? "Falta 1 dezena" : `Faltam ${faltam} dezenas`}: você marcou ${dezenas.size} de ${qtdAposta}.`
+          ? `Marque ${aceitaMultipla ? `de ${qtdAposta} a ${qtdMax}` : `as ${qtdAposta}`} dezenas do seu jogo na grade (ou cole os números e clique em Usar).`
+          : `${faltam === 1 ? "Falta 1 dezena" : `Faltam ${faltam} dezenas`}: você marcou ${dezenas.size} de ${qtdAposta}${aceitaMultipla ? ", o mínimo" : ""}.`
       );
       return;
     }
@@ -220,7 +226,7 @@ export default function ConferidorClient({
       ) : (
         <>
       <p className="bloco__nota">
-        Selecione as {qtdAposta} dezenas do seu jogo, ou cole abaixo (aceita
+        Selecione {aceitaMultipla ? `de ${qtdAposta} a ${qtdMax}` : `as ${qtdAposta}`} dezenas do seu jogo, ou cole abaixo (aceita
         qualquer formato, inclusive o que o gerador de jogos copia).
       </p>
 
@@ -257,7 +263,7 @@ export default function ConferidorClient({
             type="button"
             className="dezena-selecionavel"
             data-selecionada={selecionadas.has(d)}
-            disabled={!selecionadas.has(d) && selecionadas.size >= qtdAposta}
+            disabled={!selecionadas.has(d) && selecionadas.size >= qtdMax}
             onClick={() => toggleDezena(d)}
           >
             {formatarDezena(d)}
@@ -266,8 +272,17 @@ export default function ConferidorClient({
       </div>
 
       <p className="fechamento-resumo">
-        {selecionadas.size} de {qtdAposta} dezenas selecionadas
+        {aceitaMultipla
+          ? `${selecionadas.size} ${selecionadas.size === 1 ? "dezena selecionada" : "dezenas selecionadas"} (de ${qtdAposta} a ${qtdMax})`
+          : `${selecionadas.size} de ${qtdAposta} dezenas selecionadas`}
       </p>
+      {selecionadas.size > qtdAposta && (
+        <p className="bloco__nota">
+          {selecionadas.size} números equivalem a{" "}
+          {apostasSimples(selecionadas.size, qtdAposta).toLocaleString("pt-BR")} apostas simples:{" "}
+          {emReais(apostasSimples(selecionadas.size, qtdAposta) * precoAtual(codigoLoteria))} por concurso, no preço de hoje.
+        </p>
+      )}
         </>
       )}
 
@@ -312,7 +327,12 @@ export default function ConferidorClient({
       )}
 
       {resultado?.ok && resultado.dados && (
-        <ResultadoConferidor dados={resultado.dados} codigoLoteria={codigoLoteria} />
+        <ResultadoConferidor
+          dados={resultado.dados}
+          codigoLoteria={codigoLoteria}
+          qtdMarcadas={ehSuperSete ? qtdAposta : selecionadas.size}
+          qtdAposta={qtdAposta}
+        />
       )}
 
       </>
@@ -348,15 +368,41 @@ export default function ConferidorClient({
   );
 }
 
+function emReais(v: number): string {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+// "1 com 3 acertos, 21 com 2": as apostas simples premiadas dentro da múltipla.
+export function descreverPremiadas(
+  codigoLoteria: string,
+  numero: number,
+  marcadas: number,
+  qtdAposta: number,
+  acertos: number
+): string {
+  return (FAIXAS_PREMIADAS[codigoLoteria] ?? [])
+    .filter((alvo) => acertosPremiavamNoConcurso(codigoLoteria, numero, alvo))
+    .sort((a, b) => b - a)
+    .map((alvo) => ({ alvo, vezes: simplesComAcertos(marcadas, qtdAposta, acertos, alvo) }))
+    .filter((x) => x.vezes > 0)
+    .map((x, i) => `${x.vezes.toLocaleString("pt-BR")} com ${x.alvo}${i === 0 ? " acertos" : ""}`)
+    .join(", ");
+}
+
 // memo: o resultado não depende do que se digita no campo de colar números.
 // Sem isso cada tecla rerenderizava o gráfico (Recharts) — ver GraficoBarras.
 const ResultadoConferidor = memo(function ResultadoConferidor({
   dados,
   codigoLoteria,
+  qtdMarcadas,
+  qtdAposta,
 }: {
   dados: NonNullable<ConferidorActionResult["dados"]>;
   codigoLoteria: string;
+  qtdMarcadas: number;
+  qtdAposta: number;
 }) {
+  const multipla = qtdMarcadas > qtdAposta;
   const barras = useMemo(
     () =>
       dados.distribuicaoPontos.map((d) => ({
@@ -431,6 +477,8 @@ const ResultadoConferidor = memo(function ResultadoConferidor({
         codigoLoteria={codigoLoteria}
         acertosNasFaixas={dados.acertosNasFaixas}
         totalConcursosAnalisados={dados.totalConcursosAnalisados}
+        qtdMarcadas={qtdMarcadas}
+        qtdAposta={qtdAposta}
       />
 
       {dados.acertosNasFaixas.length > 0 ? (
@@ -443,6 +491,7 @@ const ResultadoConferidor = memo(function ResultadoConferidor({
                 <th>Concurso</th>
                 <th>Data</th>
                 <th className="num">Pontos</th>
+                {multipla && <th>Apostas simples premiadas</th>}
               </tr>
             </thead>
             <tbody>
@@ -453,6 +502,9 @@ const ResultadoConferidor = memo(function ResultadoConferidor({
                   <td className="num">
                     {r.pontos}{r.sorteio ? ` (${r.sorteio}º sorteio)` : ""}
                   </td>
+                  {multipla && (
+                    <td>{descreverPremiadas(codigoLoteria, r.numero, qtdMarcadas, qtdAposta, r.pontos)}</td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -479,10 +531,14 @@ function RetornoFinanceiroSection({
   codigoLoteria,
   acertosNasFaixas,
   totalConcursosAnalisados,
+  qtdMarcadas,
+  qtdAposta,
 }: {
   codigoLoteria: string;
   acertosNasFaixas: NonNullable<ConferidorActionResult["dados"]>["acertosNasFaixas"];
   totalConcursosAnalisados: number;
+  qtdMarcadas: number;
+  qtdAposta: number;
 }) {
   const [preco, setPreco] = useState("");
   const [resultado, setResultado] = useState<Awaited<
@@ -498,7 +554,8 @@ function RetornoFinanceiroSection({
         codigoLoteria,
         acertosNasFaixas,
         totalConcursosAnalisados,
-        precoNumero
+        precoNumero,
+        qtdMarcadas
       );
       setResultado(r);
     });
@@ -513,6 +570,13 @@ function RetornoFinanceiroSection({
         em cada um. Digite o preço da aposta simples: ele vale para todos os concursos, inclusive
         os antigos, quando a aposta custava menos. Com o preço de hoje, o gasto total fica
         acima do que teria sido na época.
+        {qtdMarcadas > qtdAposta && (
+          <>
+            {" "}Com {qtdMarcadas} números, o gasto é multiplicado por{" "}
+            {apostasSimples(qtdMarcadas, qtdAposta).toLocaleString("pt-BR")} e os prêmios somam todas as
+            apostas simples premiadas.
+          </>
+        )}
       </p>
 
       <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
