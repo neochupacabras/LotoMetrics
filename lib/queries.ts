@@ -523,7 +523,7 @@ export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
         ${sqlFechaSerie("c", "pf")} AS fecha_serie,
         (l.codigo = 'megasena' AND (
           c.numero = ANY($2::int[])
-          OR (c.data_sorteio >= '2026-12-31' AND to_char(c.data_sorteio, 'MM-DD') = '12-31')
+          OR (c.data_sorteio >= '2026-12-31' AND to_char(c.data_sorteio, 'MM-DD') IN ('12-31', '01-01'))
         )) AS virada
       FROM concurso c
       JOIN loteria l ON l.id = c.loteria_id

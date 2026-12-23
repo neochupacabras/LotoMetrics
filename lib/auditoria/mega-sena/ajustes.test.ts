@@ -10,10 +10,11 @@ const ler = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("MS-21 — séries de acúmulo e a Mega da Virada", () => {
   const sql = ler("lib/queries.ts");
-  it("getAcumulos marca a Virada (lista de edições + 31/12 a partir de 2026)", () => {
+  it("getAcumulos marca a Virada (lista de edições + 31/12 ou 01/01 a partir de 2026)", () => {
     expect(sql).toMatch(/c\.numero = ANY\(\$2::int\[\]\)/);
     expect(sql).toContain("Object.values(CONCURSOS_VIRADA)");
     expect(sql).toContain("BOOL_OR(virada)            AS virada");
+    expect(sql).toContain("to_char(c.data_sorteio, 'MM-DD') IN ('12-31', '01-01')");
     expect(Object.keys(CONCURSOS_VIRADA)).toHaveLength(17);
   });
   it("a Virada fecha a série mesmo sem ganhador da sena (não acumula)", () => {

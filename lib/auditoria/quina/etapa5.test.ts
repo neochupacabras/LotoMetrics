@@ -37,6 +37,11 @@ describe("cartão da projeção da Quina", () => {
     expect(t).toContain("Não há dado confiável");
     expect(t).not.toMatch(/Estimativa atual|estimativa de modelo/);
   });
+  it("Mega da Virada em 01/01: avisa que não acumula e não mostra a reserva de final 0", () => {
+    const t = texto("megasena", "Mega-Sena", 198.9e6, 1e9, 35925480, 0, { numeroProximo: 3100, dataProximo: "2027-01-01" });
+    expect(t).toContain("A Mega da Virada não acumula");
+    expect(t).not.toMatch(/Estimativa atual|Concurso de final 0|estimativa de modelo|estimativa abaixo/);
+  });
   it("Mega-Sena e Lotofácil continuam com os próprios textos", () => {
     const mega = texto("megasena", "Mega-Sena", 1e6, 5e6, 6e7, 1, { numeroProximo: 3090, acumuladosAntesDoUltimo: 0 });
     expect(mega).toContain("reserva de 25%");

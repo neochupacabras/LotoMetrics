@@ -314,6 +314,13 @@ describe("Projeção de acúmulo", () => {
     expect(calcularProjecao("megasena", null, null, 60e6, 2, { dataProximo: "2026-12-31T00:00:00.000Z" }).virada).toBe(true);
     expect(calcularProjecao("megasena", null, null, 60e6, 2, { dataProximo: "2026-12-30" }).virada).toBe(false);
   });
+  it("a Virada de 2026 (3100) está marcada para 01/01/2027", () => {
+    const p = (est: number | null) => calcularProjecao("megasena", 198.9e6, est, 35925480, 0, { numeroProximo: 3100, acumuladosAntesDoUltimo: 5, dataUltimo: "2026-12-15", dataProximo: "2027-01-01T00:00:00.000Z" }).virada;
+    expect(p(1e9)).toBe(true);
+    expect(p(5e6)).toBe(false); // concurso comum em 1º de janeiro
+    expect(p(null)).toBe(false);
+    expect(calcularProjecao("quina", 0, 1e9, 6e6, 0, { dataProximo: "2027-01-01" }).virada).toBe(false);
+  });
 });
 
 describe("hub da Mega da Virada (lib/mega-da-virada.ts)", () => {

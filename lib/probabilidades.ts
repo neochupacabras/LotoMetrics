@@ -191,7 +191,7 @@ export interface ProjecaoAcumulo {
   probGanhadorSeVenderMenos: number; // se vender 50% menos tickets
   // Contexto do próximo concurso (Mega-Sena; MS-05)
   finalZeroOuCinco: boolean;         // concurso de final 0 ou 5 (recebe a reserva de 25%)
-  virada: boolean;                   // Mega da Virada: não acumula
+  virada: boolean;                   // Mega da Virada (31/12 ou 01/01): não acumula
   calibrado: boolean;                // modelo ajustado aos concursos reais desta loteria
   erroVolumePct: number | null;      // erro mediano do volume previsto, em % (só calibrados)
   // Quina (QN-03)
@@ -268,6 +268,14 @@ function diasEntre(de?: string | null, ate?: string | null): number | null {
   if (!de || !ate) return null;
   const ms = Date.parse(ate.slice(0, 10)) - Date.parse(de.slice(0, 10));
   return Number.isFinite(ms) ? Math.round(ms / 86_400_000) : null;
+}
+
+// O próximo concurso é a Mega da Virada? A de 2026 foi marcada pela Caixa para
+// 01/01/2027. Em 1º de janeiro, exige também um prêmio de Virada: a menor
+// estimativa das edições de 2020 em diante foi de R$ 300 milhões.
+function ehMegaDaVirada(dataProximo: string | null | undefined, estimativa: number | null): boolean {
+  const diaMes = dataProximo?.slice(5, 10);
+  return diaMes === "12-31" || (diaMes === "01-01" && (estimativa ?? 0) >= 100_000_000);
 }
 
 export interface ContextoProjecao {
@@ -368,7 +376,7 @@ export function calcularProjecao(
     }
   }
 
-  const virada = ehMega && !!contexto.dataProximo && contexto.dataProximo.slice(5, 10) === "12-31";
+  const virada = ehMega && ehMegaDaVirada(contexto.dataProximo, valorEstimadoProximo);
   const ticketsEstimados = Math.round(tickets);
 
   // Apostas que de fato cobrem combinações diferentes (Mega-Sena: 0,93).

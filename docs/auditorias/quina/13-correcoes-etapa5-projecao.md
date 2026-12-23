@@ -66,11 +66,25 @@ São 6 concursos no banco inteiro (`saida-minimo.txt`): três da Quina, um da
 Mega-Sena, um da Super Sete e um da Timemania. O restante da projeção das outras
 loterias não mudou.
 
+## Mega da Virada em 1º de janeiro (achado na prévia, corrigido junto)
+
+A Caixa marcou a Virada de 2026 (3100) para 01/01/2027, às 11h. O código só a
+reconhecia em 31/12, e o cartão mostrava 7,7% de chance de ganhador.
+
+- **Projeção:** reconhece também 1º de janeiro, com estimativa de R$ 100 milhões ou mais.
+- **Acúmulos:** a série que terminar em 01/01 também recebe a marca de Virada.
+
+Pendente, fora desta etapa:
+
+- A página `/mega-da-virada` e outros textos dizem "31 de dezembro".
+- O concurso seguinte à Virada parte do volume dela: com os dados das duas últimas
+  edições, a página mostraria 98% a 99% de chance de ganhador num concurso comum.
+
 ## Verificação
 
-- 860 testes passando (487 em `lib/auditoria`, 373 nos demais); `tsc` limpo.
+- 862 testes passando (489 em `lib/auditoria`, 373 nos demais); `tsc` limpo.
 - Os 6 `it.fails` da projeção viraram `it`. `etapa5.test.ts` confere os textos do cartão.
 - Um teste antigo usava R$ 450 milhões como volume comum; o limite passou a R$ 75
   milhões. O teste do 7193 passou de 11,3% para 10,7%, pela tabela nova.
 - A consulta nova rodou em produção, só leitura (`saida-anterior.txt`).
-- **Não conferido:** a página no navegador.
+- Conferidas na prévia as páginas da Quina, da Mega-Sena e da Lotofácil.

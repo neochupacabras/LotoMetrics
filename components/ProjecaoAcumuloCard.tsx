@@ -127,7 +127,7 @@ export default function ProjecaoAcumuloCard({
           <p className="projecao-card__tickets-nota">
             Se ninguém acertar as 6 dezenas, o prêmio principal é dividido entre os
             acertadores da quina. O volume de apostas da Virada é muito maior que o
-            dos outros concursos, e a estimativa abaixo não se aplica a ela.
+            dos outros concursos, então a chance de haver ganhador não é estimada aqui.
           </p>
         </div>
       ) : !projecao.chanceDisponivel ? (
@@ -181,7 +181,7 @@ export default function ProjecaoAcumuloCard({
 
       {/* Nota explicativa */}
       <p className="projecao-card__nota">
-        {!projecao.chanceDisponivel
+        {projecao.virada || !projecao.chanceDisponivel
           ? ""
           : projecao.especial
           ? "A chance de haver ganhador é uma estimativa de modelo, com margem de erro maior que a dos concursos comuns: há só um ou dois especiais por ano. "
