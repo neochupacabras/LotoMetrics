@@ -34,8 +34,8 @@ describe("LF-04 — preço da aposta por época", () => {
   });
 
   it("loterias sem tabela continuam com o preço atual em todo concurso", () => {
-    // A Mega-Sena ganhou tabela na auditoria dela (MS-03); a Quina ainda não.
-    expect(precoApostaNoConcurso("quina", 1)).toBe(precoAtual("quina"));
+    // A Mega-Sena (MS-03) e a Quina (QN-02) ganharam tabela nas auditorias delas.
+    expect(precoApostaNoConcurso("duplasena", 1)).toBe(precoAtual("duplasena"));
   });
 });
 
@@ -48,18 +48,18 @@ describe("LF-05 — acerto em faixa acumulada não some", () => {
   });
 
   it("15 acertos num concurso acumulado vira acerto 'acumulado', com prêmio 0", () => {
-    const r = pontuarDraw(draw({ 1: 0, 2: 1033.24, 3: 35, 4: 14, 5: 7 }), sorteio, { tipo: "padrao", mapaFaixas });
+    const r = pontuarDraw(draw({ 1: 0, 2: 1033.24, 3: 35, 4: 14, 5: 7 }), sorteio, { tipo: "padrao", codigoLoteria: "lotofacil", mapaFaixas });
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ faixa: 1, premio: 0, acumulado: true, acertosExibicao: 15 });
   });
 
   it("15 acertos num concurso com ganhador paga o valor da faixa", () => {
-    const r = pontuarDraw(draw({ 1: 408185.03, 2: 1033.24, 3: 35, 4: 14, 5: 7 }), sorteio, { tipo: "padrao", mapaFaixas });
+    const r = pontuarDraw(draw({ 1: 408185.03, 2: 1033.24, 3: 35, 4: 14, 5: 7 }), sorteio, { tipo: "padrao", codigoLoteria: "lotofacil", mapaFaixas });
     expect(r).toEqual([{ faixa: 1, premio: 408185.03, acertosExibicao: 15, descricao: "15 acertos" }]);
   });
 
   it("10 acertos não pontua", () => {
     const jogo = [...sorteio.slice(0, 10), 4, 6, 7, 10, 11];
-    expect(pontuarDraw(draw({ 1: 0, 2: 1, 3: 35, 4: 14, 5: 7 }), jogo, { tipo: "padrao", mapaFaixas })).toEqual([]);
+    expect(pontuarDraw(draw({ 1: 0, 2: 1, 3: 35, 4: 14, 5: 7 }), jogo, { tipo: "padrao", codigoLoteria: "lotofacil", mapaFaixas })).toEqual([]);
   });
 });

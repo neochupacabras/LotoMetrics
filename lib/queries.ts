@@ -309,24 +309,32 @@ export const getConcursoPorNumero = cache(
 // Uma query só; varre a faixa 1 de uma loteria (alguns milhares de linhas).
 // unstable_cache por (loteria, número): o site renderiza dinamicamente (ver
 // nota no topo), então sem isso a query rodaria a cada visita do Googlebot.
+// Uma série de acúmulos fecha quando alguém ganha a faixa 1 ou quando o
+// concurso é especial e não acumula: sem ganhador, o prêmio desce para a
+// faixa seguinte e o próximo concurso recomeça do zero (Quina 5002, São João
+// de 2019; Dupla Sena 1771, Páscoa de 2018 — auditoria da Quina, QN-13).
+const sqlFechaSerie = (concurso: string, premiacao: string) =>
+  `(${premiacao}.qtd_ganhadores > 0 OR NOT ${concurso}.acumulado)`;
+
 export const getContextoConcurso = cache(unstable_cache(
   async (loteriaId: number, numero: number): Promise<ContextoConcurso | null> => {
     const { rows } = await pool.query(
       `WITH f1 AS (
-         SELECT c.numero, c.data_sorteio, pf.qtd_ganhadores, pf.valor_premio
+         SELECT c.numero, c.data_sorteio, pf.qtd_ganhadores, pf.valor_premio,
+                ${sqlFechaSerie("c", "pf")} AS fecha_serie
          FROM concurso c
          JOIN premiacao_faixa pf ON pf.concurso_id = c.id AND pf.faixa = 1
          WHERE c.loteria_id = $1 AND c.numero <= $2
        ),
        alvo AS (SELECT * FROM f1 WHERE numero = $2),
-       ultimo_ganhador AS (
+       ultimo_fechamento AS (
          SELECT COALESCE(MAX(numero), 0) AS n
-         FROM f1 WHERE qtd_ganhadores > 0 AND numero < $2
+         FROM f1 WHERE fecha_serie AND numero < $2
        )
        SELECT
          (SELECT COUNT(*) FROM f1
            WHERE qtd_ganhadores = 0 AND numero < $2
-             AND numero > (SELECT n FROM ultimo_ganhador))::int AS acumulados_antes,
+             AND numero > (SELECT n FROM ultimo_fechamento))::int AS acumulados_antes,
          (SELECT COUNT(*) FROM f1, alvo
            WHERE alvo.qtd_ganhadores > 0 AND f1.qtd_ganhadores > 0
              AND f1.valor_premio > alvo.valor_premio)::int AS maiores_historico,
@@ -346,7 +354,7 @@ export const getContextoConcurso = cache(unstable_cache(
       premiosMaioresAno: teveGanhador ? r.maiores_ano : null,
     };
   },
-  ["contexto-concurso"],
+  ["contexto-concurso-v2"],
   { tags: ["concursos"], revalidate: 86400 }
 ));
 
@@ -512,6 +520,7 @@ export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
         c.data_sorteio,
         pf.qtd_ganhadores,
         pf.valor_premio,
+        ${sqlFechaSerie("c", "pf")} AS fecha_serie,
         (l.codigo = 'megasena' AND (
           c.numero = ANY($2::int[])
           OR (c.data_sorteio >= '2026-12-31' AND to_char(c.data_sorteio, 'MM-DD') = '12-31')
@@ -523,9 +532,9 @@ export async function getAcumulos(loteriaId: number): Promise<AcumuloData[]> {
     ),
     dados AS (
       SELECT *,
-        -- a série fecha quando há ganhador ou quando o concurso é uma Virada
-        -- (que não acumula: sem sena, o prêmio vai para a quina)
-        LAG(qtd_ganhadores > 0 OR virada, 1, true) OVER (ORDER BY numero) AS fechou_anterior
+        -- a série fecha com ganhador, numa Virada ou em outro especial que
+        -- não acumula (sem ganhador, o prêmio vai para a faixa seguinte)
+        LAG(fecha_serie OR virada, 1, true) OVER (ORDER BY numero) AS fechou_anterior
       FROM base
     ),
     grupos AS (
@@ -637,12 +646,12 @@ export async function getConcursosAcumulados(loteriaId: number): Promise<number>
        FROM concurso c
        JOIN premiacao_faixa pf ON pf.concurso_id = c.id AND pf.faixa = 1
        WHERE c.loteria_id = $1
-         AND pf.qtd_ganhadores = 0
+         AND NOT ${sqlFechaSerie("c", "pf")}
          AND c.numero > (
            SELECT COALESCE(MAX(c2.numero), 0)
            FROM concurso c2
            JOIN premiacao_faixa pf2 ON pf2.concurso_id = c2.id AND pf2.faixa = 1
-           WHERE c2.loteria_id = $1 AND pf2.qtd_ganhadores > 0
+           WHERE c2.loteria_id = $1 AND ${sqlFechaSerie("c2", "pf2")}
          )
      ) sub`,
     [loteriaId]
@@ -662,13 +671,13 @@ export async function getConcursosAcumuladosAntesDoUltimo(loteriaId: number): Pr
      FROM concurso c
      JOIN premiacao_faixa pf ON pf.concurso_id = c.id AND pf.faixa = 1
      WHERE c.loteria_id = $1
-       AND pf.qtd_ganhadores = 0
+       AND NOT ${sqlFechaSerie("c", "pf")}
        AND c.numero < (SELECT n FROM ultimo)
        AND c.numero > (
          SELECT COALESCE(MAX(c2.numero), 0)
          FROM concurso c2
          JOIN premiacao_faixa pf2 ON pf2.concurso_id = c2.id AND pf2.faixa = 1
-         WHERE c2.loteria_id = $1 AND pf2.qtd_ganhadores > 0
+         WHERE c2.loteria_id = $1 AND ${sqlFechaSerie("c2", "pf2")}
            AND c2.numero < (SELECT n FROM ultimo)
        )`,
     [loteriaId]

@@ -152,7 +152,7 @@ async function conferirJogoInterno(
 
   // +Milionária: ajustar pontos considerando os trevos
   if (codigoLoteria === "maismilionaria" && trevos && trevos.length === 2) {
-    const dados = await conferirJogo(loteria.id, dezenas, faixasPremiadas);
+    const dados = await conferirJogo(loteria.id, dezenas, faixasPremiadas, codigoLoteria);
 
     // Buscar trevos históricos do banco
     const { rows } = await pool.query(
@@ -189,7 +189,7 @@ async function conferirJogoInterno(
   // só o primeiro (ver conferirJogoDuplaSena).
   const dados = codigoLoteria === "duplasena"
     ? await conferirJogoDuplaSena(loteria.id, dezenas, faixasPremiadas)
-    : await conferirJogo(loteria.id, dezenas, faixasPremiadas);
+    : await conferirJogo(loteria.id, dezenas, faixasPremiadas, codigoLoteria);
   return { ok: true, dados };
 }
 
@@ -220,7 +220,8 @@ export async function calcularRetornoFinanceiroAction(
     loteria.id,
     acertosNasFaixas,
     totalConcursosAnalisados,
-    precoAposta
+    precoAposta,
+    codigoLoteria
   );
 
   return { ok: true, dados };

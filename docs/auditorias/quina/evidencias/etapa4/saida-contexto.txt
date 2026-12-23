@@ -1,0 +1,5 @@
+{"acumulados_antes":8,"concurso":5002,"ganhadores_alvo":0,"maiores_ano":0,"maiores_historico":0}
+{"acumulados_antes":0,"concurso":5003,"ganhadores_alvo":0,"maiores_ano":0,"maiores_historico":0}
+{"acumulados_antes":1,"concurso":5004,"ganhadores_alvo":0,"maiores_ano":0,"maiores_historico":0}
+{"acumulados_antes":4,"concurso":5007,"ganhadores_alvo":1,"maiores_ano":9,"maiores_historico":119}
+{"acumulados_antes":28,"concurso":7150,"ganhadores_alvo":2,"maiores_ano":1,"maiores_historico":9}

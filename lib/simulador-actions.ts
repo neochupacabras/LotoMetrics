@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { cookies } from "next/headers";
 import { getLoteriaPorCodigo, getDrawsParaSimulacao, getMapaFaixasPorAcertos, ConcessaoSimulacao } from "@/lib/queries";
 import { isCodigoLoteriaValido, qtdDezenasAposta } from "@/lib/format";
-import { pontuarDraw } from "@/lib/simulador-pontuacao";
+import { pontuarDraw, type ContextoPontuacao } from "@/lib/simulador-pontuacao";
 import { precoAtual, precoApostaNoConcurso } from "@/lib/precos-loteria";
 import { retornoMedioReferencia } from "@/lib/simulador-referencia";
 import { logToolEvent } from "@/lib/telemetry";
@@ -57,14 +57,7 @@ async function contextoPontuacao(
   codigoLoteria: string,
   loteriaId: number,
   trevos?: number[]
-): Promise<
-  | { erro: string }
-  | { tipo: "padrao"; mapaFaixas: Record<number, number> }
-  | { tipo: "milionaria"; trevosSet: Set<number> }
-  | { tipo: "supersete"; mapaFaixas: Record<number, number> }
-  | { tipo: "duplasena" }
-  | { tipo: "lotomania" }
-> {
+): Promise<{ erro: string } | ContextoPontuacao> {
   if (codigoLoteria === "maismilionaria") {
     if (!trevos || trevos.length !== 2) return { erro: "Selecione exatamente 2 trevos." };
     return { tipo: "milionaria", trevosSet: new Set(trevos) };
@@ -82,7 +75,7 @@ async function contextoPontuacao(
   if (codigoLoteria === "lotomania") {
     return { tipo: "lotomania" };
   }
-  return { tipo: "padrao", mapaFaixas: await getMapaFaixasPorAcertos(loteriaId) };
+  return { tipo: "padrao", codigoLoteria, mapaFaixas: await getMapaFaixasPorAcertos(loteriaId) };
 }
 
 // Como o jogo chegou ao simulador (components/SimuladorHistoricoClient.tsx).

@@ -34,6 +34,16 @@ export const FRASE_SITUACAO: Record<SituacaoConcurso, string> = {
 // guarda a faixa com zeros, como se ninguém tivesse acertado (QN-04 e QN-24).
 export const PRIMEIRO_CONCURSO_DUQUE_QUINA = 4085;
 
+// Se essa quantidade de acertos dava prêmio naquele concurso. Só trata o que
+// mudou com o tempo; a lista de faixas de hoje está em FAIXAS_PREMIADAS.
+export function acertosPremiavamNoConcurso(
+  codigoLoteria: string | undefined,
+  numero: number,
+  acertos: number
+): boolean {
+  return !(codigoLoteria === "quina" && acertos === 2 && numero < PRIMEIRO_CONCURSO_DUQUE_QUINA);
+}
+
 export function faixasDoConcurso<T extends { faixa: number }>(
   codigoLoteria: string,
   numero: number,

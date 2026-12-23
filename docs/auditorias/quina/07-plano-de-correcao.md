@@ -1,7 +1,7 @@
 # 07 — Plano de correção (Quina)
 
-22/12/2026. **Andamento:** Etapas 1 e 2 publicadas em 23/12/2026 (`09`
-e `10`); Etapa 3 feita em 23/12/2026 (`11`), ainda não publicada.
+22/12/2026. **Andamento:** Etapas 1 a 3 publicadas em 23/12/2026 (`09`
+a `11`); Etapa 4 feita em 23/12/2026 (`12`), ainda não publicada.
 Cada etapa depende de autorização e vira um
 branch e um PR próprios. A ordem segue gravidade, urgência, risco e dependências.
 
