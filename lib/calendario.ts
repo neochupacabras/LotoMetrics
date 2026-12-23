@@ -90,7 +90,25 @@ export const PAUSAS_AGENDA: PausaAgenda[] = [
       descricao: "Lotofácil da Independência — concurso especial nº 3.780",
     },
   },
+  {
+    codigo: "megasena",
+    // Só vendas da Mega da Virada depois do concurso 3099 (15/12). O sorteio
+    // foi marcado para a manhã de 01/01/2027 (ver AGENDA_VIRADA).
+    inicio: "2026-12-16",
+    fim: "2027-01-01",
+    sorteioEspecial: {
+      instanteIso: "2027-01-01T14:00:00.000Z",
+      descricao: "Mega da Virada — concurso especial nº 3.100",
+    },
+  },
 ];
+
+// Pausa em andamento ou futura. Uma pausa encerrada não conta: a data oficial
+// da Caixa volta a mandar.
+function pausaDe(codigo: CodigoLoteria, referencia: Date): PausaAgenda | undefined {
+  const hoje = dataIsoBrasilia(referencia);
+  return PAUSAS_AGENDA.find((p) => p.codigo === codigo && p.fim >= hoje);
+}
 
 export const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 export const DIAS_SEMANA_ABREV = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -178,9 +196,9 @@ export function dataHoraProximoSorteio(
   dataOficial?: string | null
 ): Date {
   const agenda = AGENDA.find((a) => a.codigo === codigo)!;
-  const pausa = PAUSAS_AGENDA.find((p) => p.codigo === codigo);
+  const pausa = pausaDe(codigo, referencia);
   const agoraReal = Date.now();
-  if (dataOficial && !pausa) {
+  if (dataOficial && (!pausa || dataOficial.slice(0, 10) < pausa.inicio)) {
     const oficial = instanteOficial(agenda, dataOficial);
     if (oficial) return oficial;
   }
@@ -217,7 +235,7 @@ export function dataHoraProximoSorteio(
  *  Null nos outros casos. Usado só pra dar contexto na página de "sorteio
  *  ao vivo" — por que a contagem não é pra um horário regular. */
 export function descricaoProximoSorteioEspecial(codigo: CodigoLoteria, referencia: Date): string | null {
-  const pausa = PAUSAS_AGENDA.find((p) => p.codigo === codigo);
+  const pausa = pausaDe(codigo, referencia);
   if (!pausa?.sorteioEspecial) return null;
   const alvo = dataHoraProximoSorteio(codigo, referencia);
   return alvo.toISOString() === pausa.sorteioEspecial.instanteIso ? pausa.sorteioEspecial.descricao : null;
@@ -230,7 +248,12 @@ export function getAgendaOrdenadaPorProximoSorteio(
   return AGENDA
     .map((a) => {
       const proxima = proximoSorteio(a.codigo, referencia, datasOficiais[a.codigo]);
-      const horario = janelaParaDia(a, proxima.getDay()).horario;
+      // No dia de um sorteio especial, vale o horário dele, não o da grade.
+      const especial = pausaDe(a.codigo, referencia)?.sorteioEspecial;
+      const horario =
+        especial?.instanteIso.slice(0, 10) === dataIsoBrasilia(proxima)
+          ? `${new Date(especial.instanteIso).getUTCHours() - 3}h`
+          : janelaParaDia(a, proxima.getDay()).horario;
       return { ...a, proxima, horario };
     })
     .sort((a, b) => a.proxima.getTime() - b.proxima.getTime());

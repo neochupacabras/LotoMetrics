@@ -215,7 +215,7 @@ const BANCO: Pergunta[] = [
       "A faixa principal da +Milionária é a mais rara entre todas as loterias federais ativas — mais rara até do que a Mega-Sena.",
     resposta: "verdade",
     explicacao:
-      "Para ganhar a 1ª faixa da +Milionária você precisa acertar 6 dezenas de 50 E os 2 trevos de 6. A probabilidade combinada é 1 em 238.360.656 — mais de 4 vezes mais rara que a Mega-Sena (1 em 50.063.860). Por isso o prêmio da +Milionária tende a acumular mais.",
+      "Para ganhar a 1ª faixa da +Milionária você precisa acertar 6 dezenas de 50 E os 2 trevos de 6. A probabilidade combinada é 1 em 238.360.500 — mais de 4 vezes mais rara que a Mega-Sena (1 em 50.063.860). Por isso o prêmio da +Milionária tende a acumular mais.",
     link: { href: "/dicas/mais-milionaria", label: "Artigo: +Milionária" },
   },
   {

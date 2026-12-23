@@ -613,12 +613,12 @@ export const ANALISES: Analise[] = [
     tempoLeitura: 6,
     corpo: `
       <p>
-        A Mega da Virada acontece sempre em <strong>31 de dezembro</strong> e é o
-        concurso mais aguardado do calendário das loterias brasileiras. A data e o
-        número exato do concurso de 2026, junto com a estimativa oficial de prêmio,
-        só são confirmados pela Caixa entre novembro e dezembro — assim que sair,
-        atualizamos este artigo. Enquanto isso, vale entender como o prêmio é
-        formado de verdade e o que esperar com base no histórico recente.
+        A Mega da Virada 2026 (concurso 3100) será sorteada em <strong>1º de janeiro
+        de 2027, às 11h</strong> (horário de Brasília), e não na noite de 31 de
+        dezembro, a data tradicional. O prêmio é estimado em <strong>R$ 1
+        bilhão</strong>, e as apostas vão até as 22h de 31 de dezembro. Confirme os
+        horários com a Caixa antes de apostar. Abaixo, como o prêmio é formado e o
+        que esperar com base no histórico recente.
       </p>
 
       <h2>Como o prêmio bilionário é formado (mecanismo real, não estimativa)</h2>
@@ -2085,7 +2085,7 @@ export const ANALISES: Analise[] = [
       <h2>A faixa principal mais rara do Brasil</h2>
       <p>
         A 1ª faixa da +Milionária (6 dezenas + 2 trevos) tem probabilidade de 1 em
-        238.360.656 — a mais rara entre todas as loterias federais ativas. Por isso
+        238.360.500 — a mais rara entre todas as loterias federais ativas. Por isso
         o prêmio tende a acumular mais e chegar a valores excepcionalmente altos.
         O recorde histórico já ultrapassou R$100 milhões.
       </p>
@@ -2830,8 +2830,8 @@ export const ANALISES: Analise[] = [
     corpo: `
       <p>
         A Mega-Sena é a loteria mais conhecida do país — e também a que concentra
-        os maiores prêmios, especialmente na tradicional Mega da Virada, em 31 de
-        dezembro.
+        os maiores prêmios, especialmente na tradicional Mega da Virada, no fim do
+        ano.
       </p>
 
       <h2>Como funciona a aposta</h2>
@@ -3283,7 +3283,7 @@ export const ANALISES: Analise[] = [
     categoria: "megasena" as const,
     tempoLeitura: 7,
     perguntasFrequentes: [
-      { pergunta: "Até quando dá pra entrar no bolão da Mega da Virada?", resposta: "As apostas costumam fechar no fim da tarde do dia 31 de dezembro (historicamente por volta das 19h de Brasília), mas o ideal é fechar o bolão com bem mais antecedência — reunir dinheiro e conferir a lista de participantes de última hora é o maior motivo de bolão sair errado." },
+      { pergunta: "Até quando dá pra entrar no bolão da Mega da Virada?", resposta: "Na edição de 2026, o jogo precisa ser registrado até as 22h de 31 de dezembro; só as cotas vendidas no portal e no app da Caixa vão até as 9h de 1º de janeiro. Mas o ideal é fechar o bolão com bem mais antecedência — reunir dinheiro e conferir a lista de participantes de última hora é o maior motivo de bolão sair errado." },
       { pergunta: "O prêmio da Mega da Virada acumula se ninguém acertar as 6 dezenas?", resposta: "Não. É o único tipo de concurso da Mega-Sena que nunca acumula: se ninguém fizer a sena, o prêmio principal desce pra quem fez a quina (5 acertos) e, se necessário, pra quadra (4 acertos). Não há prêmio pra terno." },
       { pergunta: "Quanto custa um bolão de 10 dezenas na Mega da Virada?", resposta: "Uma aposta múltipla de 10 dezenas custa R$ 1.260 (são 210 combinações de 6 dezenas dentro das 10 escolhidas, a R$ 6 cada). Dividido por 10 cotas de R$ 126, por exemplo." },
       { pergunta: "Como o prêmio é dividido entre os participantes do bolão?", resposta: "Proporcionalmente ao número de cotas de cada pessoa — quem entrou com 2 cotas de um bolão de 20 recebe 2/20 do prêmio total. O valor divulgado pela Caixa já vem sem o imposto de renda, então é ele que se divide." },
@@ -3301,16 +3301,17 @@ export const ANALISES: Analise[] = [
 
       <h2>Quando é e até quando dá pra apostar</h2>
       <p>
-        A Mega da Virada acontece sempre em <strong>31 de dezembro</strong>, com o
-        sorteio à noite. A data e o horário exatos do concurso de 2026, junto com a
-        estimativa oficial do prêmio, só são confirmados pela Caixa entre novembro e
-        dezembro — historicamente, as apostas fecham no fim da tarde do dia 31
-        (por volta das 19h-20h de Brasília) e o sorteio acontece por volta das 22h.
-        Assim que a Caixa confirmar as datas de 2026, atualizamos este guia.
+        A Mega da Virada 2026 (concurso 3100) será sorteada em <strong>1º de janeiro
+        de 2027, às 11h</strong> (horário de Brasília), e não na noite de 31 de
+        dezembro, a data tradicional. As apostas vão até as <strong>22h de 31 de
+        dezembro</strong>. As cotas de bolão vendidas no portal e no app da Caixa vão
+        até as 9h de 1º de janeiro, mas isso não vale para o bolão do seu grupo: o
+        jogo dele precisa ser registrado até as 22h do dia 31. Confirme os horários
+        com a Caixa antes de apostar.
       </p>
       <p>
         Na prática, isso significa que o bolão precisa estar <strong>fechado bem
-        antes</strong> do fim da tarde do dia 31 — deixar pra última hora é o jeito
+        antes</strong> da noite do dia 31 — deixar pra última hora é o jeito
         mais comum de um bolão dar errado (gente que não pagou a tempo, aposta feita
         com menos cotas do que o combinado).
       </p>

@@ -209,8 +209,8 @@ export default function ArtigoPremiosPage() {
           Além do acúmulo por falta de ganhador, há o acúmulo <em>programático</em>:
           um percentual fixo de cada concurso é separado automaticamente para concursos
           especiais futuros, independente de ter ganhador ou não. Os "concursos
-          especiais" (Lotofácil da Independência em setembro, Mega da Virada em 31 de
-          dezembro) chegam a prêmios excepcionalmente altos justamente porque recebem
+          especiais" (Lotofácil da Independência em setembro, Mega da Virada no fim
+          do ano) chegam a prêmios excepcionalmente altos justamente porque recebem
           esses acúmulos programáticos de muitos concursos anteriores durante o ano.
         </p>
 

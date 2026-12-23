@@ -73,7 +73,7 @@ export default function ArtigoMaisMilionariaPage() {
               </tr>
             </thead>
             <tbody>
-              <tr><td>1ª</td><td className="num">6</td><td className="num">2</td><td className="num">1 em 238.360.656</td></tr>
+              <tr><td>1ª</td><td className="num">6</td><td className="num">2</td><td className="num">1 em 238.360.500</td></tr>
               <tr><td>2ª</td><td className="num">6</td><td className="num">0 ou 1</td><td className="num">1 em 14.897.541</td></tr>
               <tr><td>3ª</td><td className="num">5</td><td className="num">2</td><td className="num">1 em 2.120.537</td></tr>
               <tr><td>4ª</td><td className="num">5</td><td className="num">0 ou 1</td><td className="num">1 em 132.534</td></tr>

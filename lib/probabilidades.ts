@@ -176,6 +176,19 @@ export const PARAMS_LOTERIA = {
   },
 } as const;
 
+// Combinações que uma aposta mínima tem de disputar para ganhar a faixa 1
+// ("1 em N"). Não é C(n, m) quando se marca mais do que se sorteia ou quando há
+// trevos ou colunas.
+export function umEmFaixaPrincipal(codigo: keyof typeof PARAMS_LOTERIA): number {
+  switch (codigo) {
+    case "lotomania": return binomial(100, 20) / binomial(50, 20); // marca 50, saem 20
+    case "timemania": return binomial(80, 7) / binomial(10, 7);    // marca 10, saem 7
+    case "maismilionaria": return binomial(50, 6) * binomial(6, 2); // 6 dezenas e 2 trevos
+    case "supersete": return 10 ** 7;                               // 7 colunas de 0 a 9
+    default: return binomial(PARAMS_LOTERIA[codigo].n, PARAMS_LOTERIA[codigo].m);
+  }
+}
+
 export interface ProjecaoAcumulo {
   // Próximo concurso
   premioEstimado: number;
@@ -264,6 +277,13 @@ export function volumeDeEspecialQuina(valorArrecadado: number | null): boolean {
   return (valorArrecadado ?? 0) / PARAMS_LOTERIA.quina.precoAposta > CALIBRACAO_PROJECAO_QUINA.especialApostasMinimas;
 }
 
+// Idem para a Mega da Virada: desde 2019, todas passaram de R$ 1 bilhão em
+// apostas; o maior concurso comum desde 2009 arrecadou R$ 535 milhões.
+export function volumeNaoSeRepete(codigo: string, valorArrecadado: number | null): boolean {
+  if (codigo === "quina") return volumeDeEspecialQuina(valorArrecadado);
+  return codigo === "megasena" && (valorArrecadado ?? 0) >= 1_000_000_000;
+}
+
 function diasEntre(de?: string | null, ate?: string | null): number | null {
   if (!de || !ate) return null;
   const ms = Date.parse(ate.slice(0, 10)) - Date.parse(de.slice(0, 10));
@@ -284,7 +304,7 @@ export interface ContextoProjecao {
   dataProximo?: string | null;       // "AAAA-MM-DD"
   dataUltimo?: string | null;        // "AAAA-MM-DD"
   // Concurso anterior ao último: base da projeção quando o último foi um
-  // especial da Quina, cujo volume não se repete.
+  // especial da Quina ou a Mega da Virada, cujo volume não se repete.
   anterior?: { valorArrecadado: number | null; acumuladosAntes: number } | null;
 }
 
@@ -315,8 +335,7 @@ export function calcularProjecao(
   const ehMega = codigoLoteria === "megasena";
 
   // Probabilidade de 1 ticket ganhar a faixa 1
-  const totalComb = binomial(params.n, params.m);
-  const p = 1 / totalComb;
+  const p = 1 / umEmFaixaPrincipal(codigoLoteria);
 
   // Apostas do próximo concurso, a partir das do último. A arrecadação do
   // último JÁ reflete os acúmulos que vieram antes dele: só o passo entre
@@ -341,11 +360,24 @@ export function calcularProjecao(
     if ((numero - 1) % 5 === 0) tickets /= f;
   }
 
+  let chanceDisponivel = true;
+  // Concurso seguinte à Mega da Virada: parte do concurso anterior a ela.
+  // Nas 17 edições até 2025, nenhum concurso seguinte teve ganhador.
+  if (ehMega && volumeNaoSeRepete("megasena", valorArrecadado)) {
+    const ant = contexto.anterior;
+    const temBase =
+      !!ant?.valorArrecadado && ant.valorArrecadado > 0 && !volumeNaoSeRepete("megasena", ant.valorArrecadado);
+    tickets =
+      (temBase
+        ? ant.valorArrecadado! / params.precoAposta / crescimento("megasena", ant.acumuladosAntes)
+        : params.ticketsMedios) * crescimento("megasena", kProximo);
+    chanceDisponivel = temBase;
+  }
+
   // Quina (QN-03): final 5, especiais e o concurso seguinte a um especial.
   const ehQuina = codigoLoteria === "quina";
   const cq = CALIBRACAO_PROJECAO_QUINA;
   let especial = false;
-  let chanceDisponivel = true;
   let finalCincoQuina = false;
   if (ehQuina) {
     const dias = diasEntre(contexto.dataUltimo, contexto.dataProximo);
