@@ -44,4 +44,4 @@ Removidos `lib/markov.ts`, `lib/markov-actions.ts` e `components/TransicaoClient
 ## Verificação
 
 Testes em `lib/auditoria/quina/etapa6.test.ts` (23). O teste MS-04 da Mega-Sena passou a
-olhar o módulo novo. PDF de amostra conferido à vista. Conferidor ainda não visto no navegador.
+olhar o módulo novo. PDF de amostra conferido à vista. Conferidor visto na prévia do PR 100: 7 números em 7.193 concursos, prêmio total igual ao recalculado no banco. As rotas do relatório, que exigem login, não foram executadas.
