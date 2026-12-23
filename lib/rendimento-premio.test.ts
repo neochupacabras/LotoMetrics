@@ -4,43 +4,37 @@ import { calcularRendimentos, lerValor, ultimoValorSgs, type Taxas } from "./ren
 const TAXAS: Taxas = { poupancaMensal: 0.65, cdiAnual: 13.65, selicAnual: 13.65, data: "10/11/2026", fonte: "bcb" };
 
 describe("calcularRendimentos", () => {
-  it("valor anunciado (bruto): desconta 30% do que passa do limite de isenção antes de render", () => {
-    const r = calcularRendimentos(1_000_000_000, true, TAXAS);
-    // Lei 11.941/2009, art. 56: só o excedente de R$ 2.428,80 é tributado
-    expect(r.impostoPremio).toBeCloseTo(0.3 * (1_000_000_000 - 2428.8), 2);
-    expect(r.liquido).toBeCloseTo(700_000_000 + 0.3 * 2428.8, 2);
-  });
-
-  it("valor já pago (líquido): não desconta nada", () => {
-    const r = calcularRendimentos(700_000_000, false, TAXAS);
-    expect(r.impostoPremio).toBe(0);
-    expect(r.liquido).toBe(700_000_000);
+  // Auditoria da Quina, QN-01: a Caixa anuncia o prêmio já sem o imposto.
+  it("prêmio anunciado de R$ 1 bilhão rende sobre R$ 1 bilhão, sem descontar imposto", () => {
+    const r = calcularRendimentos(1_000_000_000, TAXAS);
+    expect(r.valor).toBe(1_000_000_000);
+    expect(r.linhas.find((l) => l.id === "poupanca")!.mensal).toBeCloseTo(6_500_000, 2);
   });
 
   it("poupança: taxa do mês direto, sem IR", () => {
-    const r = calcularRendimentos(1_000_000, false, TAXAS);
+    const r = calcularRendimentos(1_000_000, TAXAS);
     const p = r.linhas.find((l) => l.id === "poupanca")!;
     expect(p.mensal).toBeCloseTo(6_500, 2);
     expect(p.anual).toBeCloseTo(1_000_000 * (Math.pow(1.0065, 12) - 1), 2);
   });
 
   it("CDB: IR de 15% sobre o ganho", () => {
-    const r = calcularRendimentos(1_000_000, false, TAXAS);
+    const r = calcularRendimentos(1_000_000, TAXAS);
     const c = r.linhas.find((l) => l.id === "cdb")!;
     expect(c.anual).toBeCloseTo(1_000_000 * 0.1365 * 0.85, 2);
     expect(c.mensal).toBeCloseTo(1_000_000 * (Math.pow(1.1365, 1 / 12) - 1) * 0.85, 2);
   });
 
   it("Tesouro Selic: custódia de 0,20% a.a. reduz o ganho antes do IR", () => {
-    const r = calcularRendimentos(1_000_000, false, TAXAS);
+    const r = calcularRendimentos(1_000_000, TAXAS);
     const t = r.linhas.find((l) => l.id === "tesouro-selic")!;
     expect(t.anual).toBeCloseTo(1_000_000 * 0.1345 * 0.85, 2);
     expect(t.anual).toBeLessThan(r.linhas.find((l) => l.id === "cdb")!.anual);
   });
 
   it("valor inválido vira zero", () => {
-    expect(calcularRendimentos(Number.NaN, true, TAXAS).liquido).toBe(0);
-    expect(calcularRendimentos(-5, true, TAXAS).linhas.every((l) => l.mensal === 0)).toBe(true);
+    expect(calcularRendimentos(Number.NaN, TAXAS).valor).toBe(0);
+    expect(calcularRendimentos(-5, TAXAS).linhas.every((l) => l.mensal === 0)).toBe(true);
   });
 });
 

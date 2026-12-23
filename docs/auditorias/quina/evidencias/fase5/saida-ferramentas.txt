@@ -1,0 +1,5 @@
+últimos 100 7093 a 7192 acertos 0..5: 73/26/1/0/0/0 | ganho 3.64 custo 300 saldo -296.36 retorno 1.2%
+7187/2/3.64
+todos 1 a 7192 acertos 0..5: 4964/1983/234/11/0/0 | ganho 1308.52 custo 21576 saldo -20267.48 retorno 6.1%
+duques até o 4084: 122
+trincas das 8 dezenas: 56 descobertas: 0 | chance da condição: 1 em 162.2

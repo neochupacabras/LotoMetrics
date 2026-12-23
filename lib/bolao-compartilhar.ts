@@ -1,5 +1,5 @@
 // Textos de compartilhamento do bolão (WhatsApp e card OG) — puros, pra
-// testar sem rede. O resultado é sempre BRUTO (antes do imposto de renda) e
+// testar sem rede. O valor é o publicado pela Caixa, já LÍQUIDO de imposto, e
 // só cita valor quando existe um valor firme (nada de prêmio "indeterminado"
 // ou acumulado vira número).
 
@@ -23,7 +23,7 @@ export function descreverResultado(r: ResumoResultadoBolao): string {
   const acertos = `${r.melhorAcerto} acerto${r.melhorAcerto !== 1 ? "s" : ""}`;
   if (r.premiados === 0) return `Melhor jogo: ${acertos} — sem prêmio desta vez`;
   if (r.porCotaCents > 0) {
-    return `Melhor jogo: ${acertos} — ${formatarMoedaCents(r.porCotaCents)} por cota (bruto)`;
+    return `Melhor jogo: ${acertos} — ${formatarMoedaCents(r.porCotaCents)} por cota`;
   }
   return `Melhor jogo: ${acertos} — ${r.premiados} jogo${r.premiados !== 1 ? "s" : ""} premiado${r.premiados !== 1 ? "s" : ""}`;
 }

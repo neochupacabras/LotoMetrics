@@ -45,7 +45,7 @@ export default async function ImprensaPage() {
   const primeira = ordenadas[0];
   const ultima = ordenadas[ordenadas.length - 1];
   const maisSaem = frequenciaNaVirada(edicoes).slice(0, 3);
-  const rende = calcularRendimentos(1_000_000_000, true, taxas);
+  const rende = calcularRendimentos(1_000_000_000, taxas);
   const poupanca = rende.linhas.find((l) => l.id === "poupanca")!;
   const topo = recordes[0];
 
@@ -108,8 +108,8 @@ export default async function ImprensaPage() {
         <section style={{ marginTop: 32 }}>
           <h2 className="bloco__titulo">Quanto rende um prêmio de R$ 1 bilhão</h2>
           <p>
-            Um prêmio anunciado de R$ 1 bilhão vira {formatarMoedaCompacta(rende.liquido)} depois dos 30% de imposto
-            retidos pela Caixa. Na poupança, isso rende cerca de {formatarMoedaCompacta(poupanca.mensal)} por mês, com a
+            O prêmio que a Caixa anuncia já vem sem os 30% de imposto de renda: R$ 1 bilhão anunciado é o que os
+            ganhadores recebem (antes do imposto, seria cerca de R$ 1,43 bilhão). Na poupança, R$ 1 bilhão rende cerca de {formatarMoedaCompacta(poupanca.mensal)} por mês, com a
             taxa de {taxas.data}{taxas.fonte === "reserva" ? " (taxa de referência)" : " do Banco Central"}. Outros valores e
             aplicações na <Link href="/calculadoras/quanto-rende-o-premio">calculadora de rendimento do prêmio</Link>.
           </p>

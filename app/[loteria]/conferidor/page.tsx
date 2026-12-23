@@ -89,7 +89,7 @@ export default async function ConferidorPage({
         </p>
         <p>
           Além da pontuação por concurso, o conferidor calcula o custo total de ter jogado
-          essa combinação em todos os concursos do período, os prêmios brutos que teria
+          essa combinação em todos os concursos do período, os prêmios que teria
           ganho e o saldo final — que quase sempre é negativo, porque só{" "}
           <a href={`/dicas/retorno-ao-apostador`} className="breadcrumb">
             43,79% da arrecadação

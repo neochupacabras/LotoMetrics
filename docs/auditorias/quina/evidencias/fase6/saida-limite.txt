@@ -1,0 +1,4 @@
+Quina: prêmios brutos entre 2.100 e 2.900
+  2025-08-11 2113.14 1.0000
+Mega: sena paga ÷ estimativa anunciada, n 42 mín [ 2866, 0.7954557714285715 ] mediana [ 2979, 0.9877467633749999 ] máx [ 2955, 1.0913572865399999 ]
+Virada 2955: 90% do bruto do próprio concurso 1202993865 | publicado 1091357287 | 70% dos 90% 842095706

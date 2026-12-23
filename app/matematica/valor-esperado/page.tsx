@@ -125,8 +125,9 @@ export default function ArtigoValorEsperadoPage() {
             reduzindo o valor real por bilhete.
           </p>
           <p style={{ marginTop: 8 }}>
-            2. <strong>Imposto de renda:</strong> prêmios de loteria têm
-            alíquota de 30% de imposto. O VE real é 30% menor do que o calculado.
+            2. <strong>Imposto de renda:</strong> prêmios de loteria pagam 30%
+            na fonte. O valor anunciado pela Caixa já vem com esse desconto; se
+            você partir do prêmio bruto, tire os 30% antes de calcular o VE.
           </p>
         </div>
 

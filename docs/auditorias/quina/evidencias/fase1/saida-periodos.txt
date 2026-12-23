@@ -1,0 +1,39 @@
+2065 2009-06-16 quadra 13.21 terno 17.61 duque None premio medio 1259.4
+2066 2009-06-18 quadra 9.24 terno 17.61 duque None premio medio 4768.89
+2091 2009-08-15 quadra 13.21 terno 17.60 duque None premio medio 1392
+2092 2009-08-18 quadra 9.24 terno 17.61 duque None premio medio 5755.61
+2103 2009-09-12 quadra 13.21 terno 17.61 duque None premio medio 1392.81
+2104 2009-09-15 quadra 9.24 terno 17.61 duque None premio medio 5260.92
+2113 2009-10-05 quadra 9.24 terno 13.20 duque None premio medio 4985.5
+2363 2010-08-04 quadra 7.70 terno 11.00 duque None premio medio 4801.82
+2602 2011-05-21 quadra 11.00 terno 11.00 duque None premio medio 1318.79
+2603 2011-05-23 quadra 7.70 terno 11.00 duque None premio medio 3977.01
+2697 2011-09-15 quadra 11.00 terno 11.00 duque None premio medio 1323.34
+2698 2011-09-16 quadra 7.70 terno 11.00 duque None premio medio 7757.85
+3258 2013-08-06 quadra 11.00 terno 11.00 duque None premio medio 338.4
+3259 2013-08-07 quadra 7.70 terno 11.00 duque None premio medio 6702.46
+3488 2014-05-14 quadra 11.00 terno 11.00 duque None premio medio 620.82
+3489 2014-05-15 quadra 7.70 terno 11.00 duque None premio medio 5122.7
+3518 2014-06-25 quadra 11.00 terno 11.00 duque None premio medio 689.75
+3519 2014-06-26 quadra 7.70 terno 11.00 duque None premio medio 10180.73
+3975 2016-01-04 quadra 7.59 terno 10.84 duque None premio medio 19248.74
+4085 2016-05-16 quadra 5.77 terno 8.67 duque 4.75 premio medio 5141.48
+4446 2017-08-03 quadra 8.24 terno 8.67 duque 4.76 premio medio 1386.99
+4447 2017-08-04 quadra 5.77 terno 8.67 duque 4.76 premio medio 5207.05
+5002 2019-06-24 quadra 90.17 terno 8.67 duque 4.76 premio medio 97451.78
+5003 2019-06-25 quadra 5.77 terno 8.67 duque 4.76 premio medio 8750.18
+5696 2021-11-03 quadra 4.55 terno 4.33 duque 4.33 premio medio 4876.42
+6575 2024-11-05 quadra 6.50 terno 4.33 duque 4.33 premio medio 1636.11
+6576 2024-11-06 quadra 4.55 terno 4.33 duque 4.33 premio medio 9799.05
+6797 2025-08-11 quadra 6.57 terno 4.38 duque 4.38 premio medio 2113.14
+6798 2025-08-12 quadra 4.60 terno 4.38 duque 4.37 premio medio 11375.66
+7185 2026-12-13 quadra 4.38 terno 4.17 duque 4.17 premio medio 9128.28
+primeiros com residuo:
+0.25 (preco 0,75): [(2509, '2011-01-28'), (2510, '2011-01-29'), (2511, '2011-01-31')]
+0.50 (preco 1,50): [(3797, '2015-05-26'), (3799, '2015-05-28'), (3803, '2015-06-02')]
+arrecadacao 3793-3803 [(3793, '2015-05-21', 9866762), (3794, '2015-05-22', 11576183), (3795, '2015-05-23', 5249945), (3796, '2015-05-25', 7419702), (3797, '2015-05-26', 7604946.5), (3798, '2015-05-27', 8455959), (3799, '2015-05-28', 8707550.5), (3800, '2015-05-29', 10119148), (3801, '2015-05-30', 10418645), (3802, '2015-06-01', 11660837), (3803, '2015-06-02', 5786801.5)]
+preco 3,00 estavel desde 6778
+maior sequencia acumulada:
+28 ate o concurso 7149
+dezembro: [(7178, '2026-12-04', 4.379, 4.598), (7179, '2026-12-06', 4.379, 4.598), (7180, '2026-12-07', 4.379, 4.598), (7181, '2026-12-08', 4.379, 4.598), (7182, '2026-12-09', 4.378, 4.598), (7183, '2026-12-10', 4.379, 4.598), (7184, '2026-12-11', 4.379, 4.598), (7185, '2026-12-13', 4.168, 4.376), (7186, '2026-12-14', 4.168, 4.376), (7187, '2026-12-15', 4.168, 4.376), (7188, '2026-12-16', 4.168, 4.376), (7189, '2026-12-17', 4.168, 4.376), (7190, '2026-12-18', 4.168, 4.376), (7191, '2026-12-19', 4.168, 4.376), (7192, '2026-12-21', 4.168, 4.376)]
+final 5 com ganhador desde 5696: 33 de 149

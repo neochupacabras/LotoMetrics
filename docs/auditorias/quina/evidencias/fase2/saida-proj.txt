@@ -1,0 +1,36 @@
+== modelo do site, desde o 4086
+todos                              n 3107 | P prevista 18.1% observada 17.2% ± 0.7 | Brier 0.1412 | volume prev/real mediana 1.02 erro mediano 6%
+regulares                          n 3083 | P prevista 17.8% observada 16.9% ± 0.7 | Brier 0.1370 | volume prev/real mediana 1.02 erro mediano 6%
+regulares, final 5                 n  149 | P prevista 15.2% observada 22.1% ± 3.4 | Brier 0.1721 | volume prev/real mediana 0.86 erro mediano 14%
+regulares, seguinte ao final 5     n  149 | P prevista 17.4% observada 12.1% ± 2.7 | Brier 0.1069 | volume prev/real mediana 1.04 erro mediano 7%
+regulares, demais (desde 5696)     n 1187 | P prevista 15.7% observada 14.8% ± 1.0 | Brier 0.1218 | volume prev/real mediana 1.03 erro mediano 6%
+regulares, logo após ganhador      n  522 | P prevista 11.3% observada 12.6% ± 1.5 | Brier 0.1099 | volume prev/real mediana 0.88 erro mediano 15%
+regulares desde 6770               n  419 | P prevista 13.1% observada 12.6% ± 1.6 | Brier 0.1081 | volume prev/real mediana 1.03 erro mediano 6%
+especiais (São João e Friday)      n   12 | P prevista 17.6% observada 91.7% ± 8.0 | Brier 0.6450 | volume prev/real mediana 0.03 erro mediano 97%
+concurso seguinte ao especial      n   12 | P prevista 92.9% observada 16.7% ± 10.8 | Brier 0.7105 | volume prev/real mediana 31.01 erro mediano 3001%
+== concurso a concurso: especiais e seguintes
+5881 previsto 4.3 mi, chance 16.4% | real 156.8 mi, ganhadores 11
+5882 previsto 112.0 mi, chance 99.1% | real 2.8 mi, ganhadores 0
+6172 previsto 3.7 mi, chance 14.2% | real 167.6 mi, ganhadores 8
+6173 previsto 139.7 mi, chance 99.7% | real 2.4 mi, ganhadores 0
+6462 previsto 3.7 mi, chance 14.4% | real 166.3 mi, ganhadores 3
+6463 previsto 118.8 mi, chance 99.3% | real 2.0 mi, ganhadores 0
+6760 previsto 3.4 mi, chance 13.3% | real 207.3 mi, ganhadores 13
+6761 previsto 115.2 mi, chance 99.2% | real 2.2 mi, ganhadores 1
+7051 previsto 4.8 mi, chance 18.0% | real 148.5 mi, ganhadores 9
+7052 previsto 61.9 mi, chance 92.4% | real 1.2 mi, ganhadores 0
+7173 previsto 2.2 mi, chance 8.9% | real 34.3 mi, ganhadores 2
+7174 previsto 24.5 mi, chance 63.9% | real 1.4 mi, ganhadores 0
+== crescimento observado r(k) 1.00 1.14 1.25 1.35 1.48 1.59 1.71 1.83 1.98 2.15 2.37 2.57 2.78 2.97 3.21 3.44
+   regra do site 1+0,2k     1.00 1.20 1.40 1.60 1.80 2.00 2.20 2.40 2.60 2.80 3.00 3.20 3.40 3.60 3.80 4.00
+   n por passo 382,321,273,215,174,155,115,85,58,55,46,37,22,10,32 | final 5: x 1.18 ; seguinte: x 1.00
+   volume após ganhador ÷ esperado por r(k): mediana 1.00
+   cobertura (ganhadores ÷ esperados) treino 1.041 562 / 540
+   validação 1.005 69 / 69
+== validação fora da amostra (6700+, regulares)
+modelo do site                     n  487 | P prevista 13.2% observada 13.1% ± 1.5 | Brier 0.1116 | volume prev/real mediana 1.03 erro mediano 6%
+calibrado só para medir            n  487 | P prevista 13.6% observada 13.1% ± 1.5 | Brier 0.1113 | volume prev/real mediana 1.01 erro mediano 6%
+volume real (teto do possível)     n  487 | P prevista 13.1% observada 13.1% ± 1.5 | Brier 0.1120 | volume prev/real mediana 1.00 erro mediano 0%
+PRÓXIMO 7193 acumulados 3 site: 2.87 mi 11.3% | sem arrecadação: 64 mi 93%
+'mínimo garantido' maior que a estimativa: 3 concursos; 4989: 1.3 > 0.6, 7159: 2.3 > 0.6, 7172: 62.2 > 50.0
+final 5 com ganhador: acumulado informado antes x pago 6705: 4.9 -> 5.9, 6735: 8.8 -> 9.9, 6755: 6.2 -> 7.1, 6775: 8.6 -> 9.9, 7085: 9.0 -> 10.1

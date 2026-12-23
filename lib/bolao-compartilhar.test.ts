@@ -18,10 +18,11 @@ const base: ResumoResultadoBolao = {
 };
 
 describe("descreverResultado", () => {
-  it("com prêmio por cota, cita o valor bruto", () => {
+  it("com prêmio por cota, cita o valor, sem chamar de bruto", () => {
     const t = descreverResultado(base);
     expect(t).toContain("5 acertos");
-    expect(t).toContain("por cota (bruto)");
+    expect(t).toContain("por cota");
+    expect(t).not.toContain("bruto");
     expect(t).toMatch(/8\.662,44/);
   });
   it("sem jogo premiado, diz que não houve prêmio", () => {

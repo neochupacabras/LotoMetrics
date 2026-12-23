@@ -61,7 +61,7 @@ export const FAQ: CategoriaFAQ[] = [
       {
         pergunta: "Prêmio de loteria paga imposto de renda?",
         resposta:
-          "Sim, sobre a parte do prêmio acima da primeira faixa da tabela mensal do IR (R$ 2.428,80 em 2026; Lei 11.941/2009, art. 56). A alíquota de 30% é retida na fonte pela própria Caixa antes do pagamento — o valor que você recebe já é líquido e não há imposto adicional a pagar depois; o prêmio só precisa constar na declaração anual como rendimento de tributação exclusiva. O imposto incide sobre o valor do prêmio, não sobre o valor gasto na aposta.",
+          "Sim: 30%, retidos na fonte pela própria Caixa, nos prêmios que passam da primeira faixa da tabela mensal do IR (R$ 2.428,80 em 2026; Lei 11.941/2009, art. 56). Até esse valor, o prêmio é isento. O prêmio que a Caixa divulga já vem com o desconto, então é o que você recebe, e não há imposto adicional a pagar depois; o prêmio só precisa constar na declaração anual como rendimento de tributação exclusiva. O imposto incide sobre o valor do prêmio, não sobre o valor gasto na aposta.",
       },
       {
         pergunta: "Quanto tempo demora para receber um prêmio grande?",

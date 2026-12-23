@@ -7,9 +7,9 @@
 // as taxas mudam, e o rendimento real depende do produto, do prazo e da
 // instituição.
 
-import { impostoSobrePremio } from "./imposto-premio";
+// O valor de entrada é o anunciado ou pago pela Caixa, que já vem sem o imposto
+// do prêmio (lib/imposto-premio.ts): aqui nada é descontado dele.
 
-export { ALIQUOTA_IR_PREMIO } from "./imposto-premio"; // 30% sobre o que passa do limite de isenção
 // IR regressivo de renda fixa para quem deixa o dinheiro aplicado mais de
 // 2 anos (prazos menores pagam 22,5% a 17,5%).
 export const ALIQUOTA_IR_LONGO_PRAZO = 0.15;
@@ -35,34 +35,30 @@ export interface LinhaRendimento {
 }
 
 export interface Rendimentos {
-  liquido: number;
-  impostoPremio: number;
+  valor: number;
   linhas: LinhaRendimento[];
 }
 
 const mensalDeAnual = (anualPct: number) => Math.pow(1 + anualPct / 100, 1 / 12) - 1;
 
-export function calcularRendimentos(valor: number, valorBruto: boolean, taxas: Taxas): Rendimentos {
-  const v = Number.isFinite(valor) && valor > 0 ? valor : 0;
-  const impostoPremio = valorBruto ? impostoSobrePremio(v) : 0;
-  const liquido = v - impostoPremio;
+export function calcularRendimentos(valorPremio: number, taxas: Taxas): Rendimentos {
+  const valor = Number.isFinite(valorPremio) && valorPremio > 0 ? valorPremio : 0;
 
   // Poupança: rendimento do mês já é líquido (isenta de IR).
-  const poupMes = liquido * (taxas.poupancaMensal / 100);
-  const poupAno = liquido * (Math.pow(1 + taxas.poupancaMensal / 100, 12) - 1);
+  const poupMes = valor * (taxas.poupancaMensal / 100);
+  const poupAno = valor * (Math.pow(1 + taxas.poupancaMensal / 100, 12) - 1);
 
   // Tesouro Selic: Selic menos a custódia, e IR de 15% sobre o ganho.
   const selicLiquidaAnual = Math.max(0, taxas.selicAnual - CUSTODIA_TESOURO * 100);
-  const tesMes = liquido * mensalDeAnual(selicLiquidaAnual) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
-  const tesAno = liquido * (selicLiquidaAnual / 100) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
+  const tesMes = valor * mensalDeAnual(selicLiquidaAnual) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
+  const tesAno = valor * (selicLiquidaAnual / 100) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
 
   // CDB a 100% do CDI, IR de 15% sobre o ganho.
-  const cdbMes = liquido * mensalDeAnual(taxas.cdiAnual) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
-  const cdbAno = liquido * (taxas.cdiAnual / 100) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
+  const cdbMes = valor * mensalDeAnual(taxas.cdiAnual) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
+  const cdbAno = valor * (taxas.cdiAnual / 100) * (1 - ALIQUOTA_IR_LONGO_PRAZO);
 
   return {
-    liquido,
-    impostoPremio,
+    valor,
     linhas: [
       { id: "poupanca", nome: "Poupança", mensal: poupMes, anual: poupAno, nota: "Isenta de imposto de renda." },
       {

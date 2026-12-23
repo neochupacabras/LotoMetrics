@@ -507,8 +507,8 @@ export interface ResumoEmailBolao {
   totalJogos: number;
   melhorAcerto: number;
   premiados: number;
-  premioTotal: number; // em reais, bruto
-  porCota: number; // em reais, bruto
+  premioTotal: number; // em reais, já líquido de imposto
+  porCota: number; // em reais, já líquido de imposto
   indeterminado: boolean;
   acumulado: boolean;
 }
@@ -555,13 +555,13 @@ export function emailResultadoBolao(
       </p>
       ${
         temPremio && resumo.premioTotal > 0
-          ? `<p style="margin:0;font-size:14px;color:${COR.ink};">Prêmio do bolão (bruto): <strong style="color:${COR.green};">${moeda(resumo.premioTotal)}</strong><br/>
-             Por cota (bruto): <strong style="color:${COR.green};">${moeda(resumo.porCota)}</strong></p>`
+          ? `<p style="margin:0;font-size:14px;color:${COR.ink};">Prêmio do bolão: <strong style="color:${COR.green};">${moeda(resumo.premioTotal)}</strong><br/>
+             Por cota: <strong style="color:${COR.green};">${moeda(resumo.porCota)}</strong></p>`
           : ""
       }
     </div>
     ${avisos.map((a) => `<p style="font-size:12px;color:${COR.inkSoft};margin:12px 0 0;">${a}</p>`).join("")}
-    <p style="font-size:12px;color:${COR.inkSoft};margin:12px 0 0;">Valores brutos, antes do imposto de renda retido na fonte. Confira sempre o resultado oficial da Caixa.</p>
+    <p style="font-size:12px;color:${COR.inkSoft};margin:12px 0 0;">Valores divulgados pela Caixa, que já vêm sem o imposto de renda. Confira sempre o resultado oficial da Caixa.</p>
 
     ${divisor()}
     ${botao("Ver o bolão →", urlBolao)}

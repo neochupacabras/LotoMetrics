@@ -1,0 +1,20 @@
+
+10-20-30-35-40
+soma     135 igual 0.34% <= 9.45% >= 90.89% nota 18.9
+seq      1 igual 76.85% <= 76.85% >= 100.00% nota 100.0
+pares    4 igual 15.21% <= 97.26% >= 17.94% nota 35.9
+primos   0 igual 19.06% <= 19.06% >= 100.00% nota 38.1
+fib      0 igual 54.16% <= 54.16% >= 100.00% nota 100.0
+mult3    1 igual 34.20% <= 47.36% >= 86.84% nota 94.7
+moldura  4 igual 7.18% <= 99.16% >= 8.02% nota 16.0
+média 57.67
+
+1-2-3-4-5
+soma     15 igual 0.00% <= 0.00% >= 100.00% nota 0.0
+seq      5 igual 0.00% <= 100.00% >= 0.00% nota 0.0
+pares    2 igual 32.06% <= 50.00% >= 82.06% nota 100.0
+primos   3 igual 10.59% <= 98.13% >= 12.46% nota 24.9
+fib      4 igual 0.04% <= 100.00% >= 0.04% nota 0.1
+mult3    1 igual 34.20% <= 47.36% >= 86.84% nota 94.7
+moldura  5 igual 0.84% <= 100.00% >= 0.84% nota 1.7
+média 31.63

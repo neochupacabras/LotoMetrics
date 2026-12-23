@@ -1,0 +1,29 @@
+concursos 7192 invalidos 0 contiguo true
+OK   freq
+OK   freq100
+OK   atraso
+OK   maior_atraso(entre aparições)
+dezenas com atraso atual ou inicial > maior atraso registrado (LF-10): []
+OK   par_impar
+OK   primos_d
+OK   fib_d
+OK   m3_d
+OK   moldura_d (grade 8x10)
+OK   seq_d
+OK   repetidas
+OK   soma
+OK   hist_soma
+OK   linhas (8)
+OK   colunas (10)
+OK   duques top 400 contagens
+duques distintos já saídos 3160 de 3160; máx 39 esperado por duque 22.76
+OK   trincas distintas
+OK   trincas top30 contagens
+OK   ciclos
+OK   ciclo_atual
+OK   seq_concursos_dezena
+
+OK 21 DIFF 0
+ciclos: 91 média 78.73 min 47 max 236
+freq: min 398 max 512 esperado 449.5 dp 20.5 fora de 2dp 5 χ²(79gl) ≈ 101.4
+maior atraso registrado: 247 atraso atual máx 64
