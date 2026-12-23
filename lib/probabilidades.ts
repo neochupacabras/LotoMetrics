@@ -139,7 +139,9 @@ export const PARAMS_LOTERIA = {
   quina: {
     n: 80, m: 5,
     precoAposta: 3.00,
-    ticketsMedios: 40_000_000,
+    // Apostas de um concurso logo após um ganhador (mediana desde o 6770,
+    // descontado o crescimento dos acúmulos); antes era 40 mi (QN-03).
+    ticketsMedios: 2_000_000,
   },
   lotomania: {
     n: 100, m: 20,                   // apostador marca 50 de 100, mas sorteia 20
@@ -191,6 +193,11 @@ export interface ProjecaoAcumulo {
   finalZeroOuCinco: boolean;         // concurso de final 0 ou 5 (recebe a reserva de 25%)
   virada: boolean;                   // Mega da Virada: não acumula
   calibrado: boolean;                // modelo ajustado aos concursos reais desta loteria
+  erroVolumePct: number | null;      // erro mediano do volume previsto, em % (só calibrados)
+  // Quina (QN-03)
+  finalCincoQuina: boolean;          // concurso de final 5 (recebe a reserva de 15%)
+  especial: boolean;                 // Quina de São João ou Quina Friday: não acumula
+  chanceDisponivel: boolean;         // false = sem dado confiável do volume; não mostrar a chance
 }
 
 // Calcula a probabilidade de pelo menos 1 ganhador na faixa 1
@@ -230,16 +237,57 @@ export const CALIBRACAO_PROJECAO_MEGASENA = {
   cobertura: 0.932,
 } as const;
 
+// Calibração da Quina (auditoria, QN-03 e QN-14; docs/auditorias/quina/
+// evidencias/etapa5, concursos 4086–6699, conferida nos concursos 6700+):
+// - CRESCIMENTO[k]: mesma definição da Mega-Sena.
+// - FINAL 5: a reserva de 15% entra no concurso de final 5 (o final 0 não
+//   recebe). Vende 18% mais no meio de um acúmulo e ~50% mais logo após um
+//   ganhador. O concurso seguinte só volta ao normal se houve ganhador.
+// - ESPECIAIS (São João e Quina Friday): o banco não os marca. Desde 2013,
+//   todos foram anunciados com 6 dias ou mais de intervalo e nenhum concurso
+//   comum chegou a 5. A arrecadação fica perto de 1,7 vez o prêmio anunciado.
+// - Volume que só um especial alcança: o menor vendeu 34 milhões de apostas;
+//   o maior concurso comum, 20 milhões.
+export const CALIBRACAO_PROJECAO_QUINA = {
+  crescimento: [1, 1.14, 1.25, 1.35, 1.48, 1.59, 1.71, 1.84, 1.98, 2.15, 2.37, 2.57, 2.78, 2.98, 3.21, 3.39],
+  final5AposAcumulo: 1.18,
+  final5AposGanhador: 1.5,
+  seguinteAoFinal5ComGanhador: 0.8,
+  especialDiasMinimos: 5,
+  especialEstimativaMinimaPorAcumulo: 10_000_000,
+  especialArrecadacaoPorPremio: 1.7,
+  especialApostasMinimas: 25_000_000,
+} as const;
+
+// O volume do último concurso é de um especial da Quina?
+export function volumeDeEspecialQuina(valorArrecadado: number | null): boolean {
+  return (valorArrecadado ?? 0) / PARAMS_LOTERIA.quina.precoAposta > CALIBRACAO_PROJECAO_QUINA.especialApostasMinimas;
+}
+
+function diasEntre(de?: string | null, ate?: string | null): number | null {
+  if (!de || !ate) return null;
+  const ms = Date.parse(ate.slice(0, 10)) - Date.parse(de.slice(0, 10));
+  return Number.isFinite(ms) ? Math.round(ms / 86_400_000) : null;
+}
+
 export interface ContextoProjecao {
   numeroProximo?: number;            // número do próximo concurso
   acumuladosAntesDoUltimo?: number;  // concursos acumulados ANTES do último sorteado
   dataProximo?: string | null;       // "AAAA-MM-DD"
+  dataUltimo?: string | null;        // "AAAA-MM-DD"
+  // Concurso anterior ao último: base da projeção quando o último foi um
+  // especial da Quina, cujo volume não se repete.
+  anterior?: { valorArrecadado: number | null; acumuladosAntes: number } | null;
 }
 
 // Fator de crescimento das apostas com k concursos acumulados antes.
 function crescimento(codigoLoteria: string, k: number): number {
   if (codigoLoteria === "megasena") {
     const t = CALIBRACAO_PROJECAO_MEGASENA.crescimento;
+    return t[Math.min(k, t.length - 1)];
+  }
+  if (codigoLoteria === "quina") {
+    const t = CALIBRACAO_PROJECAO_QUINA.crescimento;
     return t[Math.min(k, t.length - 1)];
   }
   // Outras loterias: regra antiga de +20% por concurso (máx. 5×), ainda
@@ -284,6 +332,42 @@ export function calcularProjecao(
     if (numero % 5 === 0) tickets *= f;
     if ((numero - 1) % 5 === 0) tickets /= f;
   }
+
+  // Quina (QN-03): final 5, especiais e o concurso seguinte a um especial.
+  const ehQuina = codigoLoteria === "quina";
+  const cq = CALIBRACAO_PROJECAO_QUINA;
+  let especial = false;
+  let chanceDisponivel = true;
+  let finalCincoQuina = false;
+  if (ehQuina) {
+    const dias = diasEntre(contexto.dataUltimo, contexto.dataProximo);
+    const intervaloLongo = dias !== null && dias >= cq.especialDiasMinimos;
+    const estimativaAlta =
+      (valorEstimadoProximo ?? 0) / (kProximo + 1) >= cq.especialEstimativaMinimaPorAcumulo;
+    especial = intervaloLongo && estimativaAlta;
+    finalCincoQuina = !especial && numero !== undefined && numero % 10 === 5;
+
+    if (especial) {
+      tickets = (valorEstimadoProximo! * cq.especialArrecadacaoPorPremio) / params.precoAposta;
+    } else {
+      if (volumeDeEspecialQuina(valorArrecadado)) {
+        const ant = contexto.anterior;
+        const temBase =
+          !!ant?.valorArrecadado && ant.valorArrecadado > 0 && !volumeDeEspecialQuina(ant.valorArrecadado);
+        tickets = temBase
+          ? (ant.valorArrecadado! / params.precoAposta) *
+            (crescimento("quina", kProximo) / crescimento("quina", ant.acumuladosAntes))
+          : params.ticketsMedios * crescimento("quina", kProximo);
+        chanceDisponivel = temBase;
+      } else if (temArrecadacao && kProximo === 0 && numero !== undefined && (numero - 1) % 10 === 5) {
+        tickets *= cq.seguinteAoFinal5ComGanhador;
+      }
+      if (finalCincoQuina) tickets *= kProximo > 0 ? cq.final5AposAcumulo : cq.final5AposGanhador;
+      // Intervalo de especial com prêmio de concurso comum: não dá para saber.
+      if (intervaloLongo) chanceDisponivel = false;
+    }
+  }
+
   const virada = ehMega && !!contexto.dataProximo && contexto.dataProximo.slice(5, 10) === "12-31";
   const ticketsEstimados = Math.round(tickets);
 
@@ -291,8 +375,16 @@ export function calcularProjecao(
   const cobertura = ehMega ? CALIBRACAO_PROJECAO_MEGASENA.cobertura : 1;
   const prob = (t: number) => probAoMenosUmGanhador(p, Math.round(t * cobertura));
 
-  const premioMinimo = valorAcumuladoProximo ?? 0;
-  const premioEstimado = valorEstimadoProximo ?? premioMinimo;
+  // Acumulado informado maior que a estimativa (QN-16). Sem ganhador no
+  // último, o acumulado é real e a estimativa não pode ficar abaixo dele.
+  // Com ganhador, o valor não é do prêmio principal (o 7159 informou R$ 2,3 mi
+  // e o 7160 acumulou R$ 0,6 mi): não é mostrado como mínimo.
+  const acumuladoInformado = valorAcumuladoProximo ?? 0;
+  const premioMinimo =
+    concursosAcumulados === 0 && valorEstimadoProximo != null && acumuladoInformado > valorEstimadoProximo
+      ? 0
+      : acumuladoInformado;
+  const premioEstimado = Math.max(valorEstimadoProximo ?? 0, premioMinimo);
 
   return {
     premioEstimado,
@@ -305,6 +397,10 @@ export function calcularProjecao(
     probGanhadorSeVenderMenos: prob(ticketsEstimados * 0.5),
     finalZeroOuCinco,
     virada,
-    calibrado: ehMega,
+    calibrado: ehMega || ehQuina,
+    erroVolumePct: ehMega ? 16 : ehQuina ? 5 : null,
+    finalCincoQuina,
+    especial,
+    chanceDisponivel,
   };
 }

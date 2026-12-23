@@ -73,6 +73,8 @@ Fase 6; plano em `07`.
 
 ## QN-03 — Projeção de acúmulo
 
+Corrigido na Etapa 5 (`13`), ainda não publicado.
+
 - **Onde:** `lib/probabilidades.ts` (`PARAMS_LOTERIA.quina`, `calcularProjecao`).
 - **Atual:** reserva do final 5, São João e Friday ignorados; +20% por acúmulo
   sem calibração; `ticketsMedios` de 40 milhões.
@@ -158,6 +160,8 @@ Fase 6; plano em `07`.
 
 ## QN-14 — Crescimento das vendas
 
+Corrigido na Etapa 5 (`13`), ainda não publicado.
+
 - **Onde:** `components/ProjecaoAcumuloCard.tsx:162`.
 - **Atual:** "crescem cerca de 20% a cada concurso acumulado".
 - **Correto:** +14% no primeiro acúmulo; no décimo, 2,37 vezes o volume inicial
@@ -170,6 +174,8 @@ Fase 6; plano em `07`.
 - **Correto:** 1 em 3,5. `formatarUmEm`, em `lib/format.ts`, já faz isso.
 
 ## QN-16 — Mínimo maior que a estimativa
+
+Corrigido na Etapa 5 (`13`), ainda não publicado.
 
 - **Onde:** `calcularProjecao` e `components/ProjecaoAcumuloCard.tsx:93`.
 - **Atual:** nos dados do 4989, do 7159 e do 7172, o acumulado supera a

@@ -1,7 +1,8 @@
 # 07 — Plano de correção (Quina)
 
 22/12/2026. **Andamento:** Etapas 1 a 3 publicadas em 23/12/2026 (`09`
-a `11`); Etapa 4 feita em 23/12/2026 (`12`), ainda não publicada.
+a `11`); Etapa 4 publicada em 23/12/2026 (`12`, PR 97); Etapa 5 feita em 23/12/2026 (`13`),
+ainda não publicada.
 Cada etapa depende de autorização e vira um
 branch e um PR próprios. A ordem segue gravidade, urgência, risco e dependências.
 
@@ -73,6 +74,8 @@ bilhão "vira" R$ 700 milhões; os dados indicam que o ganhador recebe R$ 1 bilh
 - Avisar na tela que o retorno do histórico completo mudou.
 
 ## Etapa 5 — Projeção (risco médio; depende de D2)
+
+**Feita em 23/12/2026** (`13-correcoes-etapa5-projecao.md`), com dois ajustes no plano explicados lá.
 
 | # | Problema | Ação | Prova |
 |---|---|---|---|

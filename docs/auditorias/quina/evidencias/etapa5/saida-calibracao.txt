@@ -1,0 +1,24 @@
+r(k): 1.00 1.14 1.25 1.35 1.48 1.59 1.71 1.84 1.98 2.15 2.37 2.57 2.78 2.98 3.21 3.39
+passos com k>15 (n, mediana): 1.068 49
+treino: final 5 após acúmulo 1.183 (n 88); final 5 após ganhador 1.484 (n 12); seguinte a final 5 acumulado 0.997 (n 72); seguinte a final 5 com ganhador 0.812 (n 28); comum após ganhador 0.992 (n 416)
+validação: final 5 após acúmulo 1.170 (n 40); final 5 após ganhador 1.545 (n 9); seguinte a final 5 acumulado 0.975 (n 44); seguinte a final 5 com ganhador 0.782 (n 5); comum após ganhador 0.964 (n 52)
+mediana de apostas desde 6770: 3.24 | com k=0: 1.94 | dividida por r(k): 1.98
+especiais: apostas por real anunciado
+ 3221 razão 1.98 | pela mediana das anteriores - | pelo volume da edição anterior - | real 177.9 | ganhadores 15 | datas 2013-06-15 -> 2013-06-24 (real 2013-06-24)
+ 3517 razão 1.33 | pela mediana das anteriores 198 | pelo volume da edição anterior 178 | real 133.3 | ganhadores 7 | datas 2014-06-16 -> 2014-06-24 (real 2014-06-24)
+ 3814 razão 0.95 | pela mediana das anteriores 237 | pelo volume da edição anterior 133 | real 113.7 | ganhadores 9 | datas 2015-06-15 -> 2015-06-24 (real 2015-06-24)
+ 4114 razão 0.82 | pela mediana das anteriores 187 | pelo volume da edição anterior 114 | real 115.5 | ganhadores 8 | datas 2016-06-18 -> 2016-06-24 (real 2016-06-24)
+ 4412 razão 0.96 | pela mediana das anteriores 173 | pelo volume da edição anterior 115 | real 125.4 | ganhadores 12 | datas 2017-06-17 -> 2017-06-24 (real 2017-06-24)
+ 4706 razão 0.77 | pela mediana das anteriores 125 | pelo volume da edição anterior 125 | real 99.5 | ganhadores 6 | datas 2018-06-15 -> 2018-06-23 (real 2018-06-23)
+ 5002 razão 0.81 | pela mediana das anteriores 135 | pelo volume da edição anterior 99 | real 113.6 | ganhadores 0 | datas 2019-06-14 -> 2019-06-24 (real 2019-06-24)
+ 5299 razão 0.73 | pela mediana das anteriores 133 | pelo volume da edição anterior 114 | real 102.7 | ganhadores 5 | datas 2020-06-18 -> 2020-06-27 (real 2020-06-27)
+ 5590 razão 0.86 | pela mediana das anteriores 190 | pelo volume da edição anterior 103 | real 172.4 | ganhadores 8 | datas 2021-06-14 -> 2021-06-26 (real 2021-06-26)
+ 5881 razão 0.78 | pela mediana das anteriores 172 | pelo volume da edição anterior 172 | real 156.8 | ganhadores 11 | datas 2022-06-15 -> 2022-06-25 (real 2022-06-25)
+ 6172 razão 0.80 | pela mediana das anteriores 181 | pelo volume da edição anterior 157 | real 167.6 | ganhadores 8 | datas 2023-06-10 -> 2023-06-24 (real 2023-06-24)
+ 6462 razão 0.76 | pela mediana das anteriores 181 | pelo volume da edição anterior 168 | real 166.3 | ganhadores 3 | datas 2024-06-08 -> 2024-06-22 (real 2024-06-22)
+ 6760 razão 0.83 | pela mediana das anteriores 206 | pelo volume da edição anterior 166 | real 207.3 | ganhadores 13 | datas 2025-06-18 -> 2025-06-28 (real 2025-06-28)
+ 7051 razão 0.57 | pela mediana das anteriores 214 | pelo volume da edição anterior 207 | real 148.5 | ganhadores 9 | datas 2026-06-14 -> 2026-06-27 (real 2026-06-28)
+ 7173 razão 0.69 | pela mediana das anteriores 41 | pelo volume da edição anterior 148 | real 34.3 | ganhadores 2 | datas 2026-11-19 -> 2026-11-29 (real 2026-11-29)
+concursos comuns anunciados com 5+ dias de intervalo: 
+sem data ou sem estimativa anunciada: 0 0 | sem arrecadação: 0
+após especial: apostas reais ÷ (último comum ÷ r(k)): 0.80 0.84 0.86 1.02 0.94 0.97 1.03 0.98 0.92 0.87 0.77 0.69 0.97 0.48 0.84

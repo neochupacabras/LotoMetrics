@@ -685,6 +685,30 @@ export async function getConcursosAcumuladosAntesDoUltimo(loteriaId: number): Pr
   return Number(rows[0]?.total ?? 0);
 }
 
+// Arrecadação do penúltimo concurso e acúmulos que vieram antes dele. É a base
+// da projeção da Quina quando o último foi um especial (auditoria, QN-03).
+export async function getConcursoAnteriorParaProjecao(
+  loteriaId: number, numero: number
+): Promise<{ valorArrecadado: number | null; acumuladosAntes: number } | null> {
+  const { rows } = await pool.query(
+    `SELECT a.valor_arrecadado,
+       (SELECT COUNT(*) FROM concurso c
+         WHERE c.loteria_id = $1 AND c.numero < $2 AND c.numero > (
+           SELECT COALESCE(MAX(c2.numero), 0)
+           FROM concurso c2
+           JOIN premiacao_faixa pf2 ON pf2.concurso_id = c2.id AND pf2.faixa = 1
+           WHERE c2.loteria_id = $1 AND c2.numero < $2 AND ${sqlFechaSerie("c2", "pf2")}
+         )) AS acumulados_antes
+     FROM concurso a WHERE a.loteria_id = $1 AND a.numero = $2`,
+    [loteriaId, numero]
+  );
+  if (!rows[0]) return null;
+  return {
+    valorArrecadado: rows[0].valor_arrecadado === null ? null : Number(rows[0].valor_arrecadado),
+    acumuladosAntes: Number(rows[0].acumulados_antes),
+  };
+}
+
 // Data oficial do próximo concurso de cada loteria (data_proximo_concurso do
 // último resultado importado), indexada por código, em "AAAA-MM-DD". Uma query
 // só para todas as loterias — usada pelo calendário, que não pode confiar só na
