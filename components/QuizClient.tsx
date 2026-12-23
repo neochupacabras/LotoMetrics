@@ -195,10 +195,10 @@ const BANCO: Pergunta[] = [
   // ── NOVAS LOTERIAS ────────────────────────────────────────────────────────
   {
     afirmacao:
-      "Na Quina, acertar 2 dezenas (duque) tem probabilidade de aproximadamente 1 em 37 — tornando-a a faixa premiada mais acessível entre as loterias de formato simples.",
+      "Na Quina, acertar só 2 dezenas (duque) já paga prêmio, com probabilidade de aproximadamente 1 em 36 na aposta simples.",
     resposta: "verdade",
     explicacao:
-      "Com 5 dezenas sorteadas de 80, a probabilidade de acertar exatamente 2 é C(5,2)×C(75,3) ÷ C(80,5) ≈ 1 em 37. Isso é muito mais frequente do que qualquer faixa da Mega-Sena (cuja faixa mínima, a quadra, tem probabilidade de 1 em 2.332). A Quina tem o prêmio de entrada mais acessível.",
+      "Com 5 dezenas sorteadas de 80, a probabilidade de acertar exatamente 2 é C(5,2)×C(75,3) ÷ C(80,5) ≈ 1 em 36. É muito mais frequente do que qualquer faixa da Mega-Sena (cuja faixa mínima, a quadra, tem probabilidade de 1 em 2.332), mas menos do que os 11 acertos da Lotofácil (1 em 11). E o prêmio é pequeno, geralmente de R$ 4 a R$ 6.",
     link: { href: "/dicas/quina", label: "Artigo: Quina" },
   },
   {

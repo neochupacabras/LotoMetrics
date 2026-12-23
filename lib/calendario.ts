@@ -254,6 +254,27 @@ export function descricaoAgenda(codigo: string): string {
     .join(" e ");
 }
 
+const DIAS_POR_EXTENSO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+/** Agenda para textos corridos, ex.: "segunda a sexta às 21h e domingo às 11h".
+ *  Artigos e perguntas devem usar isto em vez de escrever os dias à mão. */
+export function agendaPorExtenso(codigo: string): string {
+  const agenda = AGENDA.find((a) => a.codigo === codigo);
+  if (!agenda) return "";
+  return agenda.sorteios
+    .map(({ dias, horario }) => {
+      const nomes = dias.map((d) => DIAS_POR_EXTENSO[d]);
+      const seguidos = dias.length > 2 && dias.every((d, i) => i === 0 || d === dias[i - 1] + 1);
+      const lista = seguidos
+        ? `${nomes[0]} a ${nomes[nomes.length - 1]}`
+        : nomes.length > 1
+          ? `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`
+          : nomes[0];
+      return `${lista} às ${horario}`;
+    })
+    .join(" e ");
+}
+
 export function nomeLoteria(codigo: CodigoLoteria): string {
   return LOTERIAS[codigo].nome;
 }

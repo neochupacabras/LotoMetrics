@@ -7,15 +7,15 @@ Fase 6; plano em `07`.
 
 | ID | Gravidade | Resumo | Situação |
 |---|---|---|---|
-| QN-01 | **Crítico** (corrigido em `09`, não publicado) | Imposto: site trata prêmio líquido como bruto e tributa só o excedente | Comprovado (compartilhado) |
+| QN-01 | **Crítico** (corrigido e publicado, `09`) | Imposto: site trata prêmio líquido como bruto e tributa só o excedente | Comprovado (compartilhado) |
 | QN-02 | Alto | Simulador cobra R$ 3,00 em todo o histórico | Comprovado e medido |
 | QN-03 | Alto | Projeção falha no São João, na Quina Friday e no concurso seguinte | Comprovado e medido |
 | QN-04 | Médio | Duque contado antes de existir, no simulador e no Conferidor | Comprovado e medido |
-| QN-05 | Alto | Artigos dizem que a Quina acumula pouco | Comprovado |
-| QN-06 | Médio | Dias, horário e número de sorteios errados nos textos | Comprovado |
-| QN-07 | Baixo | Quadra "1 em 65.000" e duque "1 em 37" | Comprovado |
-| QN-08 | Baixo | Total de concursos desatualizado | Comprovado |
-| QN-09 | Médio | Duque chamado de faixa mais acessível de todas as loterias | Comprovado |
+| QN-05 | Alto (corrigido, `10`) | Artigos dizem que a Quina acumula pouco | Comprovado |
+| QN-06 | Médio (corrigido, `10`) | Dias, horário e número de sorteios errados nos textos | Comprovado |
+| QN-07 | Baixo (corrigido, `10`) | Quadra "1 em 65.000" e duque "1 em 37" | Comprovado |
+| QN-08 | Baixo (corrigido, `10`) | Total de concursos desatualizado | Comprovado |
+| QN-09 | Médio (corrigido, `10`) | Duque chamado de faixa mais acessível de todas as loterias | Comprovado |
 | QN-10 | Informativo | Relatório PDF não cobre a Quina; preços fixos antigos | Comprovado |
 | QN-11 | Informativo | Conferidor e simulador só aceitam 5 dezenas | Limitação |
 | QN-12 | Baixo | Textos dizem 43,79%; o repasse é de 41,68% desde 13/12/2026 | Comprovado (compartilhado) |
@@ -28,7 +28,7 @@ Fase 6; plano em `07`.
 | QN-19 | Médio | Página antiga diz "maior prêmio da história" quando já não é | Comprovado (compartilhado) |
 | QN-20 | Baixo | "Teve ganhador" em concurso especial sem ganhador | Comprovado (compartilhado) |
 | QN-21 | Baixo | Simulador diz "desde sempre" ao mostrar 100 concursos | Comprovado (compartilhado) |
-| QN-22 | Médio | Título de artigo diz que a Quina é mais difícil que a Mega-Sena | Comprovado |
+| QN-22 | Médio (corrigido, `10`) | Título de artigo diz que a Quina é mais difícil que a Mega-Sena | Comprovado |
 | QN-23 | Baixo | Acúmulos conta como acúmulo o concurso que teve ganhador logo de cara | Comprovado (compartilhado) |
 | QN-24 | Baixo | Dado ausente aparece como R$ 0,00 | Comprovado |
 | QN-25 | Baixo | Analisador e Equilíbrio dão vereditos opostos; legenda errada | Comprovado (compartilhado) |

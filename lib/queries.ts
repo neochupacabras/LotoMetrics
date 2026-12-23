@@ -402,7 +402,7 @@ export const getFinsDeCiclo = cache(unstable_cache(
 ));
 
 // Total de concursos da loteria: muda só quando entra concurso novo.
-const getTotalConcursos = cache(unstable_cache(
+export const getTotalConcursos = cache(unstable_cache(
   async (loteriaId: number): Promise<number> => {
     const { rows } = await pool.query(`SELECT COUNT(*) FROM concurso WHERE loteria_id = $1`, [loteriaId]);
     return Number(rows[0].count);

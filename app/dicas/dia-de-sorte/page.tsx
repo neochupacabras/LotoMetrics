@@ -119,7 +119,7 @@ export default function ArtigoDiaDeSortePage() {
             </thead>
             <tbody>
               <tr><td>Dia de Sorte</td><td className="num">1–31</td><td className="num">1 em 40</td></tr>
-              <tr><td>Quina</td><td className="num">1–80</td><td className="num">1 em 65.000</td></tr>
+              <tr><td>Quina</td><td className="num">1–80</td><td className="num">1 em 64.107</td></tr>
               <tr><td>Mega-Sena</td><td className="num">1–60</td><td className="num">1 em 2.332</td></tr>
             </tbody>
           </table>
