@@ -22,7 +22,8 @@ Código auditado: `origin/main` em `a6cf1cc` (inclui o PR #92), branch
 | `09-correcoes-etapa1-imposto.md` | Correção do imposto (QN-01) | Publicada (PR 93) |
 | `10-correcoes-etapa2-textos.md` | Textos da Quina | Publicada (PR 94) |
 | `11-correcoes-etapa3-compartilhados.md` | Textos e apresentação compartilhados | Publicada (PR 96) |
-| `12-correcoes-etapa4-simulador.md` | Simulador, Conferidor e acúmulos | Feita, não publicada |
+| `12-correcoes-etapa4-simulador.md` | Simulador, Conferidor e acúmulos | Publicada (PR 97) |
+| `13-correcoes-etapa5-projecao.md` | Projeção do próximo concurso | Feita, não publicada |
 | `04-validacao-dados.md` | Histórico contra a Caixa | Fase 3 pulada |
 
 ## Fase 1 — o que foi feito (22/12/2026)

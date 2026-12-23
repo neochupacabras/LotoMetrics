@@ -225,7 +225,7 @@ describe("validação do jogo digitado (avisos)", () => {
 describe("projeção de acúmulo", () => {
   it("chance de uma aposta, limites [0,1], cenários em ordem e crescimento com o volume", () => {
     let anterior = -1;
-    for (const arrec of [3e6, 7.5e6, 15e6, 60e6, 450e6]) {
+    for (const arrec of [3e6, 7.5e6, 15e6, 60e6, 75e6]) { // acima disso, só especial
       for (let k = 0; k <= 30; k++) {
         const p = calcularProjecao("quina", null, null, arrec, k);
         expect(p.probGanhadorUmTicket).toBeCloseTo(1 / 24040016, 18);
@@ -239,26 +239,53 @@ describe("projeção de acúmulo", () => {
       anterior = p0;
     }
   });
-  it("concurso regular: do 7192 para o 7193, ~2,9 milhões de apostas e 11,3%", () => {
+  it("concurso regular: do 7192 para o 7193, ~2,7 milhões de apostas e 10,7%", () => {
     const p = calcularProjecao("quina", 2112713.96, 3e6, R.C7192.arrecadacao, 3, { numeroProximo: 7193, acumuladosAntesDoUltimo: 2 });
-    expect(p.ticketsEstimados).toBe(Math.round((7538172 / 3) * (1.6 / 1.4)));
+    expect(p.ticketsEstimados).toBe(Math.round((7538172 / 3) * (1.35 / 1.25)));
     expect(p.probAoMenosUmGanhador).toBeCloseTo(1 - Math.exp(-p.ticketsEstimados / 24040016), 6);
-    expect(p.probAoMenosUmGanhador).toBeCloseTo(0.113, 3);
+    expect(p.probAoMenosUmGanhador).toBeCloseTo(0.107, 3);
   });
 
   // QN-03: valores reais em 05-testes-evidencias.md e fase2/saida-proj.txt.
-  it.fails("QN-03: base de apostas sem arrecadação próxima da real (mediana 3,2 milhões)", () => {
+  it("QN-03: base de apostas sem arrecadação próxima da real (mediana 3,2 milhões)", () => {
     expect(PARAMS_LOTERIA.quina.ticketsMedios).toBeLessThan(6_500_000);
   });
-  it.fails("QN-03: São João (7051) vendeu 148,5 milhões; a previsão deve passar de 50 milhões", () => {
-    const p = calcularProjecao("quina", 150681011.3, 260e6, 13156803, 7, { numeroProximo: 7051, acumuladosAntesDoUltimo: 6, dataProximo: "2026-06-28" });
+  it("QN-03: São João (7051) vendeu 148,5 milhões; a previsão deve passar de 50 milhões", () => {
+    const p = calcularProjecao("quina", 150681011.3, 260e6, 13156803, 7, { numeroProximo: 7051, acumuladosAntesDoUltimo: 6, dataUltimo: "2026-06-14", dataProximo: "2026-06-27" });
     expect(p.ticketsEstimados).toBeGreaterThan(50_000_000);
   });
-  it.fails("QN-03: depois da Quina Friday (7173), o 7174 vendeu 1,4 milhão, não o volume do especial", () => {
+  it("QN-03: depois da Quina Friday (7173), o 7174 vendeu 1,4 milhão, não o volume do especial", () => {
     const p = calcularProjecao("quina", 0, 6e5, 85774785.5, 0, { numeroProximo: 7174, acumuladosAntesDoUltimo: 2, dataProximo: "2026-11-30" });
     expect(p.ticketsEstimados).toBeLessThan(5_000_000);
+    expect(p.chanceDisponivel).toBe(false); // sem o concurso anterior, não há base
   });
-  it.fails("QN-03: concurso de final 5 (reserva de 15%) projeta mais que o vizinho", () => {
+  it("QN-03: com o concurso anterior ao especial, o 7174 parte do 7172", () => {
+    const p = calcularProjecao("quina", 0, 6e5, 85774785.5, 0, { numeroProximo: 7174, acumuladosAntesDoUltimo: 2, dataUltimo: "2026-11-29", dataProximo: "2026-11-30", anterior: { valorArrecadado: 5735685, acumuladosAntes: 1 } });
+    expect(p.chanceDisponivel).toBe(true);
+    expect(p.ticketsEstimados).toBe(Math.round(5735685 / 3 / 1.14)); // real: 1,4 milhão
+  });
+  it("QN-03: especial seguido de outro especial na base não vira estimativa", () => {
+    const p = calcularProjecao("quina", 0, 6e5, 85774785.5, 0, { numeroProximo: 7174, anterior: { valorArrecadado: 90e6, acumuladosAntes: 1 } });
+    expect(p.chanceDisponivel).toBe(false);
+  });
+  it("QN-03: especial exige intervalo longo e estimativa alta; só o intervalo esconde a chance", () => {
+    const f = (est: number, k: number, dataProximo: string) => calcularProjecao("quina", 0, est, 6e6, k, { numeroProximo: 7201, acumuladosAntesDoUltimo: Math.max(k - 1, 0), dataUltimo: "2026-06-14T00:00:00.000Z", dataProximo });
+    expect(f(260e6, 7, "2026-06-28T00:00:00.000Z")).toMatchObject({ especial: true, chanceDisponivel: true });
+    expect(f(50e6, 2, "2026-06-24")).toMatchObject({ especial: true });
+    expect(f(58.5e6, 28, "2026-06-15")).toMatchObject({ especial: false, chanceDisponivel: true }); // 7150
+    expect(f(3e6, 2, "2026-06-19")).toMatchObject({ especial: false, chanceDisponivel: false });
+    expect(f(3e6, 2, "2026-06-18")).toMatchObject({ especial: false, chanceDisponivel: true });
+  });
+  it("QN-03: o concurso seguinte ao final 5 só cai quando houve ganhador", () => {
+    const t = (n: number, k: number, antes: number) => calcularProjecao("quina", null, null, 9e6, k, { numeroProximo: n, acumuladosAntesDoUltimo: antes }).ticketsEstimados;
+    expect(t(7196, 4, 3)).toBe(t(7197, 4, 3));
+    expect(t(7196, 0, 3)).toBe(Math.round((9e6 / 3 / 1.35) * 0.8));
+  });
+  it("QN-03: nada disso vale para as outras loterias", () => {
+    const p = calcularProjecao("lotofacil", 0, 220e6, 300e6, 0, { numeroProximo: 3505, dataUltimo: "2026-08-20", dataProximo: "2026-09-07" });
+    expect(p).toMatchObject({ especial: false, finalCincoQuina: false, chanceDisponivel: true, calibrado: false });
+  });
+  it("QN-03: concurso de final 5 (reserva de 15%) projeta mais que o vizinho", () => {
     const t = (n: number) => calcularProjecao("quina", null, null, 9e6, 3, { numeroProximo: n, acumuladosAntesDoUltimo: 2 }).ticketsEstimados;
     expect(t(7195)).toBeGreaterThan(t(7194));
   });
@@ -266,12 +293,17 @@ describe("projeção de acúmulo", () => {
     const t = (n: number) => calcularProjecao("quina", null, null, 9e6, 3, { numeroProximo: n, acumuladosAntesDoUltimo: 2 }).ticketsEstimados;
     expect(t(7200)).toBe(t(7199));
   });
-  it.fails("QN-14: com 10 acúmulos o volume é ~2,37 vezes o inicial (o site usa 3)", () => {
+  it("QN-14: com 10 acúmulos o volume é ~2,37 vezes o inicial (o site usa 3)", () => {
     const t = (k: number) => calcularProjecao("quina", null, null, null, k).ticketsEstimados;
     expect(Math.abs(t(10) / t(0) - 2.37)).toBeLessThan(0.25);
   });
-  it.fails("QN-16: prêmio estimado nunca abaixo do mínimo (véspera do 7173)", () => {
+  it("QN-16: prêmio estimado nunca abaixo do mínimo (véspera do 7173)", () => {
     const p = calcularProjecao("quina", 62193912.34, 50e6, 5735685, 2, { numeroProximo: 7173, acumuladosAntesDoUltimo: 1 });
     expect(p.premioEstimado).toBeGreaterThanOrEqual(p.premioMinimo);
+    expect(p.premioMinimo).toBe(62193912.34); // o 7173 pagou R$ 79,3 milhões
+  });
+  it("QN-16: depois de um ganhador, o acumulado informado não vira mínimo (7159)", () => {
+    const p = calcularProjecao("quina", 2302293.56, 6e5, 10536711, 0, { numeroProximo: 7160, acumuladosAntesDoUltimo: 3 });
+    expect(p).toMatchObject({ premioEstimado: 6e5, premioMinimo: 0 });
   });
 });

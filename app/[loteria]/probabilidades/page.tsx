@@ -9,8 +9,9 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
 import {
   getLoteriaPorCodigo, getUltimoConcurso, getConcursosAcumulados, getConcursosAcumuladosAntesDoUltimo,
+  getConcursoAnteriorParaProjecao,
 } from "@/lib/queries";
-import { FAIXAS_PREMIADAS, calcularProjecao, PARAMS_LOTERIA } from "@/lib/probabilidades";
+import { FAIXAS_PREMIADAS, calcularProjecao, PARAMS_LOTERIA, volumeDeEspecialQuina } from "@/lib/probabilidades";
 import { isCodigoLoteriaValido } from "@/lib/format";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 
@@ -60,6 +61,11 @@ export default async function ProbabilidadesPage({
       // senão é a sequência atual menos o próprio último.
       const acumuladosAntesDoUltimo =
         acumulados > 0 ? acumulados - 1 : await getConcursosAcumuladosAntesDoUltimo(loteria.id);
+      // Depois de um especial da Quina, a base é o concurso anterior a ele.
+      const anterior =
+        codigoLoteria === "quina" && volumeDeEspecialQuina(ultimo.valorArrecadado)
+          ? await getConcursoAnteriorParaProjecao(loteria.id, ultimo.numero - 1)
+          : null;
       projecao = calcularProjecao(
         codigoLoteria as keyof typeof PARAMS_LOTERIA,
         ultimo.valorAcumuladoProximo,
@@ -70,6 +76,8 @@ export default async function ProbabilidadesPage({
           numeroProximo: ultimo.numero + 1,
           acumuladosAntesDoUltimo,
           dataProximo: ultimo.dataProximoConcurso,
+          dataUltimo: ultimo.dataSorteio,
+          anterior,
         }
       );
     }

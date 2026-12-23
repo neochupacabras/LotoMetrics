@@ -104,6 +104,22 @@ export default function ProjecaoAcumuloCard({
         </p>
       )}
 
+      {projecao.finalCincoQuina && projecao.chanceDisponivel && (
+        <p className="projecao-card__tickets-nota">
+          Concurso de final 5: recebe a reserva de 15% separada nos concursos
+          anteriores (regra da Caixa). Costuma ter prêmio maior e vender mais que os
+          concursos vizinhos.
+        </p>
+      )}
+
+      {projecao.especial && (
+        <p className="projecao-card__tickets-nota">
+          Concurso especial: não acumula. Se ninguém acertar as 5 dezenas, o prêmio
+          principal vai para os acertadores da quadra. A estimativa de apostas abaixo vem
+          das edições especiais anteriores, que venderam muito mais que um concurso comum.
+        </p>
+      )}
+
       {/* Probabilidade de haver ganhador */}
       {projecao.virada ? (
         <div className="projecao-card__secao">
@@ -111,7 +127,15 @@ export default function ProjecaoAcumuloCard({
           <p className="projecao-card__tickets-nota">
             Se ninguém acertar as 6 dezenas, o prêmio principal é dividido entre os
             acertadores da quina. O volume de apostas da Virada é muito maior que o
-            dos outros concursos, e a estimativa abaixo não se aplica a ela.
+            dos outros concursos, então a chance de haver ganhador não é estimada aqui.
+          </p>
+        </div>
+      ) : !projecao.chanceDisponivel ? (
+        <div className="projecao-card__secao">
+          <p className="projecao-card__secao-titulo">Chance de haver ganhador</p>
+          <p className="projecao-card__tickets-nota">
+            Não há dado confiável sobre o volume de apostas deste concurso, então a chance
+            de haver ganhador não é estimada aqui.
           </p>
         </div>
       ) : (
@@ -157,8 +181,13 @@ export default function ProjecaoAcumuloCard({
 
       {/* Nota explicativa */}
       <p className="projecao-card__nota">
-        {projecao.calibrado
-          ? "A chance de haver ganhador é uma estimativa de modelo: parte das apostas do último concurso e do crescimento das vendas durante acúmulos, ajustado aos concursos reais desde 2016 (o volume previsto erra cerca de 16% para mais ou para menos). "
+        {projecao.virada || !projecao.chanceDisponivel
+          ? ""
+          : projecao.especial
+          ? "A chance de haver ganhador é uma estimativa de modelo, com margem de erro maior que a dos concursos comuns: há só um ou dois especiais por ano. "
+          : projecao.calibrado
+          ? "A chance de haver ganhador é uma estimativa de modelo: parte das apostas do último concurso e do crescimento das vendas durante acúmulos, ajustado aos concursos reais desde 2016 (o volume previsto erra cerca de " +
+            projecao.erroVolumePct + "% para mais ou para menos, na mediana). "
           : "A chance de haver ganhador é uma estimativa de modelo: parte das apostas do último concurso e supõe que as vendas crescem cerca de 20% a cada concurso acumulado. "}
         Os valores do prêmio são informados pela Caixa no resultado do último concurso e
         podem variar. {" "}
