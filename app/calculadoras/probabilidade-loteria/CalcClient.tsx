@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
+import { combinacoes } from "@/lib/combinacoes";
 import { DEZENAS_APOSTA_MAX } from "@/lib/format";
 
 const LOTERIAS = [
@@ -16,27 +17,9 @@ const LOTERIAS = [
   { codigo: "supersete",      nome: "Super Sete",   n: 10, m: 7, k: 7,  faixas: [7,6,5,4,3] },
 ];
 
-function fat(n: number): number {
-  if (n <= 1) return 1;
-  let r = 1;
-  for (let i = 2; i <= n; i++) r *= i;
-  return r;
-}
-
-function C(n: number, k: number): number {
-  if (k > n || k < 0) return 0;
-  if (k === 0 || k === n) return 1;
-  // Usar logaritmos para evitar overflow
-  let r = 0;
-  for (let i = 0; i < k; i++) {
-    r += Math.log(n - i) - Math.log(i + 1);
-  }
-  return Math.round(Math.exp(r));
-}
-
 function probAcertar(n: number, m: number, k: number, acertos: number): number {
   // P(acertar exatamente 'acertos' de m sorteados, com k apostados, universo n)
-  return C(m, acertos) * C(n - m, k - acertos) / C(n, k);
+  return Number(combinacoes(m, acertos) * combinacoes(n - m, k - acertos)) / Number(combinacoes(n, k));
 }
 
 function formatProb(p: number): string {
@@ -96,7 +79,7 @@ export function CalcProbLoteria() {
 
         <div className="calc-info calc-info--rust" style={{ marginBottom: 0 }}>
           <strong>{lot.nome}:</strong> sorteia {lot.m} de {lot.n} números. Você aposta {qd} dezenas.
-          Total de combinações: C({lot.n}, {qd}) = {C(lot.n, qd).toLocaleString("pt-BR")}
+          Total de combinações: C({lot.n}, {qd}) = {combinacoes(lot.n, qd).toLocaleString("pt-BR")}
         </div>
       </div>
 
@@ -130,7 +113,7 @@ export function CalcProbLoteria() {
 
         {qd > lot.k && (
           <div className="calc-resultado-destaque" style={{ marginTop: 16 }}>
-            Apostando {qd} dezenas em vez de {lot.k}, você cobre {C(qd, lot.k).toLocaleString("pt-BR")} combinações.
+            Apostando {qd} dezenas em vez de {lot.k}, você cobre {combinacoes(qd, lot.k).toLocaleString("pt-BR")} combinações.
           </div>
         )}
       </div>

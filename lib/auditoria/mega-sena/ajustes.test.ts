@@ -17,7 +17,7 @@ describe("MS-21 — séries de acúmulo e a Mega da Virada", () => {
     expect(Object.keys(CONCURSOS_VIRADA)).toHaveLength(17);
   });
   it("a Virada fecha a série mesmo sem ganhador da sena (não acumula)", () => {
-    expect(sql).toContain("LAG(qtd_ganhadores > 0 OR virada, 1, true)");
+    expect(sql).toContain("LAG(fecha_serie OR virada, 1, true)");
     expect(sql).toContain("HAVING MAX(qtd_ganhadores) > 0 OR BOOL_OR(virada)");
   });
   it("a tela avisa que o prêmio da Virada soma a reserva especial", () => {

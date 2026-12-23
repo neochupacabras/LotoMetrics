@@ -1,0 +1,9 @@
+{"com_2_ou_mais":1293,"loteria":"quina","maior":29,"media":"4.503","sem_ganhador_agora":0,"series":2655,"trecho":[[5003,5007,5]]}
+{"com_2_ou_mais":253,"loteria":"duplasena","maior":56,"media":"11.925","sem_ganhador_agora":3,"series":277,"trecho":[[1768,1768,1],[1772,1783,12]]}
+{"com_2_ou_mais":563,"loteria":"megasena","maior":18,"media":"5.321","sem_ganhador_agora":0,"series":666,"trecho":null}
+{"com_2_ou_mais":455,"loteria":"lotofacil","maior":4,"media":"2.097","sem_ganhador_agora":1,"series":3361,"trecho":null}
+{"com_2_ou_mais":566,"loteria":"lotomania","maior":19,"media":"5.030","sem_ganhador_agora":8,"series":725,"trecho":null}
+{"com_2_ou_mais":80,"loteria":"timemania","maior":97,"media":"31.000","sem_ganhador_agora":3,"series":81,"trecho":null}
+{"com_2_ou_mais":291,"loteria":"diadesorte","maior":16,"media":"4.361","sem_ganhador_agora":6,"series":395,"trecho":null}
+{"com_2_ou_mais":33,"loteria":"supersete","maior":76,"media":"27.758","sem_ganhador_agora":20,"series":34,"trecho":null}
+{"com_2_ou_mais":2,"loteria":"maismilionaria","maior":166,"media":"146.500","sem_ganhador_agora":124,"series":2,"trecho":null}

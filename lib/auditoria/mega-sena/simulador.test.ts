@@ -22,14 +22,14 @@ describe("pontuarDraw — concurso 3084 (mapa 6→1, 5→2, 4→3)", () => {
   for (let k = 0; k <= 6; k++) {
     it(`${k} acertos`, () => {
       const jogo = [...sorteio.slice(0, k), ...fora.slice(0, 6 - k)];
-      const r = pontuarDraw(draw(premios), jogo, { tipo: "padrao", mapaFaixas });
+      const r = pontuarDraw(draw(premios), jogo, { tipo: "padrao", codigoLoteria: "megasena", mapaFaixas });
       if (k < 4) expect(r).toEqual([]);
       else expect(r).toEqual([{ faixa: 7 - k, premio: premios[7 - k], acertosExibicao: k, descricao: `${k} acertos` }]);
     });
   }
 
   it("sena num concurso acumulado vira acerto 'acumulado', com prêmio 0", () => {
-    const r = pontuarDraw(draw({ ...premios, 1: 0 }), sorteio, { tipo: "padrao", mapaFaixas });
+    const r = pontuarDraw(draw({ ...premios, 1: 0 }), sorteio, { tipo: "padrao", codigoLoteria: "megasena", mapaFaixas });
     expect(r[0]).toMatchObject({ faixa: 1, premio: 0, acumulado: true, acertosExibicao: 6 });
   });
 });

@@ -21,7 +21,8 @@ Código auditado: `origin/main` em `a6cf1cc` (inclui o PR #92), branch
 | `08-relatorio-final.md` | Relatório técnico e parecer | Fase 6 concluída |
 | `09-correcoes-etapa1-imposto.md` | Correção do imposto (QN-01) | Publicada (PR 93) |
 | `10-correcoes-etapa2-textos.md` | Textos da Quina | Publicada (PR 94) |
-| `11-correcoes-etapa3-compartilhados.md` | Textos e apresentação compartilhados | Feita, não publicada |
+| `11-correcoes-etapa3-compartilhados.md` | Textos e apresentação compartilhados | Publicada (PR 96) |
+| `12-correcoes-etapa4-simulador.md` | Simulador, Conferidor e acúmulos | Feita, não publicada |
 | `04-validacao-dados.md` | Histórico contra a Caixa | Fase 3 pulada |
 
 ## Fase 1 — o que foi feito (22/12/2026)

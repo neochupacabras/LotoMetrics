@@ -6,9 +6,10 @@
 import type { ConcessaoSimulacao } from "@/lib/queries";
 import { FAIXAS_MILIONARIA, FAIXAS_DUPLASENA_POR_SORTEIO, faixaLotomania } from "@/lib/probabilidades";
 import { contarColunasAcertadas } from "@/lib/classificacao";
+import { acertosPremiavamNoConcurso } from "@/lib/situacao-concurso";
 
 export type ContextoPontuacao =
-  | { tipo: "padrao"; mapaFaixas: Record<number, number> }
+  | { tipo: "padrao"; codigoLoteria: string; mapaFaixas: Record<number, number> }
   | { tipo: "milionaria"; trevosSet: Set<number> }
   | { tipo: "supersete"; mapaFaixas: Record<number, number> }
   | { tipo: "duplasena" }
@@ -97,6 +98,7 @@ export function pontuarDraw(
       : [];
   }
 
+  if (!acertosPremiavamNoConcurso(contexto.codigoLoteria, draw.numero, acertos)) return [];
   const faixa = contexto.mapaFaixas[acertos];
   const premio = faixa !== undefined ? (draw.premios[faixa] ?? 0) : 0;
   if (faixa !== undefined && premio === 0 && faixa in draw.premios) {

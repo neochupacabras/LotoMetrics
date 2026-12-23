@@ -7,13 +7,13 @@ vi.mock("@/lib/db", () => ({ default: { query } }));
 
 import { calcularRetornoFinanceiro, conferirJogo } from "@/lib/conferidor";
 import { impostoSobrePremio, premioLiquido } from "@/lib/imposto-premio";
-import { precoApostaNoConcurso, precoAtual } from "@/lib/precos-loteria";
+import { NOTA_PRECO_TETO, precoApostaNoConcurso, precoAtual, temPrecoTeto } from "@/lib/precos-loteria";
 import type { ConcessaoSimulacao } from "@/lib/queries";
 import { pontuarDraw } from "@/lib/simulador-pontuacao";
 import { premioEsperadoNoConcurso, retornoMedioReferencia } from "@/lib/simulador-referencia";
 import * as R from "./referencia";
 
-const CTX = { tipo: "padrao" as const, mapaFaixas: { 5: 1, 4: 2, 3: 3, 2: 4 } };
+const CTX = { tipo: "padrao" as const, codigoLoteria: "quina", mapaFaixas: { 5: 1, 4: 2, 3: 3, 2: 4 } };
 const PARAM = { universo: 80, sorteadas: 5, aposta: 5 };
 const draw = (c: R.ConcursoReal): ConcessaoSimulacao => ({
   numero: c.numero, dataSorteio: c.data, dezenas: c.dezenas, dezenasSegundoSorteio: null, trevos: null,
@@ -38,7 +38,7 @@ describe("pontuação no simulador", () => {
   it("2 acertos no 4085, o primeiro com duque, pagam R$ 2,36", () => {
     expect(pontuarDraw(draw(R.C4085), jogoCom(R.C4085, 2), CTX)).toMatchObject([{ faixa: 4, premio: 2.36 }]);
   });
-  it.fails("QN-04: 2 acertos no 4084, antes de o duque existir, não são faixa", () => {
+  it("QN-04: 2 acertos no 4084, antes de o duque existir, não são faixa", () => {
     expect(pontuarDraw(draw(R.C4084), jogoCom(R.C4084, 2), CTX)).toEqual([]);
   });
 });
@@ -73,10 +73,21 @@ describe("preço da aposta por época", () => {
     expect(precoApostaNoConcurso("quina", 7192)).toBe(3);
   });
   for (const [concurso, preco] of R.FRONTEIRAS_PRECO.filter(([, p]) => p !== R.PRECO_ATUAL)) {
-    it.fails(`QN-02: concurso ${concurso} custava R$ ${preco.toFixed(2).replace(".", ",")}`, () => {
+    it(`QN-02: concurso ${concurso} custava R$ ${preco.toFixed(2).replace(".", ",")}`, () => {
       expect(precoApostaNoConcurso("quina", concurso)).toBe(preco);
     });
   }
+  it("QN-02: antes do 2057, R$ 0,50 como teto, com nota na tela (D3)", () => {
+    expect(precoApostaNoConcurso("quina", 1)).toBe(0.5);
+    expect(precoApostaNoConcurso("quina", 2056)).toBe(0.5);
+    expect(temPrecoTeto("quina")).toBe(true);
+    expect(NOTA_PRECO_TETO.quina).toMatch(/maio de 2009.*R\$ 0,50.*R\$ 3,00 em todos os concursos/);
+  });
+  it("QN-02: jogar do 2057 ao 7193 custa R$ 8.142,75, não R$ 15.411", () => {
+    let custo = 0;
+    for (let n = 2057; n <= 7193; n++) custo += precoApostaNoConcurso("quina", n);
+    expect(custo).toBeCloseTo(8142.75, 6); // evidencias/etapa4/saida-precos.txt
+  });
   it("os concursos a R$ 3,00 já estão certos", () => {
     for (const [concurso, preco] of R.FRONTEIRAS_PRECO.filter(([, p]) => p === R.PRECO_ATUAL)) {
       expect(precoApostaNoConcurso("quina", concurso)).toBe(preco);
@@ -96,36 +107,36 @@ describe("Conferidor (lib/conferidor.ts, banco simulado)", () => {
 
   it("soma os prêmios por faixa e desconta o custo", async () => {
     query.mockResolvedValue(linhas(R.C7170, R.C7192));
-    const r = await calcularRetornoFinanceiro(3, [acerto(R.C7170, 4), acerto(R.C7192, 2)], 100, 3);
+    const r = await calcularRetornoFinanceiro(3, [acerto(R.C7170, 4), acerto(R.C7192, 2)], 100, 3, "quina");
     expect(r).toMatchObject({ custoTotal: 300, qtdNaoCalculavel: 0 });
     expect(r.totalGanho).toBeCloseTo(2224.02, 2);
     expect(r.retornoLiquido).toBeCloseTo(1924.02, 2);
   });
   it("sem nenhum acerto, perde o custo inteiro", async () => {
-    expect(await calcularRetornoFinanceiro(3, [], 7192, 3)).toMatchObject({ custoTotal: 21576, totalGanho: 0, retornoLiquido: -21576 });
+    expect(await calcularRetornoFinanceiro(3, [], 7192, 3, "quina")).toMatchObject({ custoTotal: 21576, totalGanho: 0, retornoLiquido: -21576 });
   });
   it("quina sem ganhador fica fora da soma e é avisada", async () => {
     query.mockResolvedValue(linhas(R.C7192));
-    const r = await calcularRetornoFinanceiro(3, [acerto(R.C7192, 5)], 1, 3);
+    const r = await calcularRetornoFinanceiro(3, [acerto(R.C7192, 5)], 1, 3, "quina");
     expect(r).toMatchObject({ totalGanho: 0, qtdNaoCalculavel: 1 });
     expect(r.premiosDetalhados[0].acumulado).toBe(true);
   });
   it("distribuição de pontos e faixas premiadas de 2 a 5", async () => {
     const pontos = [0, 1, 1, 2, 3, 5];
     query.mockResolvedValue({ rows: pontos.map((p, i) => ({ numero: 7192 - i, data_sorteio: "2026-12-21", pontos: p })) });
-    const r = await conferirJogo(3, [1, 2, 3, 4, 5], [2, 3, 4, 5]);
+    const r = await conferirJogo(3, [1, 2, 3, 4, 5], [2, 3, 4, 5], "quina");
     expect(r.totalConcursosAnalisados).toBe(6);
     expect(r.distribuicaoPontos.reduce((a, d) => a + d.ocorrencias, 0)).toBe(6);
     expect(r.acertosNasFaixas.map((a) => a.pontos).sort()).toEqual([2, 3, 5]);
     expect(r.melhorResultado?.pontos).toBe(5);
   });
-  it.fails("QN-04: 2 acertos no 4084 não aparecem como faixa premiada", async () => {
+  it("QN-04: 2 acertos no 4084 não aparecem como faixa premiada", async () => {
     query.mockResolvedValue({ rows: [{ numero: 4084, data_sorteio: "2016-05-14", pontos: 2 }] });
-    expect((await conferirJogo(3, jogoCom(R.C4084, 2), [2, 3, 4, 5])).acertosNasFaixas).toEqual([]);
+    expect((await conferirJogo(3, jogoCom(R.C4084, 2), [2, 3, 4, 5], "quina")).acertosNasFaixas).toEqual([]);
   });
-  it.fails("QN-04: o retorno não trata o duque do 4084 como prêmio acumulado", async () => {
+  it("QN-04: o retorno não trata o duque do 4084 como prêmio acumulado", async () => {
     query.mockResolvedValue(linhas(R.C4084));
-    expect((await calcularRetornoFinanceiro(3, [acerto(R.C4084, 2)], 1, 1.5)).qtdNaoCalculavel).toBe(0);
+    expect((await calcularRetornoFinanceiro(3, [acerto(R.C4084, 2)], 1, 1.5, "quina")).qtdNaoCalculavel).toBe(0);
   });
 });
 

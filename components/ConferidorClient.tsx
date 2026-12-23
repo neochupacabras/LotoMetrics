@@ -1,5 +1,6 @@
 "use client";
 
+import { PRIMEIRO_CONCURSO_DUQUE_QUINA } from "@/lib/situacao-concurso";
 import { memo, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import SeletorColunasSuperSete from "./SeletorColunasSuperSete";
@@ -418,6 +419,14 @@ const ResultadoConferidor = memo(function ResultadoConferidor({
       </table>
       </div>
 
+      {codigoLoteria === "quina" && (
+        <p className="bloco__nota">
+          Na Quina, 2 acertos só dão prêmio desde o concurso{" "}
+          {PRIMEIRO_CONCURSO_DUQUE_QUINA}, de 16/05/2016. Antes disso, aparecem na
+          distribuição, mas não contam como faixa premiada.
+        </p>
+      )}
+
       <RetornoFinanceiroSection
         codigoLoteria={codigoLoteria}
         acertosNasFaixas={dados.acertosNasFaixas}
@@ -501,8 +510,9 @@ function RetornoFinanceiroSection({
       <p className="bloco__nota">
         Quanto você teria gasto e ganho se tivesse jogado essa combinação em todos os{" "}
         {totalConcursosAnalisados} concursos já sorteados, usando os prêmios reais pagos
-        em cada um. Digite o preço atual da aposta simples — não usamos um valor fixo
-        porque ele muda com o tempo e não temos como garantir que está atualizado.
+        em cada um. Digite o preço da aposta simples: ele vale para todos os concursos, inclusive
+        os antigos, quando a aposta custava menos. Com o preço de hoje, o gasto total fica
+        acima do que teria sido na época.
       </p>
 
       <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>

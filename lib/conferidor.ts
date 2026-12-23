@@ -1,6 +1,7 @@
 import pool from "./db";
 import { contarColunasAcertadas } from "./classificacao";
 import { FAIXAS_DUPLASENA_POR_SORTEIO } from "./probabilidades";
+import { acertosPremiavamNoConcurso } from "./situacao-concurso";
 
 export interface ResultadoConcurso {
   numero: number;
@@ -72,7 +73,8 @@ function agregarResultados(
 export async function conferirJogo(
   loteriaId: number,
   dezenas: number[],
-  faixasPremiadas: number[]
+  faixasPremiadas: number[],
+  codigoLoteria: string
 ): Promise<ResultadoConferidor> {
   const { rows } = await pool.query(
     `SELECT numero, data_sorteio, pontos FROM fn_conferir_jogo($1, $2) ORDER BY numero DESC`,
@@ -85,7 +87,13 @@ export async function conferirJogo(
     pontos: r.pontos,
   }));
 
-  return agregarResultados(resultados, faixasPremiadas);
+  // A distribuição conta todos os concursos; as faixas premiadas, só aqueles
+  // em que essa quantidade de acertos dava prêmio (QN-04).
+  return agregarResultados(
+    resultados,
+    faixasPremiadas,
+    resultados.filter((r) => acertosPremiavamNoConcurso(codigoLoteria, r.numero, r.pontos))
+  );
 }
 
 // Super Sete: `fn_conferir_jogo` faz interseção de conjuntos, o que não
@@ -176,10 +184,14 @@ export interface RetornoFinanceiro {
 
 export async function calcularRetornoFinanceiro(
   loteriaId: number,
-  acertosNasFaixas: ResultadoConcurso[],
+  acertosRecebidos: ResultadoConcurso[], // vêm do navegador
   totalConcursosAnalisados: number,
-  precoAposta: number
+  precoAposta: number,
+  codigoLoteria: string
 ): Promise<RetornoFinanceiro> {
+  const acertosNasFaixas = acertosRecebidos.filter((a) =>
+    acertosPremiavamNoConcurso(codigoLoteria, a.numero, a.pontos)
+  );
   const custoTotal = Math.round(totalConcursosAnalisados * precoAposta * 100) / 100;
 
   if (acertosNasFaixas.length === 0) {
