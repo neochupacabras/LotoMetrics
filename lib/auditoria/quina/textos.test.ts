@@ -59,9 +59,13 @@ describe("QN-07 — probabilidades", () => {
     for (const t of [FUNCIONA, ACUMULA, REGRAS, DICA]) {
       for (const k of [5, 4, 3, 2]) expect(t).toContain(`1 em ${umEm(k).toLocaleString("pt-BR")}`);
     }
-    for (const t of [...Object.values(TEXTOS), QUIZ, ler("app/dicas/dia-de-sorte/page.tsx")]) {
+    for (const t of [...Object.values(TEXTOS), QUIZ]) {
       expect(t).not.toMatch(/65\.000|1 em 37\b|a cada 37\b/);
     }
+    // No Dia de Sorte, 1 em 37 é o valor certo dos 4 acertos dele.
+    const dia = ler("app/dicas/dia-de-sorte/page.tsx");
+    expect(dia).toContain('<td>Quina</td><td className="num">1–80</td><td className="num">1 em 64.107</td>');
+    expect(dia).not.toMatch(/65\.000/);
   });
 
   it("um duque a cada 6 semanas e um terno em quase 3 anos, jogando em todos", () => {

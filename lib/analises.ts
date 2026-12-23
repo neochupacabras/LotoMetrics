@@ -16,6 +16,11 @@ export interface Analise {
 // Dias de sorteio vêm da agenda: quando a Caixa muda, os artigos acompanham.
 const SORTEIOS_QUINA = qtdSorteiosPorSemana("quina");
 const AGENDA_QUINA = agendaPorExtenso("quina");
+const SORTEIOS_DIA = qtdSorteiosPorSemana("diadesorte");
+const AGENDA_DIA = agendaPorExtenso("diadesorte");
+const SORTEIOS_MILIONARIA = qtdSorteiosPorSemana("maismilionaria");
+const AGENDA_MILIONARIA = agendaPorExtenso("maismilionaria");
+const AGENDA_TIMEMANIA = agendaPorExtenso("timemania");
 
 export const ANALISES: Analise[] = [
   {
@@ -1961,8 +1966,8 @@ export const ANALISES: Analise[] = [
         cair nos seus 50 não-marcados.
       </p>
       <p>
-        A probabilidade exata: C(50,20) ÷ C(100,20) ≈ 1 em 100.000. Ou seja, em cerca
-        de 1 em cada 100.000 apostas, você acerta a faixa de 0. É rara, mas acontece.
+        A probabilidade exata: C(50,20) ÷ C(100,20) ≈ 1 em 11.372.636, exatamente a
+        mesma de acertar as 20. É tão rara quanto a faixa principal, mas acontece.
       </p>
 
       <h2>Qual faixa é mais provável?</h2>
@@ -1973,12 +1978,12 @@ export const ANALISES: Analise[] = [
         são raras.
       </p>
       <ul>
-        <li>15 acertos: aproximadamente 1 em 1.400</li>
-        <li>16 acertos: aproximadamente 1 em 7.000</li>
-        <li>17 acertos: aproximadamente 1 em 47.000</li>
-        <li>18 acertos: aproximadamente 1 em 400.000</li>
-        <li>19 acertos: aproximadamente 1 em 5.000.000</li>
-        <li>20 acertos: aproximadamente 1 em 75.000.000</li>
+        <li>15 acertos: 1 em 112</li>
+        <li>16 acertos: 1 em 473</li>
+        <li>17 acertos: 1 em 2.777</li>
+        <li>18 acertos: 1 em 24.236</li>
+        <li>19 acertos: 1 em 352.552</li>
+        <li>20 acertos: 1 em 11.372.636</li>
       </ul>
 
       <h2>A Lotomania é uma boa escolha?</h2>
@@ -2005,7 +2010,7 @@ export const ANALISES: Analise[] = [
     slug: "dia-de-sorte-guia-completo",
     titulo: "Dia de Sorte: guia completo para entender a loteria do mês",
     resumo:
-      "Com sorteios 3 vezes por semana e o menor universo de dezenas (1-31), o Dia de Sorte tem as faixas intermediárias mais acessíveis das loterias federais.",
+      `Com ${SORTEIOS_DIA} sorteios por semana e o menor universo de dezenas (1-31), o Dia de Sorte tem as faixas intermediárias mais acessíveis das loterias federais.`,
     data: "2026-07-09",
     categoria: "diadesorte" as const,
     tempoLeitura: 5,
@@ -2020,8 +2025,8 @@ export const ANALISES: Analise[] = [
       <p>
         Com apenas 31 dezenas disponíveis e 7 sorteadas por concurso, a proporção
         é de 22,6% — bem acima dos 10% da Mega-Sena e ainda abaixo dos 60% da
-        Lotofácil. O efeito prático: acertar 4 dezenas tem probabilidade de 1 em 40,
-        o que torna a 5ª faixa bem mais frequente do que na maioria das loterias.
+        Lotofácil. O efeito prático: acertar 4 dezenas tem probabilidade de 1 em 37,
+        o que torna a 4ª faixa bem mais frequente do que na maioria das loterias.
       </p>
       <p>
         Para quem quer ganhar alguma coisa com mais regularidade, o Dia de Sorte
@@ -2031,9 +2036,9 @@ export const ANALISES: Analise[] = [
 
       <h2>O Mês da Sorte na prática</h2>
       <p>
-        A 6ª faixa paga um prêmio pequeno só por acertar o mês — sem precisar acertar
-        nenhuma dezena. Com probabilidade de 1 em 12, quem joga todo concurso da
-        semana vai acertar o mês em média uma vez por mês. É um detalhe que torna o
+        A 5ª faixa paga um prêmio pequeno só por acertar o mês — sem precisar acertar
+        nenhuma dezena. Com probabilidade de 1 em 12, quem joga em todos os
+        concursos acerta o mês, em média, uma vez a cada ${Math.round(12 / SORTEIOS_DIA)} semanas. É um detalhe que torna o
         jogo mais frequentemente "lucrativo" em pequena escala.
       </p>
       <p>
@@ -2421,8 +2426,9 @@ export const ANALISES: Analise[] = [
       <p>
         Combinando todas as faixas premiadas (0, 15 a 20 acertos), a chance de um
         único cartão ser premiado em algum nível, num único concurso, fica
-        em torno de 1 em 100. Jogando o mesmo cartão toda semana (a Lotomania sorteia
-        aos sábados), isso equivale, em expectativa, a um prêmio a cada 2 anos —
+        em torno de 1 em 88. Jogando o mesmo cartão em todos os concursos (a Lotomania
+        sorteia ${agendaPorExtenso("lotomania")}), isso equivale, em expectativa, a
+        um prêmio a cada 7 meses, quase sempre o de 15 acertos —
         um número útil para calibrar expectativa, não uma promessa: cada concurso
         continua sendo um evento independente, sem nenhuma "conta" acumulada a seu
         favor.
@@ -3002,13 +3008,13 @@ export const ANALISES: Analise[] = [
     slug: "como-jogar-dia-de-sorte-regras-completas",
     titulo: "Como jogar no Dia de Sorte: regras e preço",
     resumo:
-      "7 a 15 dezenas de 1 a 31, mais um Mês da Sorte — sorteios agora de segunda a sábado. Entenda como essa loteria, menos conhecida, funciona de verdade.",
+      `7 a 15 dezenas de 1 a 31, mais um Mês da Sorte — ${SORTEIOS_DIA} sorteios por semana. Entenda como essa loteria, menos conhecida, funciona de verdade.`,
     data: "2026-08-24",
     categoria: "diadesorte" as const,
     tempoLeitura: 4,
     perguntasFrequentes: [
       { pergunta: "Quanto custa jogar no Dia de Sorte?", resposta: "A aposta mínima, com 7 dezenas, custa R$ 2,50 — uma das mais baratas entre todas as loterias da Caixa." },
-      { pergunta: "Que dia é o sorteio do Dia de Sorte?", resposta: "De segunda a sábado, às 21h (horário de Brasília) — agenda ampliada de 3 para 6 sorteios semanais a partir de 29 de junho de 2026." },
+      { pergunta: "Que dia é o sorteio do Dia de Sorte?", resposta: `Dias de sorteio: ${AGENDA_DIA} (horário de Brasília). A agenda foi ampliada de 3 para 6 sorteios semanais em 29/06/2026, e desde 19/07/2026 o sorteio de sábado passou para domingo.` },
       { pergunta: "O que é o Mês da Sorte?", resposta: "Além das dezenas, você escolhe um dos 12 meses do ano. Há uma faixa de prêmio própria para quem acerta só o mês, mesmo sem acertar nenhuma dezena." },
       { pergunta: "Quantos números eu escolho no Dia de Sorte?", resposta: "De 7 a 15 números, entre 1 e 31, mais 1 mês entre os 12 disponíveis." },
     ],
@@ -3029,9 +3035,9 @@ export const ANALISES: Analise[] = [
 
       <h2>Quando é o sorteio</h2>
       <p>
-        <strong>De segunda a sábado, às 21h</strong> (horário de Brasília). Essa
-        agenda foi ampliada recentemente — o Dia de Sorte passou de 3 para 6
-        sorteios semanais a partir de 29 de junho de 2026.
+        Dias de sorteio: <strong>${AGENDA_DIA}</strong> (horário de Brasília). O Dia
+        de Sorte passou de 3 para 6 sorteios semanais em 29/06/2026, e desde
+        19/07/2026 o sorteio de sábado passou para domingo de manhã.
       </p>
 
       <h2>Faixas de premiação</h2>
@@ -3062,7 +3068,7 @@ export const ANALISES: Analise[] = [
     tempoLeitura: 5,
     perguntasFrequentes: [
       { pergunta: "Quanto custa jogar na +Milionária?", resposta: "A aposta mínima, com 6 dezenas e 2 trevos, custa R$ 6,00." },
-      { pergunta: "Que dia é o sorteio da +Milionária?", resposta: "Quartas e sábados, às 21h (horário de Brasília)." },
+      { pergunta: "Que dia é o sorteio da +Milionária?", resposta: `Dias de sorteio: ${AGENDA_MILIONARIA} (horário de Brasília). Desde 19/07/2026 o sorteio de sábado passou para domingo.` },
       { pergunta: "O que são os trevos da +Milionária?", resposta: "Um segundo sorteio independente das dezenas: você escolhe de 2 a 6 trevos entre 1 e 6, e a Caixa sorteia 2. Há inclusive uma faixa de prêmio para quem acerta só os trevos." },
       { pergunta: "Qual o prêmio mínimo garantido da +Milionária?", resposta: "R$ 10 milhões para a faixa principal (6 dezenas + 2 trevos) — o maior piso garantido entre as loterias da Caixa." },
     ],
@@ -3082,8 +3088,9 @@ export const ANALISES: Analise[] = [
 
       <h2>Quando é o sorteio</h2>
       <p>
-        <strong>Quartas e sábados, às 21h</strong> (horário de Brasília) — 2
-        sorteios semanais.
+        Dias de sorteio: <strong>${AGENDA_MILIONARIA}</strong> (horário de Brasília)
+        — ${SORTEIOS_MILIONARIA} sorteios semanais. Desde 19/07/2026 o sorteio de
+        sábado passou para domingo de manhã.
       </p>
 
       <h2>Faixas de premiação</h2>
@@ -3116,7 +3123,7 @@ export const ANALISES: Analise[] = [
     tempoLeitura: 4,
     perguntasFrequentes: [
       { pergunta: "Quanto custa jogar na Timemania?", resposta: "A aposta mínima, com 10 dezenas, custa R$ 3,50." },
-      { pergunta: "Que dia é o sorteio da Timemania?", resposta: "Terças, quintas e sábados, às 21h (horário de Brasília)." },
+      { pergunta: "Que dia é o sorteio da Timemania?", resposta: `Dias de sorteio: ${AGENDA_TIMEMANIA} (horário de Brasília). Desde 19/07/2026 o sorteio de sábado passou para domingo.` },
       { pergunta: "O que é o Time do Coração na Timemania?", resposta: "Além das dezenas, você escolhe um time de futebol entre os cadastrados pela Caixa. Há uma faixa de prêmio exclusiva para quem acerta o time sorteado, mesmo com zero dezenas certas." },
       { pergunta: "Com quantos pontos a Timemania já paga prêmio?", resposta: "A partir de 3 acertos das 7 dezenas sorteadas." },
     ],
@@ -3136,7 +3143,8 @@ export const ANALISES: Analise[] = [
 
       <h2>Quando é o sorteio</h2>
       <p>
-        <strong>Terças, quintas e sábados, às 21h</strong> (horário de Brasília).
+        Dias de sorteio: <strong>${AGENDA_TIMEMANIA}</strong> (horário de Brasília).
+        Desde 19/07/2026 o sorteio de sábado passou para domingo de manhã.
       </p>
 
       <h2>Faixas de premiação</h2>

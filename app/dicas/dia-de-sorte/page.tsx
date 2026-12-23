@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso, qtdSorteiosPorSemana } from "@/lib/calendario";
 
+const SORTEIOS = qtdSorteiosPorSemana("diadesorte");
 const TITULO = "Dia de Sorte: como funciona, probabilidades e o Mês da Sorte";
 const DESCRICAO =
   "7 dezenas de 1 a 31 mais um mês sorteado — a mecânica do Dia de Sorte explicada com probabilidades exatas e o papel do Mês da Sorte nas faixas de premiação.";
@@ -53,11 +55,11 @@ export default function ArtigoDiaDeSortePage() {
         <p>
           O apostador escolhe entre 7 e 15 números de 1 a 31 e um mês do ano (janeiro
           a dezembro). A Caixa sorteia 7 dezenas de 1 a 31 e um mês. As faixas de
-          premiação são baseadas na quantidade de dezenas acertadas — e o mês entra
-          como elemento adicional em algumas faixas.
+          premiação são baseadas na quantidade de dezenas acertadas — e o mês tem
+          uma faixa própria, somada às outras.
         </p>
         <p>
-          Os sorteios acontecem três vezes por semana (terça, quinta e sábado), às 20h.
+          São {SORTEIOS} sorteios por semana: {agendaPorExtenso("diadesorte")} (horário de Brasília).
           O Dia de Sorte existe desde maio de 2018.
         </p>
 
@@ -72,28 +74,26 @@ export default function ArtigoDiaDeSortePage() {
               </tr>
             </thead>
             <tbody>
-              <tr><td>1ª</td><td className="num">7 acertos + mês correto</td><td className="num">1 em 14.348.907</td></tr>
-              <tr><td>2ª</td><td className="num">7 acertos (sem o mês)</td><td className="num">1 em 1.196.576</td></tr>
-              <tr><td>3ª</td><td className="num">6 acertos</td><td className="num">1 em 14.502</td></tr>
-              <tr><td>4ª</td><td className="num">5 acertos</td><td className="num">1 em 524</td></tr>
-              <tr><td>5ª</td><td className="num">4 acertos</td><td className="num">1 em 40</td></tr>
-              <tr><td>6ª</td><td className="num">Mês correto (sem acertos)</td><td className="num">1 em 12</td></tr>
-              <tr><td>7ª</td><td className="num">2 acertos + mês correto</td><td className="num">1 em 18</td></tr>
+              <tr><td>1ª</td><td className="num">7 acertos</td><td className="num">1 em 2.629.575</td></tr>
+              <tr><td>2ª</td><td className="num">6 acertos</td><td className="num">1 em 15.652</td></tr>
+              <tr><td>3ª</td><td className="num">5 acertos</td><td className="num">1 em 454</td></tr>
+              <tr><td>4ª</td><td className="num">4 acertos</td><td className="num">1 em 37</td></tr>
+              <tr><td>5ª</td><td className="num">Mês da Sorte (com qualquer número de acertos)</td><td className="num">1 em 12</td></tr>
             </tbody>
           </table>
         </div>
         <p>
-          A faixa do mês (6ª) é interessante: mesmo sem acertar nenhuma dezena, acertar
+          A faixa do mês (5ª) é interessante: mesmo sem acertar nenhuma dezena, acertar
           o mês sorteado paga um prêmio fixo pequeno. Com probabilidade de 1 em 12, é
-          a faixa mais acessível da loteria — em média, quem joga regularmente acerta
-          o mês uma vez a cada 4 semanas.
+          a faixa mais acessível da loteria — em média, quem joga em todos os concursos
+          acerta o mês uma vez a cada {Math.round(12 / SORTEIOS)} semanas.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>O papel do Mês da Sorte</h2>
         <p>
-          O mês funciona como um multiplicador de faixas: acertar 7 dezenas sem o mês
-          paga a 2ª faixa. Acertar 7 dezenas <em>e</em> o mês paga a 1ª faixa, que
-          é aproximadamente 12 vezes mais rara (e por isso tem um prêmio maior).
+          O mês é uma premiação à parte, que se soma às outras: ele não muda a faixa
+          das dezenas. Quem acerta 7 dezenas leva a 1ª faixa com ou sem o mês; se
+          também acertar o mês, recebe os dois prêmios.
         </p>
         <p>
           A probabilidade de acertar o mês é sempre 1 em 12, independente de qual mês
@@ -118,7 +118,7 @@ export default function ArtigoDiaDeSortePage() {
               </tr>
             </thead>
             <tbody>
-              <tr><td>Dia de Sorte</td><td className="num">1–31</td><td className="num">1 em 40</td></tr>
+              <tr><td>Dia de Sorte</td><td className="num">1–31</td><td className="num">1 em 37</td></tr>
               <tr><td>Quina</td><td className="num">1–80</td><td className="num">1 em 64.107</td></tr>
               <tr><td>Mega-Sena</td><td className="num">1–60</td><td className="num">1 em 2.332</td></tr>
             </tbody>

@@ -206,7 +206,7 @@ const BANCO: Pergunta[] = [
       "Na Lotomania, você pode ganhar um prêmio acertando zero dos 20 números sorteados.",
     resposta: "verdade",
     explicacao:
-      "A Lotomania tem uma faixa especial de '0 acertos': se nenhum dos 20 números sorteados estiver entre os 50 que você marcou, você ganha. Com 100 números disponíveis e 50 marcados, há uma chance de aproximadamente 1 em 100.000 de todos os 20 sorteados caírem exatamente nos 50 que você não marcou.",
+      "A Lotomania tem uma faixa especial de '0 acertos': se nenhum dos 20 números sorteados estiver entre os 50 que você marcou, você ganha. Com 100 números disponíveis e 50 marcados, a chance de todos os 20 sorteados caírem exatamente nos 50 que você não marcou é de 1 em 11.372.636, a mesma de acertar os 20.",
     link: { href: "/dicas/lotomania", label: "Artigo: Lotomania" },
   },
   {
@@ -259,10 +259,10 @@ const BANCO: Pergunta[] = [
   },
   {
     afirmacao:
-      "No Dia de Sorte, um apostador que sempre escolhe o mesmo mês vai acertar o Mês da Sorte em média uma vez por mês, jogando 3 vezes por semana.",
+      "No Dia de Sorte, um apostador que sempre escolhe o mesmo mês vai acertar o Mês da Sorte em média uma vez a cada 12 concursos.",
     resposta: "verdade",
     explicacao:
-      "Com 12 meses possíveis e 1 sorteado, a probabilidade de acertar o mês em qualquer concurso é 1/12. Jogando 3 vezes por semana (≈13 vezes por mês), a probabilidade de acertar pelo menos uma vez no mês é 1-(11/12)¹³ ≈ 68%. Em média, um ganhador do mês a cada 12 concursos = aproximadamente 1 vez por mês.",
+      "Com 12 meses possíveis e 1 sorteado, a probabilidade de acertar o mês em qualquer concurso é 1/12, ou seja, um acerto a cada 12 concursos em média. É só uma média: a chance de acertar pelo menos uma vez em 12 concursos é 1-(11/12)¹² ≈ 65%, e trocar de mês não muda nada.",
     link: { href: "/dicas/dia-de-sorte", label: "Artigo: Dia de Sorte" },
   },
   {
