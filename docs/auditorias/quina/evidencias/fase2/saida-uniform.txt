@@ -1,0 +1,11 @@
+χ² observado 101.4 média simulada 78.6 p Monte Carlo 0.0413 (62/1500)
+concursos 1-1000: χ² 73.8
+concursos 1001-2000: χ² 82.8
+concursos 2001-3000: χ² 90.6
+concursos 3001-4000: χ² 56.9
+concursos 4001-5000: χ² 76.1
+concursos 5001-6000: χ² 80.3
+concursos 6001-7000: χ² 84.6
+concursos 7001-7192: χ² 85.8
+ciclo esperado (exato): 77.836
+ciclo simulado: média 77.82 P5 53 P50 74 P95 115 min 37 max 210

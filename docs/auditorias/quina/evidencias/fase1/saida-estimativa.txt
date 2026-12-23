@@ -1,0 +1,2 @@
+n 120 P10/P50/P90 [0.957, 0.994, 1.026]
+incremento do acumulado/arrecadacao mediana 0.1073 35% bruto= 0.1533 35% liquido= 0.1073

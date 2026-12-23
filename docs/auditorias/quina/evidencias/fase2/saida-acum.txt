@@ -1,0 +1,9 @@
+site séries 2654 média 2.71 recorde 29 (7122-7150, 28 sem ganhador) >=3 844 >=7 258
+correto séries 2655 média 2.71 recorde 29 (7122-7150, 28 sem ganhador) >=3 845 >=7 258
+série do site que atravessa o 5002: {"ini":4994,"fim":5007,"dur":14,"g":1,"v":3959908.92} | corretas: [{"ini":4994,"fim":5002,"dur":9,"g":0,"v":0},{"ini":5003,"fim":5007,"dur":5,"g":1,"v":3959908.92}]
+10 maiores prêmios por aposta: 6462E:76.6 6423:51.1 6487:43.2 7173E:39.6 6599:36.6 6196:36.3 7118:34.1 6849:33.2 5064:32.7 5299E:30.5 | especiais entre eles 3
+5 maiores em concurso comum: 6423:51.1 6487:43.2 6599:36.6 6196:36.3 7118:34.1
+5 maiores totais na quina: 6760E:250 (13) 7051E:239 (9) 6462E:230 (3) 6172E:217 (8) 5590E:205 (8)
+média das séries desde 1994 2.71 n 2654
+média das séries desde 2024 7.25 n 120
+mais ganhadores na quina: 24 no 211

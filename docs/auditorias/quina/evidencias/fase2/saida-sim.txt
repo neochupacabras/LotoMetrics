@@ -1,0 +1,14 @@
+histórico completo         7192 | ref. do site 8.92% minha 8.92% | preço da época 20.99% | custo R$ 21576.00 x 9167.75 | peso das faixas 11%/32%/41%/15%
+2057+ (preço conhecido)    5136 | ref. do site 11.29% minha 11.29% | preço da época 21.37% | custo R$ 15408.00 x 8139.75 | peso das faixas 12%/32%/39%/17%
+2057 a 4084 (sem duque)    2028 | ref. do site 8.09% minha 8.09% | preço da época 28.90% | custo R$ 6084.00 x 1702.25 | peso das faixas 10%/36%/54%/0%
+4085+ (com duque)          3108 | ref. do site 13.38% minha 13.38% | preço da época 19.38% | custo R$ 9324.00 x 6437.50 | peso das faixas 12%/31%/33%/24%
+6770+ (R$ 3,00)            423 | ref. do site 16.33% minha 16.33% | preço da época 16.34% | custo R$ 1269.00 x 1268.50 | peso das faixas 12%/33%/28%/27%
+últimos 100 (grátis)       100 | ref. do site 17.02% minha 17.02% | preço da época 17.05% | custo R$ 300.00 x 299.50 | peso das faixas 14%/33%/27%/26%
+só regulares 4085+         3096 | ref. do site 13.24% minha 13.24% | preço da época 19.17% | custo R$ 9288.00 x 6412.50 | peso das faixas 11%/31%/34%/24%
+só especiais               17 | ref. do site 43.76% minha 43.76% | preço da época 75.02% | custo R$ 51.00 x 29.75 | peso das faixas 70%/15%/10%/5%
+Monte Carlo 700 jogos x 7192: retorno com R$ 3 mediana 5.2% p5 2.9% p95 33.7%
+acertos por jogo: quadra 0.113 esp 0.112 | terno 8.43 esp 8.30 | duque pago 86.9 esp 87.3
+duque 'acumulado' por jogo em 3677-4084: 11.4 esperado 11.5 | duque acumulado fora desse trecho: 0
+Conferidor: 2 acertos antes do 4085 listados como faixa premiada, por jogo: 114.7 | simulador x conferência, divergências: 0 | maior seca mediana 1672
+faixas com 0 ganhadores e valor 0 fora da quina: []
+descrições de faixa: 1=5 acertos, 2=4 acertos, 3=3 acertos, 4=2 acertos

@@ -1,0 +1,8 @@
+historico 7192 sem ganhador na faixa 1: 63.1% arrecadacao mediana 7211043.0
+desde 2024 863 sem ganhador na faixa 1: 86.1% arrecadacao mediana 9702609.0
+2026 277 sem ganhador na faixa 1: 88.4% arrecadacao mediana 10235103.0
+2026 sem especiais 275 sem ganhador na faixa 1: 89.1% arrecadacao mediana 10204932.0
+sequencias >=10: 87 maior 28
+apostas simples (preco 3) mediana 3248898.0 min 1236177.0 max 7450001.0
+duque pago: min/mediana/max em 2026 (2.92, 4.64, 6.41)
+faixa1 >15 mi em concurso regular desde 2024 29

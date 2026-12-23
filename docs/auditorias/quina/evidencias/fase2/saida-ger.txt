@@ -1,0 +1,11 @@
+atrasadas 73,56,10,32,70,8,12,43,51,46 | frequentes 4,26,52,44,49,16,29,31,53,5 | pares 3 | soma {"min":190,"max":219} | primos 1,2 | ciclo 12 faltantes
+sem filtro: 300000 jogos, inválidos 0 χ² (79 gl; 1% acima de 111,1) 87.9 | soma média 202.54 desvio 50.29 (teórico 202,5 / 50,31)
+preset simples: atendeu 29266 de 30000 (97.6%) violações 0
+  mais presentes 73:32% 8:31% 43:31% 10:31% 12:31% 56:30% 46:30% 70:30% 32:30% 51:30% | sem filtro 6,25%
+tamanho 5 -> 5 5
+tamanho 6 -> 6 6
+tamanho 15 -> 15 15
+impossível -> atendeu false [ 'soma' ]
+exclui 76 -> Não há dezenas suficientes disponíveis após as exclusões.
+conflito -> A dezena 7 está ao mesmo tempo entre as obrigatórias e as excluídas.
+data da sorte: 32873 datas, χ² (79 gl) 82.6 reprodutível true

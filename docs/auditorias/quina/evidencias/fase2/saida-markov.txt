@@ -1,0 +1,5 @@
+base média 1.250% | diferença média absoluta: média 0.174 mín 0.136 máx 0.220
+ordem dos concursos embaralhada: média 0.178
+maior intervalo por acaso: mediana 168 P95 208 P99 232 | >=247: 14 de 3000
+mc_d [{"ocorrencias":2679,"percentual":37.25,"qtd_centro":3,"qtd_moldura":2},{"ocorrencias":1866,"percentual":25.95,"qtd_centro":4,"qtd_moldura":1},{"ocorrencias":1610,"percentual":22.39,"qtd_centro":2,"qt
+mc_f [{"frequencia":14317,"percentual":39.81,"zona":"moldura"},{"frequencia":21643,"percentual":60.19,"zona":"centro"}]
