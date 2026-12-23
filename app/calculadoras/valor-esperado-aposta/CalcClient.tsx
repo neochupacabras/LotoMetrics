@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
+import { REPASSE, REPASSE_PCT } from "@/lib/repasse";
 import { precoAtual } from "@/lib/precos-loteria";
 
 function fmtBRL(v: number): string {
@@ -61,13 +62,13 @@ export function CalcValorEsperado() {
         </div>
         {/* A calculadora considera um único prêmio. Na Lotofácil, os prêmios de
             11 a 14 acertos pesam muito no retorno: só a faixa de 15 dá ~13%,
-            o total é ~43,79% (auditoria da Lotofácil, LF-29). */}
+            o total é o de lib/repasse.ts (auditoria da Lotofácil, LF-29). */}
         <p className="calc-info" style={{ marginTop: 12, fontSize: "0.82rem" }}>
           Os exemplos consideram só a faixa principal. Na Lotofácil, somando as faixas de
-          11 a 14 acertos, a Caixa devolve em média 43,79% do valor apostado — cerca de
-          R$ 1,53 a cada aposta de R$ 3,50. Na Mega-Sena, a quina e a quadra
+          11 a 14 acertos, a Caixa devolve em média {REPASSE} do valor apostado — cerca de
+          R$ {((3.5 * REPASSE_PCT) / 100).toFixed(2).replace(".", ",")} a cada aposta de R$ 3,50. Na Mega-Sena, a quina e a quadra
           ficam de fora do exemplo: recebem 10% do prêmio bruto cada, o equivalente
-          a 8,76% da arrecadação somadas.
+          a {(REPASSE_PCT * 0.2).toFixed(2).replace(".", ",")}% da arrecadação somadas.
         </p>
       </div>
 
@@ -80,9 +81,9 @@ export function CalcValorEsperado() {
             : `Em média, você ganha ${fmtBRL(evLiquido)} a cada aposta dessas`}
         </div>
         <div className="calc-metricas" style={{ marginTop: 16 }}>
-          <div className="calc-metrica"><div className="calc-metrica__valor">{(probabilidade * 100).toFixed(8)}%</div><div className="calc-metrica__label">Probabilidade</div></div>
+          <div className="calc-metrica"><div className="calc-metrica__valor">{(probabilidade * 100).toFixed(8).replace(".", ",")}%</div><div className="calc-metrica__label">Probabilidade</div></div>
           <div className="calc-metrica"><div className="calc-metrica__valor" style={{ color: evLiquido < 0 ? "var(--rust)" : "var(--pine)" }}>{fmtBRL(evLiquido)}</div><div className="calc-metrica__label">Valor esperado líquido</div></div>
-          <div className="calc-metrica"><div className="calc-metrica__valor">{(retornoPorReal * 100).toFixed(1)}%</div><div className="calc-metrica__label">Retorno por real gasto</div></div>
+          <div className="calc-metrica"><div className="calc-metrica__valor">{(retornoPorReal * 100).toFixed(1).replace(".", ",")}%</div><div className="calc-metrica__label">Retorno por real gasto</div></div>
         </div>
       </div>
     </div>

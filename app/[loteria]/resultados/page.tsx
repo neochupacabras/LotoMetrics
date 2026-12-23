@@ -10,7 +10,8 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import BotaoExportarCsv from "@/components/BotaoExportarCsv";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
 import { getConcursosPaginado, getLoteriaPorCodigo, getUltimoConcurso } from "@/lib/queries";
-import { formatarData, formatarMoeda, isCodigoLoteriaValido } from "@/lib/format";
+import { formatarData, formatarMoeda, isCodigoLoteriaValido, formatarMoedaInformada } from "@/lib/format";
+import { ROTULO_SITUACAO, situacaoConcurso } from "@/lib/situacao-concurso";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 
 // ISR: a página mais visitada de cada loteria. Antes ela lia ?pagina=N, o
@@ -126,7 +127,7 @@ export default async function ResultadosPage({
                 {ultimo.acumulado ? (
                   <span className="badge badge--acumulou">Acumulou</span>
                 ) : (
-                  <span className="badge badge--teve-ganhador">Teve ganhador</span>
+                  <span className="badge badge--teve-ganhador">{ROTULO_SITUACAO[situacaoConcurso(ultimo, codigoLoteria)]}</span>
                 )}
               </dd>
             </div>
@@ -136,7 +137,7 @@ export default async function ResultadosPage({
             </div>
             <div>
               <dt>Estimativa do próximo prêmio</dt>
-              <dd>{formatarMoeda(ultimo.valorEstimadoProximo)}</dd>
+              <dd>{formatarMoedaInformada(ultimo.valorEstimadoProximo)}</dd>
             </div>
           </dl>
 

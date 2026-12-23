@@ -16,15 +16,17 @@ import CompartilharJogoSimulador from "./CompartilharJogoSimulador";
 import AvisoJogoSimulador from "./AvisoJogoSimulador";
 import { usePlanoUsuario } from "@/components/auth/PlanoUsuarioProvider";
 import { limiteHistoricoPorPlano } from "@/lib/simulador-plano";
+import { contar } from "@/lib/format";
+import { repasseComHistorico } from "@/lib/repasse";
 import "./simulador-campo.css";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatarReais(v: number): string {
   const abs = Math.abs(v);
-  if (abs >= 1_000_000) return `${v < 0 ? "-" : ""}R$${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 1_000) return `${v < 0 ? "-" : ""}R$${(abs / 1_000).toFixed(0)}K`;
-  return `${v < 0 ? "-" : ""}R$${abs.toFixed(2)}`;
+  if (abs >= 1_000_000) return `${v < 0 ? "-" : ""}R$ ${(abs / 1_000_000).toFixed(2).replace(".", ",")} mi`;
+  if (abs >= 1_000) return `${v < 0 ? "-" : ""}R$ ${(abs / 1_000).toFixed(0)} mil`;
+  return `${v < 0 ? "-" : ""}R$ ${abs.toFixed(2).replace(".", ",")}`;
 }
 
 function formatarReaisSimples(v: number): string {
@@ -172,7 +174,7 @@ function CardsResumo({ r, cor }: { r: ResultadoSimulacao; cor?: string }) {
           {formatarReaisSimples(r.totalGanho)}
         </span>
         <span className="simulador-hist-card-detalhe">
-          em {r.porFaixa.reduce((s, f) => s + f.qtd, 0)} prêmios
+          em {contar(r.porFaixa.reduce((s, f) => s + f.qtd, 0), "prêmio", "prêmios")}
         </span>
       </div>
       <div className="simulador-hist-card cartao-elevado">
@@ -641,7 +643,8 @@ export default function SimuladorHistoricoClient({
           />
 
           <InsightCallout kicker="Traduzindo pra reais">
-            Se você tivesse jogado esse jogo desde sempre, {resultado.saldoFinal >= 0
+            Se você tivesse jogado esse jogo nos{" "}
+            {resultado.totalConcursos.toLocaleString("pt-BR")} concursos analisados, {resultado.saldoFinal >= 0
               ? "teria fechado no positivo"
               : "teria perdido dinheiro"}: saldo final de{" "}
             <strong>{formatarReaisSimples(resultado.saldoFinal)}</strong> — um retorno de{" "}
@@ -660,7 +663,7 @@ export default function SimuladorHistoricoClient({
                 .
               </>
             )}{" "}
-            Os 43,79% da arrecadação que a Caixa destina a prêmios não são o retorno
+            Os {repasseComHistorico(codigoLoteria)} que a Caixa destina a prêmios não são o retorno
             esperado de um jogo: parte desse valor vai para reservas de concursos
             especiais e, nas loterias que acumulam, o prêmio principal fica concentrado
             em poucos concursos.

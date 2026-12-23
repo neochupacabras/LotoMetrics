@@ -88,6 +88,8 @@ export function formatarMoedaCompacta(valor: number): string {
   return formatarMoeda(valor);
 }
 
+const CONCURSOS_SEM_RANKING = 100;
+
 function descricaoFaixa(p: PremiacaoFaixa): string {
   const d = p.descricaoFaixa?.trim();
   return d ? d.toLowerCase() : `a ${p.faixa}ª faixa`;
@@ -181,15 +183,20 @@ export function montarResumoConcurso(e: EntradaResumo): ResumoConcurso {
 
     // Ranking só faz sentido com ganhador; valores são nominais (sem
     // correção pela inflação), então "da história" é por aposta e em valores
-    // da época.
-    if (faixa1 && faixa1.qtdGanhadores > 0 && contexto.premiosMaioresHistorico !== null) {
+    // da época. A posição só olha concursos até este, e a página fica no ar
+    // depois que outros a superam: o texto diz "até este concurso" (auditoria
+    // da Quina, QN-19). Nos primeiros concursos, o ranking não diz nada.
+    if (
+      faixa1 && faixa1.qtdGanhadores > 0 && contexto.premiosMaioresHistorico !== null &&
+      concurso.numero > CONCURSOS_SEM_RANKING
+    ) {
       const posHist = contexto.premiosMaioresHistorico + 1;
       if (posHist === 1) {
-        p1 += ` É o maior prêmio por aposta já pago ${de} ${nomeLoteria} (em valores nominais).`;
+        p1 += ` Até este concurso, nenhum prêmio por aposta ${de} ${nomeLoteria} tinha sido maior (em valores nominais).`;
       } else if (posHist <= 10) {
-        p1 += ` É o ${posHist}º maior prêmio por aposta da história ${de} ${nomeLoteria} (em valores nominais).`;
+        p1 += ` Era, até este concurso, o ${posHist}º maior prêmio por aposta da história ${de} ${nomeLoteria} (em valores nominais).`;
       } else if (contexto.premiosMaioresAno === 0) {
-        p1 += ` É o maior prêmio por aposta ${de} ${nomeLoteria} no ano até aqui.`;
+        p1 += ` Era, até este concurso, o maior prêmio por aposta ${de} ${nomeLoteria} no ano.`;
       }
     }
   }

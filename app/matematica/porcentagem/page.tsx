@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NAO_REPASSADO_POR_100, REPASSE, REPASSE_POR_100 } from "@/lib/repasse";
 import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
@@ -119,15 +120,15 @@ export default function ArtigoPorcentagemPage() {
 
         <h2 className="mat-h2">Porcentagem e loteria: retorno ao apostador</h2>
         <p>
-          A Caixa divulga que repassa aproximadamente 45% da arrecadação
-          em prêmios na Mega-Sena. Isso significa que, a cada R$100 apostados
-          por todos os jogadores juntos, R$45 voltam como prêmio e R$55
-          ficam com a Caixa (destinados a educação, despesas operacionais etc.).
+          Por lei, {REPASSE} da arrecadação da Mega-Sena vai para prêmios. Isso
+          significa que, a cada R$ 100 apostados por todos os jogadores juntos,{" "}
+          {REPASSE_POR_100} voltam como prêmio e {NAO_REPASSADO_POR_100} têm outros destinos
+          (seguridade social, segurança pública, esporte, despesas operacionais etc.).
         </p>
         <p>
           Esse percentual se chama <strong>retorno ao apostador</strong> (em inglês:{" "}
-          <em>return to player</em> ou RTP). Para a Lotofácil, é um pouco mais
-          alto — cerca de 55%. Para comparação, máquinas caça-níqueis em cassinos
+          <em>return to player</em> ou RTP). Para a Lotofácil e a
+          Quina, é o mesmo. Para comparação, máquinas caça-níqueis em cassinos
           legalizados costumam ter RTP entre 85% e 98%.
         </p>
         <p>

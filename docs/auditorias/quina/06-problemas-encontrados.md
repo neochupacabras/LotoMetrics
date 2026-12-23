@@ -11,29 +11,29 @@ Fase 6; plano em `07`.
 | QN-02 | Alto | Simulador cobra R$ 3,00 em todo o histórico | Comprovado e medido |
 | QN-03 | Alto | Projeção falha no São João, na Quina Friday e no concurso seguinte | Comprovado e medido |
 | QN-04 | Médio | Duque contado antes de existir, no simulador e no Conferidor | Comprovado e medido |
-| QN-05 | Alto (corrigido, `10`) | Artigos dizem que a Quina acumula pouco | Comprovado |
-| QN-06 | Médio (corrigido, `10`) | Dias, horário e número de sorteios errados nos textos | Comprovado |
-| QN-07 | Baixo (corrigido, `10`) | Quadra "1 em 65.000" e duque "1 em 37" | Comprovado |
-| QN-08 | Baixo (corrigido, `10`) | Total de concursos desatualizado | Comprovado |
-| QN-09 | Médio (corrigido, `10`) | Duque chamado de faixa mais acessível de todas as loterias | Comprovado |
+| QN-05 | Alto (corrigido e publicado, `10`) | Artigos dizem que a Quina acumula pouco | Comprovado |
+| QN-06 | Médio (corrigido e publicado, `10`) | Dias, horário e número de sorteios errados nos textos | Comprovado |
+| QN-07 | Baixo (corrigido e publicado, `10`) | Quadra "1 em 65.000" e duque "1 em 37" | Comprovado |
+| QN-08 | Baixo (corrigido e publicado, `10`) | Total de concursos desatualizado | Comprovado |
+| QN-09 | Médio (corrigido e publicado, `10`) | Duque chamado de faixa mais acessível de todas as loterias | Comprovado |
 | QN-10 | Informativo | Relatório PDF não cobre a Quina; preços fixos antigos | Comprovado |
 | QN-11 | Informativo | Conferidor e simulador só aceitam 5 dezenas | Limitação |
-| QN-12 | Baixo | Textos dizem 43,79%; o repasse é de 41,68% desde 13/12/2026 | Comprovado (compartilhado) |
+| QN-12 | Baixo (corrigido, `11`) | Textos dizem 43,79%; o repasse é de 41,68% desde 13/12/2026 | Comprovado (compartilhado) |
 | QN-13 | Baixo | Série de acúmulo não fecha em especial sem ganhador | Comprovado |
 | QN-14 | Baixo | Texto "vendas crescem cerca de 20%" não vale para a Quina | Comprovado |
-| QN-15 | Baixo | Chance do fechamento arredondada para inteiro | Comprovado |
+| QN-15 | Baixo (corrigido, `11`) | Chance do fechamento arredondada para inteiro | Comprovado |
 | QN-16 | Baixo | "Mínimo garantido" maior que o prêmio estimado | Comprovado nos dados |
 | QN-17 | Informativo | Transições (Markov): código sem uso e sem função no banco | Comprovado |
 | QN-18 | Informativo | Total de combinações impreciso com 15 números | Comprovado |
-| QN-19 | Médio | Página antiga diz "maior prêmio da história" quando já não é | Comprovado (compartilhado) |
-| QN-20 | Baixo | "Teve ganhador" em concurso especial sem ganhador | Comprovado (compartilhado) |
-| QN-21 | Baixo | Simulador diz "desde sempre" ao mostrar 100 concursos | Comprovado (compartilhado) |
-| QN-22 | Médio (corrigido, `10`) | Título de artigo diz que a Quina é mais difícil que a Mega-Sena | Comprovado |
-| QN-23 | Baixo | Acúmulos conta como acúmulo o concurso que teve ganhador logo de cara | Comprovado (compartilhado) |
-| QN-24 | Baixo | Dado ausente aparece como R$ 0,00 | Comprovado |
-| QN-25 | Baixo | Analisador e Equilíbrio dão vereditos opostos; legenda errada | Comprovado (compartilhado) |
-| QN-26 | Baixo | Calculadora: "aumenta proporcionalmente a chance de cada faixa" | Comprovado (compartilhado) |
-| QN-27 | Baixo | Formatação: ponto decimal, plural, arredondamentos | Comprovado (compartilhado) |
+| QN-19 | Médio (corrigido, `11`) | Página antiga diz "maior prêmio da história" quando já não é | Comprovado (compartilhado) |
+| QN-20 | Baixo (corrigido, `11`) | "Teve ganhador" em concurso especial sem ganhador | Comprovado (compartilhado) |
+| QN-21 | Baixo (corrigido, `11`) | Simulador diz "desde sempre" ao mostrar 100 concursos | Comprovado (compartilhado) |
+| QN-22 | Médio (corrigido e publicado, `10`) | Título de artigo diz que a Quina é mais difícil que a Mega-Sena | Comprovado |
+| QN-23 | Baixo (corrigido, `11`) | Acúmulos conta como acúmulo o concurso que teve ganhador logo de cara | Comprovado (compartilhado) |
+| QN-24 | Baixo (corrigido, `11`) | Dado ausente aparece como R$ 0,00 | Comprovado |
+| QN-25 | Baixo (corrigido, `11`) | Analisador e Equilíbrio dão vereditos opostos; legenda errada | Comprovado (compartilhado) |
+| QN-26 | Baixo (corrigido, `11`) | Calculadora: "aumenta proporcionalmente a chance de cada faixa" | Comprovado (compartilhado) |
+| QN-27 | Baixo (corrigido, `11`) | Formatação: ponto decimal, plural, arredondamentos | Comprovado (compartilhado) |
 
 ## QN-01 — Imposto sobre prêmios
 

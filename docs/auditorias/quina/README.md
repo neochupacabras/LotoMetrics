@@ -20,7 +20,8 @@ Código auditado: `origin/main` em `a6cf1cc` (inclui o PR #92), branch
 | `07-plano-de-correcao.md` | Seis etapas e quatro decisões | Fase 6 concluída |
 | `08-relatorio-final.md` | Relatório técnico e parecer | Fase 6 concluída |
 | `09-correcoes-etapa1-imposto.md` | Correção do imposto (QN-01) | Publicada (PR 93) |
-| `10-correcoes-etapa2-textos.md` | Textos da Quina | Feita, não publicada |
+| `10-correcoes-etapa2-textos.md` | Textos da Quina | Publicada (PR 94) |
+| `11-correcoes-etapa3-compartilhados.md` | Textos e apresentação compartilhados | Feita, não publicada |
 | `04-validacao-dados.md` | Histórico contra a Caixa | Fase 3 pulada |
 
 ## Fase 1 — o que foi feito (22/12/2026)
@@ -73,7 +74,7 @@ Código auditado: `origin/main` em `a6cf1cc` (inclui o PR #92), branch
 
 - Dezena 22 sem sair por 247 concursos (4737 a 4985): conferir com a Caixa.
 - Preço da aposta antes de maio de 2009 (sem arrecadação no banco).
-- Texto oficial e votação da MP 1.407/2026 (repasse de 41,68%).
+- Votação da MP 1.407/2026 no Congresso (repasse de 41,68%); o texto oficial já foi lido (`11`).
 - 12 datas com mais de um concurso no banco (conferir com a Caixa).
 - Manual de Produtos da Caixa (v23): o PDF abre, mas não foi lido.
 

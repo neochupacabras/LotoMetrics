@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { REPASSE, REPASSE_MUDOU_EM, REPASSE_PCT } from "@/lib/repasse";
 
 const TITULO = "Como os prêmios são calculados: rateio, acúmulo e faixas fixas";
 const DESCRICAO =
@@ -72,17 +73,17 @@ export default function ArtigoPremiosPage() {
             <tbody>
               <tr>
                 <td>Lotofácil</td>
-                <td className="num">43,79%</td>
+                <td className="num">{REPASSE}</td>
               </tr>
               <tr>
                 <td>Mega-Sena</td>
-                <td className="num">43,79%</td>
+                <td className="num">{REPASSE}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          O restante — pouco mais de 56% — financia os custos operacionais (comissão das
+          O restante — pouco mais de {Math.floor(100 - REPASSE_PCT)}% — financia os custos operacionais (comissão das
           lotéricas, tecnologia, administração), repasses obrigatórios ao governo federal
           (seguridade social, cultura, esporte, educação) e margem institucional da
           Caixa. O artigo sobre{" "}
@@ -276,7 +277,8 @@ export default function ArtigoPremiosPage() {
         <div className="aviso-legal" style={{ marginTop: "36px" }}>
           Os percentuais acima são os valores oficiais publicados pela Caixa Econômica
           Federal em seus canais (loterias.caixa.gov.br), vigentes a partir de agosto
-          de 2025. Concursos especiais podem ter regras de distribuição diferentes.
+          de 2025; a parcela da arrecadação destinada a prêmios vale desde {REPASSE_MUDOU_EM}{" "}
+          (Medida Provisória 1.407/2026). Concursos especiais podem ter regras de distribuição diferentes.
         </div>
 
         <p style={{ marginTop: "24px" }}>

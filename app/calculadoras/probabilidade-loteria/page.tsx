@@ -44,7 +44,7 @@ export default function CalcProbLoteriaPage() {
         <CalcProbLoteria />
 
         <div className="calc-info calc-info--rust">
-          <strong>Como funciona:</strong> as probabilidades são calculadas pela fórmula de combinações hipergeométricas — a mesma usada pela Caixa Econômica Federal. Ao apostar mais dezenas, você cobre mais combinações e aumenta proporcionalmente a chance de cada faixa.
+          <strong>Como funciona:</strong> as probabilidades são calculadas pela fórmula de combinações hipergeométricas — a mesma usada pela Caixa Econômica Federal. Ao apostar mais dezenas, você cobre mais combinações e aumenta a chance em todas as faixas. Só a da faixa principal cresce na mesma proporção do preço; a das outras cresce menos.
         </div>
 
         <div style={{ marginTop: 28 }}>

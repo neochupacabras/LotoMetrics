@@ -12,6 +12,7 @@ import { carregarLoteriasFavoritas, carregarResumoLoterias, conferirJogoSalvo } 
 import { quandoSorteio } from "@/lib/conta/painel-regras";
 import { CATEGORIAS, FERRAMENTAS, disponivelEm, extraPremiumEm, type FerramentaLoteria } from "@/lib/ferramentas";
 import { formatarData, formatarMoeda, isCodigoLoteriaValido, LOTERIAS, preposicaoLoteria } from "@/lib/format";
+import { FRASE_SITUACAO, situacaoConcurso } from "@/lib/situacao-concurso";
 import { formatarMoedaCompacta } from "@/lib/resumo-concurso";
 import { createClient } from "@/lib/supabase/server";
 
@@ -99,7 +100,7 @@ export default async function LoteriaMembroPage({ params }: { params: Promise<{ 
             </div>
             <ResultadoConcurso codigo={loteria} concurso={concurso} />
             <p className="m-resultado__situacao">
-              {concurso.acumulado ? "Ninguém acertou a faixa principal: o prêmio acumulou." : "Teve ganhador na faixa principal."}
+              {FRASE_SITUACAO[situacaoConcurso(concurso, loteria)]}
             </p>
           </section>
         )}

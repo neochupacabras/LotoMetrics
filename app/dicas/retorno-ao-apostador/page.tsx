@@ -3,10 +3,14 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import {
+  DESTINOS_ARRECADACAO, NAO_REPASSADO, NAO_REPASSADO_POR_100, REPASSE, REPASSE_ANTERIOR,
+  REPASSE_MUDOU_EM, REPASSE_PCT, REPASSE_POR_100, REPASSE_REDONDO,
+} from "@/lib/repasse";
 
 const TITULO = "Retorno ao apostador: quanto você perde por real jogado";
 const DESCRICAO =
-  "A Caixa destina 43,79% da arrecadação da Lotofácil a prêmios. O que acontece com os outros 56,21% — e o que esse número significa na prática.";
+  `A Caixa destina ${REPASSE} da arrecadação da Lotofácil a prêmios. O que acontece com os outros ${NAO_REPASSADO} — e o que esse número significa na prática.`;
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -58,8 +62,8 @@ export default function ArtigoRetornoPage() {
         </h2>
         <p>
           A Caixa destina um percentual fixo de cada arrecadação ao pagamento de prêmios
-          — os valores estão publicados no regulamento oficial de cada modalidade. Para
-          as duas principais:
+          — os valores estão na Lei 13.756/2018, com a redação da Medida Provisória
+          1.407/2026. Para as duas principais:
         </p>
         <div className="tabela-scroll">
           <table className="tabela-dados">
@@ -74,23 +78,23 @@ export default function ArtigoRetornoPage() {
             <tbody>
               <tr>
                 <td>Lotofácil</td>
-                <td className="num">43,79%</td>
-                <td className="num">R$ 56,21</td>
-                <td className="num">~30%</td>
+                <td className="num">{REPASSE}</td>
+                <td className="num">{NAO_REPASSADO_POR_100}</td>
+                <td className="num">~37%</td>
               </tr>
               <tr>
                 <td>Mega-Sena</td>
-                <td className="num">43,79%</td>
-                <td className="num">R$ 56,21</td>
-                <td className="num">~31%</td>
+                <td className="num">{REPASSE}</td>
+                <td className="num">{NAO_REPASSADO_POR_100}</td>
+                <td className="num">~30%</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Traduzindo a linha da Lotofácil: a cada R$100 apostados ao longo do tempo,
-          R$43,79 voltam como prêmio bruto (percentual em vigor desde dezembro de 2024;
-          antes era 43,35%). Os outros R$56,21 financiam comissões de
+          Traduzindo a linha da Lotofácil: a cada R$ 100 apostados ao longo do tempo,
+          {" "}{REPASSE_POR_100} voltam como prêmio bruto (percentual em vigor desde{" "}
+          {REPASSE_MUDOU_EM}; antes era {REPASSE_ANTERIOR}). Os outros {NAO_REPASSADO_POR_100} financiam comissões de
           lotéricas, operação e repasses do governo. Esse é o custo médio de jogar —
           independente de qual estratégia você usa, quais números escolhe, ou quantas
           dezenas aposta.
@@ -100,16 +104,20 @@ export default function ArtigoRetornoPage() {
           R$ 2.428,80 têm 30% de imposto de renda retido na fonte. Qualquer prêmio
           de faixa principal vai muito além desse limite. O valor que a Caixa divulga
           já vem com esse desconto: ele corresponde a 70% do valor bruto.
-          Isso reduz o retorno efetivo de prêmios grandes de 43% para perto de 30%.
+          Por isso o retorno líquido da Mega-Sena, em que quase todo o prêmio passa do
+          limite, cai para perto de 30%. Na Lotofácil a queda é menor: os prêmios de 11 a 14
+          acertos costumam ficar abaixo dele. Com a mudança na lei, a parcela de prêmios
+          diminuiu, e a diferença foi para o esporte e para a Embratur. A medida provisória
+          já vale, mas ainda depende de votação no Congresso.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>
           Para onde vai o dinheiro que não vira prêmio
         </h2>
         <p>
-          Os 56,21% que não voltam como prêmio na Lotofácil têm destino definido pelo
-          regulamento e pela legislação das loterias federais. A distribuição
-          aproximada:
+          Os {NAO_REPASSADO} que não voltam como prêmio têm destino definido em lei (Lei
+          13.756/2018, art. 16). A divisão é a mesma para a Lotofácil, a Mega-Sena, a
+          Quina e as demais loterias de números, com exceção da Timemania:
         </p>
         <div className="tabela-scroll">
           <table className="tabela-dados">
@@ -120,36 +128,17 @@ export default function ArtigoRetornoPage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Prêmios (todas as faixas)</td>
-                <td className="num">43,79%</td>
-              </tr>
-              <tr>
-                <td>Fundo Nacional de Cultura</td>
-                <td className="num">~4,0%</td>
-              </tr>
-              <tr>
-                <td>Seguridade Social</td>
-                <td className="num">~18,0%</td>
-              </tr>
-              <tr>
-                <td>Fundo Nacional de Segurança Pública</td>
-                <td className="num">~6,0%</td>
-              </tr>
-              <tr>
-                <td>Comissão dos revendedores / lotéricas</td>
-                <td className="num">~6,0%</td>
-              </tr>
-              <tr>
-                <td>Operação e margem da Caixa</td>
-                <td className="num">~22,21%</td>
-              </tr>
+              {DESTINOS_ARRECADACAO.map((d) => (
+                <tr key={d.nome}>
+                  <td>{d.nome}</td>
+                  <td className="num">{d.pct.toFixed(2).replace(".", ",")}%</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p>
-          Os percentuais exatos variam por modalidade e são definidos no regulamento
-          oficial. O ponto relevante é que mais da metade do que você aposta não vira
+          O ponto relevante é que mais da metade do que você aposta não vira
           prêmio — é uma estrutura que financia programas sociais e a operação do
           sistema, com o apostador pagando a conta.
         </p>
@@ -158,8 +147,8 @@ export default function ArtigoRetornoPage() {
           Por que isso importa
         </h2>
         <p>
-          Num jogo com retorno de 43%, para qualquer valor gasto, a expectativa
-          matemática de retorno é sempre negativa — você "espera" receber R$0,43 pra
+          Num jogo com retorno de {REPASSE_REDONDO}, para qualquer valor gasto, a expectativa
+          matemática de retorno é sempre negativa — você "espera" receber R$ 0,{Math.round(REPASSE_PCT)} pra
           cada R$1,00 apostado. Isso não significa que você vai perder toda vez
           (claramente não — existe a possibilidade de ganhar um prêmio muito maior do
           que apostou), mas sim que, em média e ao longo de muitas apostas, o resultado
@@ -179,7 +168,7 @@ export default function ArtigoRetornoPage() {
             <tbody>
               <tr>
                 <td>Lotofácil / Mega-Sena</td>
-                <td className="num">~43% bruto / ~30% líquido</td>
+                <td className="num">~{REPASSE_REDONDO} bruto / 30% a 37% líquido</td>
               </tr>
               <tr>
                 <td>Roleta europeia (cassino)</td>
@@ -267,8 +256,8 @@ export default function ArtigoRetornoPage() {
         </p>
 
         <div className="aviso-legal" style={{ marginTop: "36px" }}>
-          Os percentuais de retorno acima são os valores oficiais publicados pela Caixa
-          (loterias.caixa.gov.br), vigentes a partir de agosto de 2025. Os valores de
+          Os percentuais da arrecadação são os da Lei 13.756/2018, art. 16, com a redação
+          da Medida Provisória 1.407/2026, em vigor desde {REPASSE_MUDOU_EM}. Os valores de
           retorno de outros jogos são estimativas típicas do mercado e variam por
           estabelecimento e modalidade específica. Este artigo é conteúdo educativo, não
           aconselhamento financeiro.

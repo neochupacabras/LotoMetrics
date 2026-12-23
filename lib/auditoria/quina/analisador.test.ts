@@ -73,7 +73,7 @@ describe("Analisador x enumeração completa", () => {
       expect(r.valor).toBe(s);
       expect(Math.abs(r.percentil - (100 * acumulado) / total)).toBeLessThan(1e-9);
       const ini = Math.floor(s / 25) * 25;
-      expect([r.faixaInicio, r.faixaFim]).toEqual([ini, ini + 24]);
+      expect([r.faixaInicio, r.faixaFim]).toEqual([Math.max(ini, 15), Math.min(ini + 24, 390)]);
       const naFaixa = somas.slice(ini, ini + 25).reduce((a, b) => a + b, 0);
       expect(Math.abs(r.pct - (100 * naFaixa) / total)).toBeLessThan(1e-9);
     }

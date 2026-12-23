@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { analisar, type ResultadoAnalisador, type LabelTipicidade } from "@/lib/analisador";
-import { formatarDezena } from "@/lib/format";
+import { formatarDezena, contar, formatarPct } from "@/lib/format";
 
 // Faixa típica da soma das dezenas sorteadas (média ± 1 desvio padrão da
 // distribuição hipergeométrica) — calculada com média = k(n+1)/2 e
@@ -56,10 +56,10 @@ function fraseFrequencia(pct: number): string {
 // típicas"). Mesmo vocabulário raro/comum que os badges já usam.
 function fraseVeredito(tipicas: number): string {
   if (tipicas === 7) {
-    return "é um perfil clássico — todas as 7 características batem com a maioria das combinações possíveis";
+    return "tem um perfil comum — as 7 características são comuns entre as combinações possíveis";
   }
   if (tipicas >= 5) {
-    return `é um perfil bem típico — ${tipicas} de 7 características batem com a maioria das combinações possíveis`;
+    return `tem um perfil comum — ${tipicas} de 7 características são comuns entre as combinações possíveis`;
   }
   if (tipicas >= 3) {
     return `tem um perfil misto — ${tipicas} de 7 características são comuns, o resto foge um pouco do padrão`;
@@ -79,7 +79,7 @@ function badgeClass(l: LabelTipicidade) {
 
 function BarraFrequencia({ pct }: { pct: number }) {
   return (
-    <div className="analisador-barra-fundo" title={`${pct.toFixed(1).replace(".", ",")}% das combinações possíveis`}>
+    <div className="analisador-barra-fundo" title={`${formatarPct(pct)} das combinações possíveis`}>
       <div className="analisador-barra-fill" style={{ width: `${Math.max(2, pct)}%` }} />
     </div>
   );
@@ -104,7 +104,7 @@ function MetricaCard({ titulo, valor, contextoExtra, pct, label, link }: Metrica
       <div className="analisador-card__valor">{valor}</div>
       <BarraFrequencia pct={pct} />
       <div className="analisador-card__detalhe">
-        {fraseFrequencia(pct)} ({pct.toFixed(1).replace(".", ",")}%){contextoExtra ? ` — ${contextoExtra}` : ""}{" "}
+        {fraseFrequencia(pct)} ({formatarPct(pct)}){contextoExtra ? ` — ${contextoExtra}` : ""}{" "}
         <Link href={link} className="analisador-card__link">
           Saiba mais ↗
         </Link>
@@ -238,7 +238,7 @@ export default function AnalisadorClient({
 
             <MetricaCard
               titulo="Par / Ímpar"
-              valor={`${resultado.parImpar.pares} pares · ${resultado.parImpar.impares} ímpares`}
+              valor={`${contar(resultado.parImpar.pares, "par", "pares")} · ${contar(resultado.parImpar.impares, "ímpar", "ímpares")}`}
               pct={resultado.parImpar.pct}
               label={resultado.parImpar.label}
               link={LINKS_ARTIGOS.parImpar}

@@ -12,7 +12,7 @@ import SomaCalculadora from "@/components/SomaCalculadora";
 import { SimuladorFrequenciaAleatoria } from "@/components/SimuladorFrequenciaAleatoria";
 import { getCategoriaPorSlug, getCategoriasParaLoteria } from "@/lib/categorias";
 import { getLoteriaPorCodigo, getUltimoConcurso } from "@/lib/queries";
-import { formatarData, formatarDezena, isCodigoLoteriaValido } from "@/lib/format";
+import { formatarData, formatarDezena, isCodigoLoteriaValido, numeroBr } from "@/lib/format";
 import { metadataTextoTabela, tituloBuscaTabela } from "@/lib/seo-tabelas";
 import { compararTempoComMundoReal, estimarDiasCorridos } from "@/lib/insights";
 import { qtdSorteiosPorSemana } from "@/lib/calendario";
@@ -609,7 +609,7 @@ async function ConteudoSequencias({ loteriaId }: { loteriaId: number }) {
         <InsightCallout kicker="O maior encontro já visto">
           A maior sequência dentro de um único sorteio já registrada foi de{" "}
           <strong>{recordeSequencia.maiorSequencia} dezenas seguidas</strong> — algo
-          que aconteceu em {recordeSequencia.percentual}% dos concursos.
+          que aconteceu em {numeroBr(recordeSequencia.percentual)}% dos concursos.
           {recordistaConcursos && (
             <>
               {" "}Já a dezena <strong>{formatarDezena(recordistaConcursos.dezena)}</strong> detém
@@ -677,7 +677,7 @@ async function ConteudoParesImpares({ loteriaId }: { loteriaId: number }) {
         <InsightCallout kicker="O equilíbrio mais frequente">
           A combinação mais comum de todas é{" "}
           <strong>{maisComum.pares} pares e {maisComum.impares} ímpares</strong> no
-          mesmo sorteio — presente em <strong>{maisComum.percentual}%</strong> de
+          mesmo sorteio — presente em <strong>{numeroBr(maisComum.percentual)}%</strong> de
           todos os concursos já realizados.
         </InsightCallout>
       )}
@@ -707,7 +707,7 @@ async function ConteudoParesImpares({ loteriaId }: { loteriaId: number }) {
               <td>{d.pares}</td>
               <td>{d.impares}</td>
               <td className="num">{d.ocorrencias}</td>
-              <td className="num">{d.percentual}%</td>
+              <td className="num">{numeroBr(d.percentual)}%</td>
             </tr>
           ))}
         </tbody>
@@ -747,9 +747,9 @@ async function ConteudoCategoriaBinaria({
     <>
       {positiva && (
         <InsightCallout kicker="Na balança">
-          Ao longo de toda a história, <strong>{positiva.percentual}%</strong> de
+          Ao longo de toda a história, <strong>{numeroBr(positiva.percentual)}%</strong> de
           todas as dezenas já sorteadas eram {rotuloQuantidade} — isso dá, em
-          média, <strong>{mediaPorJogo.toFixed(1).replace(".0", "")}</strong> a cada{" "}
+          média, <strong>{numeroBr(mediaPorJogo, 1)}</strong> a cada{" "}
           {qtdDezenasSorteadas} dezenas de um sorteio típico.
         </InsightCallout>
       )}
@@ -769,14 +769,14 @@ async function ConteudoCategoriaBinaria({
               <tr>
                 <td style={{ textTransform: "capitalize" }}>{rotuloPositivo.replace(/_/g, " ")}</td>
                 <td className="num">{positiva.frequencia}</td>
-                <td className="num">{positiva.percentual}%</td>
+                <td className="num">{numeroBr(positiva.percentual)}%</td>
               </tr>
             )}
             {negativa && (
               <tr>
                 <td style={{ textTransform: "capitalize" }}>{negativa.categoria.replace(/_/g, " ")}</td>
                 <td className="num">{negativa.frequencia}</td>
-                <td className="num">{negativa.percentual}%</td>
+                <td className="num">{numeroBr(negativa.percentual)}%</td>
               </tr>
             )}
           </tbody>
@@ -832,11 +832,11 @@ async function ConteudoSoma({
           </div>
           <div>
             <dt>Soma média</dt>
-            <dd>{estatisticas.media}</dd>
+            <dd>{numeroBr(estatisticas.media)}</dd>
           </div>
           <div>
             <dt>Soma mediana</dt>
-            <dd>{estatisticas.mediana}</dd>
+            <dd>{numeroBr(estatisticas.mediana)}</dd>
           </div>
         </dl>
       )}
@@ -867,7 +867,7 @@ async function ConteudoSoma({
         />
         <p className="bloco__nota">
           A barra em destaque é a faixa que contém a soma média
-          {estatisticas ? ` (${estatisticas.media})` : ""}.
+          {estatisticas ? ` (${numeroBr(estatisticas.media)})` : ""}.
         </p>
         <div className="tabela-scroll">
         <table className="tabela-dados">
@@ -906,7 +906,7 @@ async function ConteudoRepetidas({ loteriaId }: { loteriaId: number }) {
         <InsightCallout kicker="O padrão que mais se repete">
           O mais comum é <strong>{maisComum.quantidade} dezena{maisComum.quantidade === 1 ? "" : "s"}</strong>{" "}
           repetida{maisComum.quantidade === 1 ? "" : "s"} do concurso anterior — isso
-          acontece em <strong>{maisComum.percentual}%</strong> dos sorteios.
+          acontece em <strong>{numeroBr(maisComum.percentual)}%</strong> dos sorteios.
         </InsightCallout>
       )}
       <GraficoBarras
@@ -1021,7 +1021,7 @@ async function ConteudoMolduraCentro({
               <tr key={f.categoria}>
                 <td style={{ textTransform: "capitalize" }}>{f.categoria}</td>
                 <td className="num">{f.frequencia}</td>
-                <td className="num">{f.percentual}%</td>
+                <td className="num">{numeroBr(f.percentual)}%</td>
               </tr>
             ))}
           </tbody>
@@ -1046,7 +1046,7 @@ async function ConteudoMolduraCentro({
                 <td className="num">{d.qtdMoldura}</td>
                 <td className="num">{d.qtdCentro}</td>
                 <td className="num">{d.ocorrencias}</td>
-                <td className="num">{d.percentual}%</td>
+                <td className="num">{numeroBr(d.percentual)}%</td>
               </tr>
             ))}
           </tbody>
@@ -1214,7 +1214,7 @@ async function ConteudoDuquesTrincas({
           A dupla <strong>{duqueTop.dezenas.map(formatarDezena).join(" - ")}</strong> já
           saiu junta <strong>{duqueTop.ocorrencias} vezes</strong>. Pela pura
           matemática da chance, o esperado seria algo perto de{" "}
-          {esperadoPorAcaso.toFixed(1)} vezes — ou seja, essa dupla apareceu
+          {numeroBr(esperadoPorAcaso, 1)} vezes — ou seja, essa dupla apareceu
           cerca de <strong>{vezesMais.toFixed(1).replace(".", ",")}x</strong> o esperado. Com
           tantas duplas possíveis, algumas sempre ficam acima da média e outras abaixo —
           e o histórico de uma dupla não muda a chance dela no próximo sorteio.
@@ -1333,7 +1333,7 @@ function TabelaDistribuicao({
           <tr key={rotulo}>
             <td>{rotulo}</td>
             <td className="num">{ocorrencias}</td>
-            <td className="num">{percentual}%</td>
+            <td className="num">{numeroBr(percentual)}%</td>
           </tr>
         ))}
       </tbody>

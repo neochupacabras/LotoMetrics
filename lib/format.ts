@@ -110,3 +110,25 @@ export function formatarProbabilidadePct(p: number): string {
   if (p >= 0.001) return `${(p * 100).toFixed(2).replace(".", ",")}%`;
   return "< 0,1%";
 }
+
+// Arrecadação e estimativa que a Caixa não informou chegam como zero ou nulo
+// nos concursos antigos; zero ali não é valor (auditoria da Quina, QN-24).
+export function formatarMoedaInformada(valor: number | null): string {
+  return valor !== null && valor > 0 ? formatarMoeda(valor) : "não informado";
+}
+
+// "0,85", "201,97", "1.234,5": vírgula decimal, até `casas` casas.
+export function numeroBr(n: number, casas = 2): string {
+  return n.toLocaleString("pt-BR", { maximumFractionDigits: casas });
+}
+
+// Percentual (0–100) com uma casa; o que é raro não vira "0,0%" (QN-27).
+export function formatarPct(pct: number): string {
+  if (pct > 0 && pct < 0.1) return "menos de 0,1%";
+  return `${pct.toFixed(1).replace(".", ",")}%`;
+}
+
+// "1 ímpar", "2 ímpares".
+export function contar(n: number, singular: string, plural: string): string {
+  return `${n.toLocaleString("pt-BR")} ${n === 1 ? singular : plural}`;
+}

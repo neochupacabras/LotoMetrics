@@ -10,6 +10,7 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
 import { getLoteriaPorCodigo } from "@/lib/queries";
 import { isCodigoLoteriaValido } from "@/lib/format";
+import { repasseComHistorico } from "@/lib/repasse";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 import { SoParaFree } from "@/components/PorPlano";
 
@@ -92,7 +93,7 @@ export default async function ConferidorPage({
           essa combinação em todos os concursos do período, os prêmios que teria
           ganho e o saldo final — que quase sempre é negativo, porque só{" "}
           <a href={`/dicas/retorno-ao-apostador`} className="breadcrumb">
-            43,79% da arrecadação
+            {repasseComHistorico(codigoLoteria)}
           </a>{" "}vira prêmio, e parte disso ainda vai para reservas de concursos
           especiais.
         </p>

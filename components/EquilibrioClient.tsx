@@ -210,7 +210,7 @@ export default function EquilibrioClient({
             <h2 className="bloco__titulo">Detalhamento por critério</h2>
             <p className="bloco__nota" style={{ marginBottom: 20 }}>
               Cada barra mostra o quão perto do meio está aquela característica, entre todas as combinações possíveis.
-              100 = característca muito frequente nos sorteios; 0 = raramente observada.
+              100 = no meio, com metade das combinações de cada lado; perto de 0 = valor que quase nenhuma combinação alcança.
             </p>
             <div className="equilibrio-metricas-lista">
               {resultado.metricas.map(m => (
