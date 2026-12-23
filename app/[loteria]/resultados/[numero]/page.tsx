@@ -14,7 +14,8 @@ import { montarResumoConcurso } from "@/lib/resumo-concurso";
 import { montarLinksConcurso, type FraseLink } from "@/lib/links-concurso";
 import type { Concurso } from "@/lib/types";
 import { analisarConcurso, type AnaliseConcurso } from "@/lib/analise-concurso";
-import { formatarData, formatarMoeda, isCodigoLoteriaValido } from "@/lib/format";
+import { formatarData, formatarMoeda, formatarMoedaInformada, isCodigoLoteriaValido, numeroBr } from "@/lib/format";
+import { faixasDoConcurso, ROTULO_SITUACAO, situacaoConcurso } from "@/lib/situacao-concurso";
 import { SITE_URL, SITE_NAME, NOME_LOTERIA } from "@/lib/seo";
 
 // Resultados de concursos já sorteados são imutáveis — não há motivo para
@@ -295,7 +296,7 @@ export default async function DetalheConcursoPage({
             {analise.pares}/{analise.impares}
           </p>
           {analise.percentualParImpar !== null && (
-            <p className="analise-cartao__contexto">{analise.percentualParImpar}% do histórico</p>
+            <p className="analise-cartao__contexto">{numeroBr(analise.percentualParImpar)}% do histórico</p>
           )}
         </Link>
 
@@ -304,7 +305,7 @@ export default async function DetalheConcursoPage({
           <p className="analise-cartao__valor">{analise.soma}</p>
           {analise.percentualSoma !== null && (
             <p className="analise-cartao__contexto">
-              {analise.percentualSoma}% do histórico nessa faixa
+              {numeroBr(analise.percentualSoma)}% do histórico nessa faixa
             </p>
           )}
         </Link>
@@ -313,7 +314,7 @@ export default async function DetalheConcursoPage({
           <p className="analise-cartao__rotulo">Números primos</p>
           <p className="analise-cartao__valor">{analise.primos}</p>
           {analise.percentualPrimos !== null && (
-            <p className="analise-cartao__contexto">{analise.percentualPrimos}% do histórico</p>
+            <p className="analise-cartao__contexto">{numeroBr(analise.percentualPrimos)}% do histórico</p>
           )}
         </Link>
 
@@ -321,7 +322,7 @@ export default async function DetalheConcursoPage({
           <p className="analise-cartao__rotulo">Números de Fibonacci</p>
           <p className="analise-cartao__valor">{analise.fibonacci}</p>
           {analise.percentualFibonacci !== null && (
-            <p className="analise-cartao__contexto">{analise.percentualFibonacci}% do histórico</p>
+            <p className="analise-cartao__contexto">{numeroBr(analise.percentualFibonacci)}% do histórico</p>
           )}
         </Link>
 
@@ -329,7 +330,7 @@ export default async function DetalheConcursoPage({
           <p className="analise-cartao__rotulo">Múltiplos de 3</p>
           <p className="analise-cartao__valor">{analise.multiplos3}</p>
           {analise.percentualMultiplos3 !== null && (
-            <p className="analise-cartao__contexto">{analise.percentualMultiplos3}% do histórico</p>
+            <p className="analise-cartao__contexto">{numeroBr(analise.percentualMultiplos3)}% do histórico</p>
           )}
         </Link>
 
@@ -340,7 +341,7 @@ export default async function DetalheConcursoPage({
           </p>
           {analise.percentualMolduraCentro !== null && (
             <p className="analise-cartao__contexto">
-              {analise.percentualMolduraCentro}% do histórico
+              {numeroBr(analise.percentualMolduraCentro)}% do histórico
             </p>
           )}
         </Link>
@@ -349,7 +350,7 @@ export default async function DetalheConcursoPage({
           <p className="analise-cartao__rotulo">Maior sequência</p>
           <p className="analise-cartao__valor">{analise.maiorSequencia}</p>
           {analise.percentualSequencia !== null && (
-            <p className="analise-cartao__contexto">{analise.percentualSequencia}% do histórico</p>
+            <p className="analise-cartao__contexto">{numeroBr(analise.percentualSequencia)}% do histórico</p>
           )}
         </Link>
 
@@ -369,13 +370,13 @@ export default async function DetalheConcursoPage({
             {concurso.acumulado ? (
               <span className="badge badge--acumulou">Acumulou</span>
             ) : (
-              <span className="badge badge--teve-ganhador">Teve ganhador</span>
+              <span className="badge badge--teve-ganhador">{ROTULO_SITUACAO[situacaoConcurso(concurso, codigoLoteria)]}</span>
             )}
           </dd>
         </div>
         <div>
           <dt>Arrecadação total</dt>
-          <dd>{formatarMoeda(concurso.valorArrecadado)}</dd>
+          <dd>{formatarMoedaInformada(concurso.valorArrecadado)}</dd>
         </div>
         <div>
           <dt>Próximo concurso</dt>
@@ -383,7 +384,7 @@ export default async function DetalheConcursoPage({
         </div>
         <div>
           <dt>Estimativa do próximo prêmio</dt>
-          <dd>{formatarMoeda(concurso.valorEstimadoProximo)}</dd>
+          <dd>{formatarMoedaInformada(concurso.valorEstimadoProximo)}</dd>
         </div>
       </dl>
 
@@ -398,7 +399,7 @@ export default async function DetalheConcursoPage({
             </tr>
           </thead>
           <tbody>
-            {concurso.premiacoes.map((p) => (
+            {faixasDoConcurso(codigoLoteria, concurso.numero, concurso.premiacoes).map((p) => (
               <tr key={p.faixa}>
                 <td>{p.descricaoFaixa ?? `Faixa ${p.faixa}`}</td>
                 <td>{p.qtdGanhadores}</td>

@@ -36,7 +36,8 @@ export default async function AcumulosPage({
   const loteria = await getLoteriaPorCodigo(codigoLoteria);
   if (!loteria) notFound();
 
-  const acumulos = await getAcumulos(loteria.id);
+  // Só séries em que o prêmio de fato acumulou (auditoria da Quina, QN-23).
+  const acumulos = (await getAcumulos(loteria.id)).filter((a) => a.duracao >= 2);
 
   return (
     <>
@@ -78,11 +79,13 @@ export default async function AcumulosPage({
             resultar em prêmios muito maiores do que o concurso normal pagaria.
           </p>
           <p>
-            A linha do tempo abaixo mostra todos os acúmulos já registrados no histórico
+            A linha do tempo no alto da página mostra todos os acúmulos já registrados no histórico
             da {loteria.nome} — quando cada sequência de acúmulo começou, quantos
             concursos durou e qual foi o prêmio pago ao final. É possível ver claramente
             os momentos em que o prêmio cresceu por vários concursos seguidos e os
-            concursos que finalmente foram ganhos.
+            concursos que finalmente foram ganhos. A duração conta também o concurso em
+            que saiu o prêmio, e concursos com ganhador sem acúmulo anterior não entram.
+            Em concursos especiais, o valor soma uma reserva própria ao que acumulou.
           </p>
           <p>
             Um ponto importante: acúmulos longos não significam que "o prêmio está

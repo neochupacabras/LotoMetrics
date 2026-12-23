@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getLoteriaPorCodigo, getUltimoConcurso } from "@/lib/queries";
 import { isCodigoLoteriaValido } from "@/lib/format";
+import { situacaoConcurso } from "@/lib/situacao-concurso";
 
 export const runtime = "nodejs";
 
@@ -33,6 +34,7 @@ export async function GET(
       dataSorteio: concurso.dataSorteio,
       dezenas: concurso.dezenas,
       acumulado: concurso.acumulado,
+      situacao: situacaoConcurso(concurso, codigoLoteria),
       trevos: concurso.trevos,
       mesSorte: concurso.mesSorte,
     },

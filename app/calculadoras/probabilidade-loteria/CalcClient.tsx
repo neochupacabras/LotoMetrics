@@ -46,9 +46,9 @@ function formatProb(p: number): string {
   // inteiro distorcia a chance (auditoria da Lotofácil, LF-09).
   if (1 / p < 10) return `1 em ${(1 / p).toFixed(1).replace(".", ",")}`;
   const inv = Math.round(1 / p);
-  if (inv >= 1e9) return `1 em ${(inv / 1e9).toFixed(1)} bilhões`;
-  if (inv >= 1e6) return `1 em ${(inv / 1e6).toFixed(1)} milhões`;
-  if (inv >= 1e3) return `1 em ${(inv / 1e3).toFixed(1)} mil`;
+  if (inv >= 1e9) return `1 em ${(inv / 1e9).toFixed(1).replace(".", ",")} bilhões`;
+  if (inv >= 1e6) return `1 em ${(inv / 1e6).toFixed(1).replace(".", ",")} milhões`;
+  if (inv >= 1e3) return `1 em ${(inv / 1e3).toFixed(1).replace(".", ",")} mil`;
   return `1 em ${inv.toLocaleString("pt-BR")}`;
 }
 

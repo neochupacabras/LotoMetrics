@@ -1,4 +1,5 @@
 import { agendaPorExtenso, qtdSorteiosPorSemana } from "./calendario";
+import { NAO_REPASSADO, REPASSE } from "./repasse";
 
 export interface Artigo {
   slug: string;
@@ -125,7 +126,7 @@ export const ARTIGOS: Artigo[] = [
     slug: "retorno-ao-apostador",
     titulo: "Retorno ao apostador: quanto você perde por real jogado",
     resumo:
-      "A Caixa destina 43,79% da arrecadação da Lotofácil a prêmios. O que acontece com os outros 56,21% — e o que isso significa na prática.",
+      `A Caixa destina ${REPASSE} da arrecadação da Lotofácil a prêmios. O que acontece com os outros ${NAO_REPASSADO} — e o que isso significa na prática.`,
     emoji: "📉",
     cor: "ochre",
   },

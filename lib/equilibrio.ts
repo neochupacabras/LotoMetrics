@@ -71,7 +71,7 @@ function classificar(nota: number): {
 } {
   if (nota >= FAIXAS_EQUILIBRIO.tipico) return {
     classificacao: "tipico",
-    descricao: "Jogo muito típico — todas as características perto do meio do que é possível",
+    descricao: "Jogo muito típico — a maioria das características perto do meio do que é possível",
     cor: "#166534",
   };
   if (nota >= FAIXAS_EQUILIBRIO.equilibrado) return {

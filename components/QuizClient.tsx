@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
+import { NAO_REPASSADO, NAO_REPASSADO_POR_100, REPASSE, REPASSE_PCT } from "@/lib/repasse";
 
 // ─── Banco de perguntas ──────────────────────────────────────────────────────
 
@@ -98,10 +99,10 @@ const BANCO: Pergunta[] = [
   },
   {
     afirmacao:
-      "A Caixa destina mais de 56% de toda a arrecadação da Lotofácil para custos operacionais e repasses sociais — sem distribuir como prêmio.",
+      `A Caixa destina mais de ${Math.floor(100 - REPASSE_PCT)}% de toda a arrecadação da Lotofácil para custos operacionais e repasses sociais — sem distribuir como prêmio.`,
     resposta: "verdade",
     explicacao:
-      "Somente 43,35% da arrecadação da Lotofácil vira prêmio bruto. Os outros 56,65% cobrem custos operacionais, comissão das lotéricas e repasses ao governo federal (saúde, esporte, cultura, educação, seguridade social).",
+      `Somente ${REPASSE} da arrecadação da Lotofácil vira prêmio bruto. Os outros ${NAO_REPASSADO} cobrem custos operacionais, comissão das lotéricas e repasses ao governo federal (saúde, esporte, cultura, educação, seguridade social).`,
     link: { href: "/dicas/retorno-ao-apostador", label: "Artigo: Retorno ao apostador" },
   },
   {
@@ -149,7 +150,7 @@ const BANCO: Pergunta[] = [
       "Um apostador que joga Lotofácil todo dia durante um ano vai, em média, receber de volta menos da metade do que apostou.",
     resposta: "verdade",
     explicacao:
-      "O retorno bruto da Lotofácil é 43,35% da arrecadação. No longo prazo, independente de quantas vezes você joga ou qual estratégia usa, a expectativa matemática é perder R$56,65 a cada R$100 apostados. Loteria é entretenimento com custo esperado, não investimento.",
+      `O retorno bruto da Lotofácil é ${REPASSE} da arrecadação. No longo prazo, independente de quantas vezes você joga ou qual estratégia usa, a expectativa matemática é perder ${NAO_REPASSADO_POR_100} a cada R$ 100 apostados. Loteria é entretenimento com custo esperado, não investimento.`,
     link: { href: "/dicas/retorno-ao-apostador", label: "Artigo: Retorno ao apostador" },
   },
   {

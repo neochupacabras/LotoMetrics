@@ -93,7 +93,7 @@ describe("montarResumoConcurso", () => {
     expect(r.manchete).toBe("Mega-Sena 2930 tem 1 ganhador, que leva R$ 120 milhões");
     expect(r.paragrafos[0]).toContain("1 aposta fez 6 acertos e leva");
     expect(r.paragrafos[0]).toContain("O prêmio vinha acumulado havia 5 concursos.");
-    expect(r.paragrafos[0]).toContain("É o 3º maior prêmio por aposta da história da Mega-Sena");
+    expect(r.paragrafos[0]).toContain("Era, até este concurso, o 3º maior prêmio por aposta da história da Mega-Sena");
     expect(r.paragrafos[2]).toMatch(/^Ninguém fez 5 acertos\./);
   });
 
@@ -112,7 +112,7 @@ describe("montarResumoConcurso", () => {
     );
     expect(r.manchete).toBe("Lotofácil 2930 tem 4 ganhadores, que levam R$ 1,2 milhão cada");
     expect(r.paragrafos[0]).toContain("4 apostas fizeram 15 acertos e levam");
-    expect(r.paragrafos[0]).toContain("É o maior prêmio por aposta da Lotofácil no ano até aqui.");
+    expect(r.paragrafos[0]).toContain("Era, até este concurso, o maior prêmio por aposta da Lotofácil no ano.");
   });
 
   it("loteria de nome masculino concorda o gênero", () => {

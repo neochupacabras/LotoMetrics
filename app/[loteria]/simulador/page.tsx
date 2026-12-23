@@ -12,6 +12,7 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
 import { getLoteriaPorCodigo, getTotalConcursos } from "@/lib/queries";
 import { isCodigoLoteriaValido, preposicaoLoteria, qtdDezenasAposta } from "@/lib/format";
+import { repasseComHistorico } from "@/lib/repasse";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 import FaqItem from "@/components/FaqItem";
 import { SoParaFree, TextoPorPlano } from "@/components/PorPlano";
@@ -100,7 +101,7 @@ export default async function SimuladorPage({
   const perguntasFrequentes = [
     {
       pergunta: `Como sei se eu já teria ganhado ${em} ${loteria.nome}?`,
-      resposta: `Digite as dezenas que você costuma jogar no simulador abaixo. Ele confere essa combinação contra os concursos já realizados ${de} ${loteria.nome} (os últimos 100 no plano gratuito, todos os ${totalConcursosLabel} no Premium) e mostra em quais você teria batido alguma faixa premiada, com o valor real pago naquele concurso.`,
+      resposta: `Digite as dezenas que você costuma jogar no simulador desta página. Ele confere essa combinação contra os concursos já realizados ${de} ${loteria.nome} (os últimos 100 no plano gratuito, todos os ${totalConcursosLabel} no Premium) e mostra em quais você teria batido alguma faixa premiada, com o valor real pago naquele concurso.`,
     },
     {
       pergunta: "O simulador aumenta minha chance de ganhar?",
@@ -203,7 +204,7 @@ export default async function SimuladorPage({
           artigo sobre{" "}
           <a href="/dicas/retorno-ao-apostador" className="breadcrumb">
             retorno ao apostador
-          </a>, a Caixa destina 43,79% da arrecadação a prêmios, e parte desse valor
+          </a>, a Caixa destina {repasseComHistorico(codigoLoteria)} a prêmios, e parte desse valor
           vai para reservas de concursos especiais: mais da metade de cada real
           apostado não volta como prêmio. O retorno de um jogo específico pode ficar
           bem abaixo disso

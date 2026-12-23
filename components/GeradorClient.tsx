@@ -6,7 +6,7 @@ import BotaoCopiar from "./BotaoCopiar";
 import Link from "next/link";
 import { gerarJogo, gerarJogoSuperSete, amostrarSubconjunto, ResultadoGeracao } from "@/lib/gerar-jogo";
 import { DadosGerador } from "@/lib/gerador";
-import { formatarDezena, maxDezenasAposta } from "@/lib/format";
+import { formatarDezena, maxDezenasAposta, contar } from "@/lib/format";
 import { analisar } from "@/lib/analisador";
 import { usePlanoUsuario } from "@/components/auth/PlanoUsuarioProvider";
 
@@ -229,7 +229,7 @@ export default function GeradorClient({
 
     const linhas = jogos.flatMap((jogo, i) => {
       const dezenas = jogo.dezenas.map(formatarDezena).join(" - ");
-      const meta = `Soma ${jogo.soma} · ${jogo.pares} pares / ${jogo.impares} ímpares`;
+      const meta = `Soma ${jogo.soma} · ${contar(jogo.pares, "par", "pares")} / ${contar(jogo.impares, "ímpar", "ímpares")}`;
       const linhaTrevos = jogo.trevos ? [`            Trevos: ${jogo.trevos.join(" - ")}`] : [];
       return [
         `  Jogo ${String(i + 1).padStart(2, "0")}   ${dezenas}`,
@@ -457,7 +457,7 @@ export default function GeradorClient({
               {
                 checked: usarParImparComum,
                 set: setUsarParImparComum,
-                label: `Manter a proporção par/ímpar mais comum (${dados.parImparComum.pares} pares / ${dados.parImparComum.impares} ímpares)`,
+                label: `Manter a proporção par/ímpar mais comum (${contar(dados.parImparComum.pares, "par", "pares")} / ${contar(dados.parImparComum.impares, "ímpar", "ímpares")})`,
               },
               {
                 checked: usarSomaComum,
@@ -539,7 +539,7 @@ export default function GeradorClient({
                   <div className="jogo-gerado__meta">
                     <span>Soma: {jogo.soma}</span>
                     <span>
-                      {jogo.pares} pares / {jogo.impares} ímpares
+                      {contar(jogo.pares, "par", "pares")} / {contar(jogo.impares, "ímpar", "ímpares")}
                     </span>
                     {!jogo.atendeuTodosFiltros && (
                       <span

@@ -308,7 +308,14 @@ export function analisar(
   const somaPct = (100 * naFaixa) / d.totalCombinacoes;
 
   const resultado = {
-    soma: { valor: soma, percentil, faixaInicio, faixaFim, ...metrica(somaPct) },
+    // A tela mostra só somas possíveis: "15 a 24", não "0 a 24" (Quina, QN-27).
+    soma: {
+      valor: soma,
+      percentil,
+      faixaInicio: Math.max(faixaInicio, Math.min(...d.somas.keys())),
+      faixaFim: Math.min(faixaFim, Math.max(...d.somas.keys())),
+      ...metrica(somaPct),
+    },
     parImpar: { pares, impares, ...metrica(pctDist(d.pares, pares)) },
     sequencias: { maior, ...metrica(pctDist(d.sequencia, maior)) },
     molduraCentro: { moldura: qtdMoldura, centro: qtdCentro, ...metrica(pctDist(d.molduraDist, qtdMoldura)) },

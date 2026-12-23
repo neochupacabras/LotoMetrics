@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatarDezena } from "@/lib/format";
+import { formatarDezena, numeroBr } from "@/lib/format";
 import type { Loteria } from "@/lib/types";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ function insightTexto(periodo: PeriodoData, loteria: Loteria): string {
     const universo = loteria.dezenaMax - loteria.dezenaMin + 1;
     return `Com ${totalConcursos.toLocaleString("pt-BR")} concursos, a diferença entre a dezena mais e a menos frequente é de ${variacaoPct.replace(".", ",")}% da média. Das dezenas, ${fraseMargem(freqs, universo, esperado, dpEsperado)}`;
   } else {
-    return `Com apenas ${totalConcursos} concursos, a variação aparente é de ${variacaoPct}% — bem maior do que o histórico completo. Isso não é uma tendência: é ruído estatístico. Períodos curtos sempre parecem mais "desiguais" mesmo num sorteio perfeitamente honesto.`;
+    return `Com apenas ${totalConcursos} concursos, a variação aparente é de ${variacaoPct.replace(".", ",")}% — bem maior do que o histórico completo. Isso não é uma tendência: é ruído estatístico. Períodos curtos sempre parecem mais "desiguais" mesmo num sorteio perfeitamente honesto.`;
   }
 }
 
@@ -95,7 +95,7 @@ function insightTextoSuperSete(periodo: PeriodoData): string {
   if (totalConcursos >= 500) {
     return `Com ${totalConcursos.toLocaleString("pt-BR")} concursos — ${n.toLocaleString("pt-BR")} dígitos sorteados ao todo, contando as 7 colunas — a diferença entre o valor mais e o menos frequente é de ${variacaoPct.replace(".", ",")}% da média. Dos valores, ${fraseMargem(freqs, 10, esperado, dpEsperado)}`;
   }
-  return `Com apenas ${totalConcursos} concursos, a variação aparente é de ${variacaoPct}% — bem maior do que o histórico completo. Isso não é uma tendência: é ruído estatístico. Períodos curtos sempre parecem mais "desiguais" mesmo num sorteio perfeitamente honesto.`;
+  return `Com apenas ${totalConcursos} concursos, a variação aparente é de ${variacaoPct.replace(".", ",")}% — bem maior do que o histórico completo. Isso não é uma tendência: é ruído estatístico. Períodos curtos sempre parecem mais "desiguais" mesmo num sorteio perfeitamente honesto.`;
 }
 
 // ─── Componente ──────────────────────────────────────────────────────────────
@@ -275,17 +275,17 @@ export default function HeatmapPageClient({ loteria, periodos, premium = false, 
               </div>
               <div className="heatmap-info-item">
                 <span className="heatmap-info-rotulo">% dos sorteios</span>
-                <span className="heatmap-info-valor">{hoverPct.toFixed(1)}%</span>
+                <span className="heatmap-info-valor">{numeroBr(hoverPct)}%</span>
               </div>
               <div className="heatmap-info-item">
                 <span className="heatmap-info-rotulo">Esperado</span>
-                <span className="heatmap-info-valor">{esperadoPorDezena.toFixed(0)} ({(taxaSorteio * 100).toFixed(1)}%)</span>
+                <span className="heatmap-info-valor">{esperadoPorDezena.toFixed(0)} ({numeroBr(taxaSorteio * 100)}%)</span>
               </div>
               <div className="heatmap-info-item">
                 <span className="heatmap-info-rotulo">Diferença</span>
                 <span className="heatmap-info-valor" data-positivo={hoverData >= esperadoPorDezena}>
                   {hoverData >= esperadoPorDezena ? "+" : ""}
-                  {(hoverData - esperadoPorDezena).toFixed(0)} ({hoverZ.toFixed(1)} dp)
+                  {(hoverData - esperadoPorDezena).toFixed(0)} ({hoverZ.toFixed(1).replace(".", ",")} dp)
                 </span>
               </div>
             </div>
@@ -366,7 +366,7 @@ export default function HeatmapPageClient({ loteria, periodos, premium = false, 
         <div className="heatmap-legenda-barra" />
         <span className="heatmap-legenda-label">Mais frequente</span>
         <span className="heatmap-legenda-media">
-          Média esperada: {esperadoPorDezena.toFixed(0)} aparições ({(taxaSorteio * 100).toFixed(0)}% dos sorteios)
+          Média esperada: {esperadoPorDezena.toFixed(0)} aparições ({numeroBr(taxaSorteio * 100)}% dos sorteios)
         </span>
       </div>
 

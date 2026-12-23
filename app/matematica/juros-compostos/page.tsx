@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { REPASSE_REDONDO } from "@/lib/repasse";
 import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
@@ -133,7 +134,7 @@ export default function ArtigoJurosCompostosPage() {
           <Link href="/matematica/valor-esperado" className="breadcrumb">
             valor esperado
           </Link>
-          , a loteria devolve ~45% em prêmios. O custo de oportunidade de 30
+          , a loteria devolve cerca de {REPASSE_REDONDO} em prêmios. O custo de oportunidade de 30
           anos é enorme — mas o lazer e a expectativa têm valor real também.
         </p>
 

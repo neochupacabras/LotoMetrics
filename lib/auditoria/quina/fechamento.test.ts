@@ -110,7 +110,7 @@ describe("propriedades", () => {
     expect(planosViaveis("quina", 8.99, 3)).toEqual([]); // o menor plano custa R$ 9
     expect(planosViaveis("quina", 300, 0)).toEqual([]);
   });
-  it.fails("QN-15: a chance da condição não é arredondada para inteiro na tela", () => {
+  it("QN-15: a chance da condição não é arredondada para inteiro na tela", () => {
     const tela = readFileSync(path.resolve(__dirname, "../../../components/FechamentoClient.tsx"), "utf8");
     expect(tela).not.toContain("Math.round(1 / probabilidadePrecondicao)");
   });

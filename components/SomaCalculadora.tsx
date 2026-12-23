@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { numeroBr } from "@/lib/format";
 
 interface Faixa {
   faixaInicio: number;
@@ -90,7 +91,7 @@ export default function SomaCalculadora({
             <p>
               Somas entre <strong>{resultado.faixa.faixaInicio}</strong> e{" "}
               <strong>{resultado.faixa.faixaFim}</strong> já apareceram em{" "}
-              <strong>{resultado.percentual}%</strong> de todos os concursos —{" "}
+              <strong>{numeroBr(resultado.percentual)}%</strong> de todos os concursos —{" "}
               {resultado.reacao}
             </p>
           ) : (

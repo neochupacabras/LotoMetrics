@@ -6,7 +6,7 @@ import TelemetriaBeacon from "@/components/TelemetriaBeacon";
 import Dezenas from "@/components/Dezenas";
 import { getLoteriaPorCodigo } from "@/lib/queries";
 import { getCoberturaTrincas } from "@/lib/estatisticas";
-import { isCodigoLoteriaValido } from "@/lib/format";
+import { isCodigoLoteriaValido, numeroBr } from "@/lib/format";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 
 // A cobertura só muda quando sai um concurso novo — 1x por dia no máximo.
@@ -109,7 +109,7 @@ export default async function IneditasPage({
                 color: "var(--pine)",
               }}
             >
-              {cobertura.percentualCobertura}%
+              {numeroBr(cobertura.percentualCobertura)}%
             </span>
             <span style={{ color: "var(--ink-soft)" }}>
               das {cobertura.totalPossiveis.toLocaleString("pt-BR")} trincas possíveis já

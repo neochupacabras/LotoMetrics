@@ -7,7 +7,7 @@ import {
   compararComHistorico,
   TabelasComparacao,
 } from "@/lib/classificacao";
-import { formatarDezena } from "@/lib/format";
+import { formatarDezena, numeroBr } from "@/lib/format";
 
 interface CartaoIndicador {
   rotulo: string;
@@ -158,7 +158,7 @@ export default function SimuladorClient({
                 <p className="analise-cartao__rotulo">{c.rotulo}</p>
                 <p className="analise-cartao__valor">{c.valor}</p>
                 {c.percentual !== null && (
-                  <p className="analise-cartao__contexto">{c.percentual}% do histórico</p>
+                  <p className="analise-cartao__contexto">{numeroBr(c.percentual)}% do histórico</p>
                 )}
               </Link>
             ))}

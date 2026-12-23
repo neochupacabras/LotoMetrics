@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getConcursoPorNumero, getLoteriaPorCodigo } from "@/lib/queries";
 import { formatarData, isCodigoLoteriaValido } from "@/lib/format";
+import { ROTULO_SITUACAO, situacaoConcurso } from "@/lib/situacao-concurso";
 import { NOME_LOTERIA } from "@/lib/seo";
 
 export const alt = "Resultado do concurso";
@@ -142,9 +143,9 @@ export default async function Image({
               textTransform: "uppercase",
             }}
           >
-            {concurso.acumulado ? "Acumulou" : "Teve ganhador"}
+            {ROTULO_SITUACAO[situacaoConcurso(concurso, codigoLoteria)]}
           </div>
-          {concurso.valorEstimadoProximo && (
+          {concurso.valorEstimadoProximo !== null && concurso.valorEstimadoProximo > 0 && (
             <div style={{ display: "flex", fontSize: 26, color: OCHRE, fontWeight: 700 }}>
               Próximo: {concurso.valorEstimadoProximo.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })}
             </div>

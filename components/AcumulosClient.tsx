@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import type { AcumuloData } from "@/lib/queries";
 import InsightCallout from "@/components/InsightCallout";
+import { numeroBr } from "@/lib/format";
 
 // ─── Cores do design system (hardcoded para JS) ───────────────────────────────
 const COR_PAPER  = "#f3f1ea";
@@ -23,7 +24,7 @@ const COR_INK_FAINT = "#6b6a63";
 
 // Mesma escala de densidade de tinta (papel → coral) usada no heatmap do
 // volante, em escala logarítmica — a maioria dos acúmulos é curta, então
-// isso distribui melhor a cor entre durações de 1 a 14+ sorteios.
+// isso distribui melhor a cor entre durações de 2 a 14+ sorteios.
 const PAPEL_RGB = [243, 241, 234] as const;
 const TINTA_RGB = [194, 59, 34] as const;
 
@@ -36,8 +37,8 @@ function corDuracao(dur: number): string {
 }
 
 function formatarMilhoes(v: number): string {
-  if (v >= 1_000_000) return `R$${(v / 1_000_000).toFixed(1)}M`;
-  return `R$${(v / 1_000).toFixed(0)}K`;
+  if (v >= 1_000_000) return `R$ ${numeroBr(v / 1_000_000, 1)} mi`;
+  return `R$ ${numeroBr(v / 1_000, 0)} mil`;
 }
 
 function formatarData(s: string): string {
@@ -59,19 +60,17 @@ function TooltipPersonalizado({ active, payload }: any) {
         <span>{formatarData(d.dataFim)}</span>
       </div>
       <div className="acumulos-tooltip-linha">
-        <span>{d.duracao} sorteio{d.duracao > 1 ? "s" : ""} acumulando</span>
-        <span>{d.ganhadores} ganhador{d.ganhadores > 1 ? "es" : ""}</span>
+        <span>{d.duracao} sorteios até sair</span>
+        <span>{d.ganhadores} ganhador{d.ganhadores === 1 ? "" : "es"}</span>
       </div>
       {d.virada && (
         <div className="acumulos-tooltip-periodo">
           Mega da Virada: prêmio com a reserva especial do ano
         </div>
       )}
-      {d.duracao > 1 && (
-        <div className="acumulos-tooltip-periodo">
-          {formatarData(d.dataInicio)} → {formatarData(d.dataFim)}
-        </div>
-      )}
+      <div className="acumulos-tooltip-periodo">
+        {formatarData(d.dataInicio)} → {formatarData(d.dataFim)}
+      </div>
     </div>
   );
 }
@@ -87,7 +86,7 @@ function DotPersonalizado(props: any) {
       cy={cy}
       r={r}
       fill={corDuracao(payload.duracao)}
-      fillOpacity={payload.duracao === 1 ? 0.5 : 0.85}
+      fillOpacity={payload.duracao === 2 ? 0.5 : 0.85}
       stroke={payload.duracao > 7 ? COR_PINE : "none"}
       strokeWidth={1}
     />
@@ -96,6 +95,8 @@ function DotPersonalizado(props: any) {
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface Props {
+  // Só séries com 2 ou mais sorteios: com um só, houve ganhador de primeira e
+  // nada acumulou (auditoria da Quina, QN-23).
   acumulos: AcumuloData[];
   nomeLoteria: string;
   codigoLoteria: string;
@@ -136,8 +137,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
     const recordeDuracao = [...acumulos].sort((a, b) => b.duracao - a.duracao)[0];
     const recordePremio = [...acumulos].sort((a, b) => b.premio - a.premio)[0];
     const mediaDuracao = acumulos.reduce((s, a) => s + a.duracao, 0) / acumulos.length;
-    const acumulosMaisDeUm = acumulos.filter((a) => a.duracao > 1).length;
-    return { recordeDuracao, recordePremio, mediaDuracao, acumulosMaisDeUm };
+    return { recordeDuracao, recordePremio, mediaDuracao };
   }, [acumulos]);
 
   const premioMax = useMemo(
@@ -146,8 +146,8 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
   );
 
   const yTickFormatter = (v: number) => {
-    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(0)}M`;
-    if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
+    if (v >= 1_000_000) return `${numeroBr(v / 1_000_000, 0)} mi`;
+    if (v >= 1_000) return `${numeroBr(v / 1_000, 0)} mil`;
     return String(v);
   };
 
@@ -167,11 +167,11 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
           <strong>{stats.recordeDuracao.duracao} sorteios</strong> (contando o que
           finalmente teve ganhador) — até o concurso #{stats.recordeDuracao.concursoFim} — e pagou{" "}
           <strong>{formatarMilhoes(stats.recordeDuracao.premio)}</strong> quando
-          finalmente saiu, {(stats.recordeDuracao.duracao / stats.mediaDuracao).toFixed(1)}x a
-          duração média de {stats.mediaDuracao.toFixed(1)} sorteios.
+          finalmente saiu, {numeroBr(stats.recordeDuracao.duracao / stats.mediaDuracao, 1)} vezes a
+          duração média de {numeroBr(stats.mediaDuracao, 1)} sorteios.
           {stats.recordePremio.concursoFim !== stats.recordeDuracao.concursoFim && (
             <>
-              {" "}Já o maior prêmio pago por um único acúmulo foi{" "}
+              {" "}Já o maior prêmio por aposta, entre esses acúmulos, foi{" "}
               <strong>{formatarMilhoes(stats.recordePremio.premio)}</strong>, no
               concurso #{stats.recordePremio.concursoFim}
               {stats.recordePremio.virada
@@ -187,7 +187,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
         <div className="acumulos-stats">
           <div className="acumulos-stat">
             <span className="acumulos-stat-valor">{acumulos.length.toLocaleString("pt-BR")}</span>
-            <span className="acumulos-stat-rotulo">acúmulos fechados</span>
+            <span className="acumulos-stat-rotulo">acúmulos encerrados</span>
           </div>
           <div className="acumulos-stat">
             <span className="acumulos-stat-valor">{stats.recordeDuracao.duracao}</span>
@@ -195,10 +195,10 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
           </div>
           <div className="acumulos-stat">
             <span className="acumulos-stat-valor">{formatarMilhoes(stats.recordePremio.premio)}</span>
-            <span className="acumulos-stat-rotulo">maior prêmio pago</span>
+            <span className="acumulos-stat-rotulo">maior prêmio por aposta</span>
           </div>
           <div className="acumulos-stat">
-            <span className="acumulos-stat-valor">{stats.mediaDuracao.toFixed(1)}</span>
+            <span className="acumulos-stat-valor">{numeroBr(stats.mediaDuracao, 1)}</span>
             <span className="acumulos-stat-rotulo">duração média (sorteios)</span>
           </div>
         </div>
@@ -206,8 +206,8 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
 
       {/* ── Legenda de cores ───────────────────────────────────────────── */}
       <div className="acumulos-legenda-cores">
-        {[1, 3, 7, 14, 20].map((n, i) => {
-          const labels = ["1 sorteio", "2–3", "4–7", "8–14", "15+"];
+        {[2, 3, 7, 14, 20].map((n, i) => {
+          const labels = ["2 sorteios", "3", "4–7", "8–14", "15+"];
           return (
             <span key={n} className="acumulos-legenda-item">
               <span
@@ -238,7 +238,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
             style={{ padding: "6px 12px" }}
           >
             {f === "todos"
-              ? `Todos (${acumulos.length})`
+              ? `Todos (${numeroBr(acumulos.length)})`
               : f === "3+"
               ? `≥ 3 sorteios (${acumulos.filter((a) => a.duracao >= 3).length})`
               : `≥ 7 sorteios (${acumulos.filter((a) => a.duracao >= 7).length})`}
@@ -265,7 +265,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
               name="Prêmio"
               tickFormatter={yTickFormatter}
               tick={{ fontSize: 11, fill: COR_INK_FAINT, fontFamily: "var(--font-mono)" }}
-              width={48}
+              width={56}
             />
             <Tooltip content={<TooltipPersonalizado />} cursor={{ strokeDasharray: "3 3" }} />
             <ReferenceLine
@@ -284,7 +284,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
       </div>
 
       <p className="acumulos-chart-nota">
-        Cada ponto = um acúmulo fechado. Posição horizontal = momento histórico (número do concurso). Altura = prêmio pago. Tamanho e cor = duração do acúmulo.
+        Cada ponto = um acúmulo encerrado. Posição horizontal = momento histórico (número do concurso). Altura = prêmio por aposta. Tamanho e cor = duração do acúmulo.
       </p>
 
       {/* ── Ranking ────────────────────────────────────────────────────── */}
@@ -320,7 +320,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
                 <th className="num">#</th>
                 <th>Período</th>
                 <th className="num">Sorteios</th>
-                <th className="num">Prêmio</th>
+                <th className="num">Prêmio por aposta</th>
                 <th className="num">Ganhadores</th>
               </tr>
             </thead>
@@ -335,9 +335,7 @@ export default function AcumulosClient({ acumulos, nomeLoteria }: Props) {
                   </td>
                   <td>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.82rem" }}>
-                      {a.duracao > 1
-                        ? `${formatarData(a.dataInicio)} → ${formatarData(a.dataFim)}`
-                        : formatarData(a.dataFim)}
+                      {formatarData(a.dataInicio)} → {formatarData(a.dataFim)}
                     </span>
                     <span style={{ color: "var(--ink-faint)", fontSize: "0.75rem", marginLeft: "8px", fontFamily: "var(--font-mono)" }}>
                       #{a.concursoFim}

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Dezenas from "./Dezenas";
 import { formatarDezena } from "@/lib/format";
+import { FRASE_SITUACAO, type SituacaoConcurso } from "@/lib/situacao-concurso";
 
 interface UltimoConcurso {
   numero: number;
   dataSorteio: string;
   dezenas: number[];
-  acumulado: boolean;
+  situacao: SituacaoConcurso;
   trevos: number[] | null;
   mesSorte: string | null;
 }
@@ -101,7 +102,7 @@ export default function AoVivoClient({
           </div>
         )}
         <p className="bloco__nota" style={{ marginTop: 12 }}>
-          {resultado.acumulado ? "Acumulou — sem ganhador na faixa principal." : "Teve ganhador na faixa principal."}
+          {FRASE_SITUACAO[resultado.situacao]}
         </p>
         <Link href={`/${codigoLoteria}/resultados/${resultado.numero}`} className="botao-gerar" style={{ marginTop: 12, display: "inline-block" }}>
           Ver boletim completo →

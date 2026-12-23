@@ -10,6 +10,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { OPCOES_BOLAO, exemploBolao } from "@/lib/bolao-opcoes";
 import { cicloEsperado } from "@/lib/ciclo-esperado";
+import { REPASSE_PCT } from "@/lib/repasse";
 import * as R from "./referencia";
 
 const raiz = path.resolve(__dirname, "../../..");
@@ -112,9 +113,9 @@ describe("MS-30 — artigo de duques e trincas", () => {
 });
 
 describe("MS-33 — rateio no artigo quina vs sena", () => {
-  it("regra oficial 43,79% → 40/10/10 + 25 + 15", () => {
+  it("repasse vigente (lib/repasse.ts) → 40/10/10 + 25 + 15", () => {
     const texto = artigo("mega-sena-chance-real-quina-vs-sena");
-    expect(texto).toContain("43,79% formam o prêmio bruto");
+    expect(texto).toContain("${REPASSE} formam o prêmio bruto");
     expect(texto).toContain("40% vão para a sena, 10% para a quina e 10% para a quadra");
     expect(texto).toContain(
       "25% são reservados para os concursos de final 0 ou 5 e 15% para a Mega da Virada"
@@ -193,10 +194,10 @@ describe("MS-27, MS-08 — Virada e calculadora de valor esperado", () => {
   it("MS-27: hub da Virada explica o concurso especial de 2008", () => {
     expect(ler("app/mega-da-virada/page.tsx")).toContain("31/12/2008");
   });
-  it("MS-08: calculadora avisa que quina e quadra (8,76% da arrecadação) ficam de fora", () => {
-    const pct = 43.79 * (0.1 + 0.1);
+  it("MS-08: calculadora avisa que quina e quadra (20% do repasse) ficam de fora", () => {
+    expect(br(REPASSE_PCT * (0.1 + 0.1), 2)).toBe("8,34");
     expect(ler("app/calculadoras/valor-esperado-aposta/CalcClient.tsx")).toContain(
-      `${br(pct, 2)}% da arrecadação`
+      `{(REPASSE_PCT * 0.2).toFixed(2).replace(".", ",")}% da arrecadação`
     );
   });
 });

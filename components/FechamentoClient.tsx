@@ -6,7 +6,7 @@ import InsightCallout from "./InsightCallout";
 import { calcularFechamentoAction, FechamentoActionResult } from "@/lib/fechamento-actions";
 import { salvarJogoAction } from "@/lib/jogo-actions";
 import { probabilidadeAoMenosK } from "@/lib/probabilidades";
-import { formatarDezena } from "@/lib/format";
+import { formatarDezena, formatarUmEm } from "@/lib/format";
 import { FECHAMENTO_CONFIG } from "@/lib/fechamento-config";
 
 const PREVIEW_MAX = 20;
@@ -263,7 +263,7 @@ export default function FechamentoClient({
       {probabilidadePrecondicao !== null && (
         <p className="bloco__nota">
           Chance real de pelo menos {k} das suas {poolTamanho} dezenas estarem entre as{" "}
-          {qtdDezenasSorteadas} sorteadas: <strong>1 em {Math.round(1 / probabilidadePrecondicao).toLocaleString("pt-BR")}</strong>.
+          {qtdDezenasSorteadas} sorteadas: <strong>{formatarUmEm(probabilidadePrecondicao)}</strong>.
           A garantia do fechamento só "ativa" se isso acontecer — ela não muda essa chance.
         </p>
       )}

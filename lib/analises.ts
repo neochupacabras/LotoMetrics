@@ -1,4 +1,5 @@
 import { agendaPorExtenso, qtdSorteiosPorSemana } from "./calendario";
+import { REPASSE, REPASSE_ANTERIOR, REPASSE_MUDOU_EM, REPASSE_PCT } from "./repasse";
 
 export interface Analise {
   slug: string;
@@ -198,13 +199,13 @@ export const ANALISES: Analise[] = [
         praticamente idêntico:
       </p>
       <ul>
-        <li><strong>Lotofácil:</strong> 43,79% da arrecadação vai a prêmios</li>
-        <li><strong>Mega-Sena:</strong> 43,79% da arrecadação vai a prêmios</li>
+        <li><strong>Lotofácil:</strong> ${REPASSE} da arrecadação vai a prêmios</li>
+        <li><strong>Mega-Sena:</strong> ${REPASSE} da arrecadação vai a prêmios</li>
       </ul>
       <p>
         Isso significa que, em termos de retorno esperado por real apostado, as duas
         loterias são praticamente equivalentes. Para cada R$100 apostados, espera-se
-        receber ~R$43 de volta em prêmios brutos — independente de qual loteria você
+        receber cerca de R$ ${Math.round(REPASSE_PCT)} de volta em prêmios brutos — independente de qual loteria você
         escolher.
       </p>
 
@@ -332,8 +333,8 @@ export const ANALISES: Analise[] = [
         </li>
       </ul>
       <p>
-        O total de prêmios somados raramente ultrapassa 40-45% do total gasto
-        — exatamente o retorno ao apostador de 43,79% que a Caixa destina a prêmios.
+        O total de prêmios somados raramente ultrapassa 40% a 45% do total gasto.
+        A Caixa destina a prêmios ${REPASSE} da arrecadação (${REPASSE_ANTERIOR} até ${REPASSE_MUDOU_EM}).
       </p>
 
       <h2>Para que serve essa informação</h2>
@@ -1631,7 +1632,7 @@ export const ANALISES: Analise[] = [
 
       <h2>O retorno esperado por faixa</h2>
       <p>
-        Do valor arrecadado, 43,79% formam o prêmio bruto. Dele, 40% vão para a
+        Do valor arrecadado, ${REPASSE} formam o prêmio bruto. Dele, 40% vão para a
         sena, 10% para a quina e 10% para a quadra; os outros 25% são reservados
         para os concursos de final 0 ou 5 e 15% para a Mega da Virada. Combinando
         probabilidade com o prêmio de cada faixa:
@@ -1652,8 +1653,8 @@ export const ANALISES: Analise[] = [
         Matematicamente não existe estratégia que melhore a chance de acertar
         qualquer faixa específica — cada dezena tem exatamente a mesma probabilidade.
         O que você pode fazer é usar apostas com mais dezenas (7, 8, 9 dezenas),
-        que aumentam proporcionalmente a chance de acertar todas as faixas,
-        mas custam proporcionalmente mais. Veja o artigo sobre
+        que aumentam a chance em todas as faixas, mas custam mais. Só a chance da
+        sena cresce na mesma proporção do preço; a da quina e a da quadra crescem menos. Veja o artigo sobre
         <a href="/dicas/mais-dezenas-vale-a-pena">apostar mais dezenas</a> para
         a análise completa de custo vs. probabilidade.
       </p>
@@ -1989,7 +1990,7 @@ export const ANALISES: Analise[] = [
         a valores altos para uma loteria de menor volume.
       </p>
       <p>
-        O retorno ao apostador é o mesmo de qualquer loteria federal (~43% da
+        O retorno ao apostador é o mesmo de qualquer loteria federal (${REPASSE} da
         arrecadação em prêmios). A peculiaridade da faixa de 0 acertos não muda o
         retorno esperado — é apenas uma forma diferente de distribuir prêmios que
         torna a mecânica mais interessante.

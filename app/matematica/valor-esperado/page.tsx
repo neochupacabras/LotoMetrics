@@ -1,9 +1,15 @@
 import Link from "next/link";
+import { REPASSE, REPASSE_PCT } from "@/lib/repasse";
 import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import { CalculadoraVE } from "./ConteudoClient";
+
+// Por R$ 1 apostado, em centavos.
+const VOLTA = Math.round(REPASSE_PCT);
+const PERDE = 100 - VOLTA;
+const PERDE_POR_6 = ((6 * (100 - REPASSE_PCT)) / 100).toFixed(2).replace(".", ",");
 
 export const metadata: Metadata = {
   title: "Valor Esperado — Matemática sem mistério | LotoAnalítica",
@@ -99,12 +105,12 @@ export default function ArtigoValorEsperadoPage() {
           A Caixa Econômica Federal retém uma parcela da arrecadação para
           despesas operacionais, impostos e fundo de reserva. O que sobra é
           distribuído em prêmios. Para a Mega-Sena, o retorno ao apostador
-          é aproximadamente 45% da arrecadação.
+          é de {REPASSE} da arrecadação.
         </p>
         <p>
-          Isso significa que o VE de cada R$1 apostado é, em média, R$0,45.
-          Ou seja, VE = −R$0,55 por real. Se você aposta R$6 na Mega-Sena,
-          perde em média R$3,30 por aposta no longo prazo.
+          Isso significa que o VE de cada R$1 apostado é, em média, R$ 0,{VOLTA}.
+          Ou seja, VE = −R$ 0,{PERDE} por real. Se você aposta R$ 6 na Mega-Sena,
+          perde em média R$ {PERDE_POR_6} por aposta no longo prazo.
         </p>
 
         <div className="mat-box mat-box--ochre">
@@ -171,7 +177,7 @@ export default function ArtigoValorEsperadoPage() {
           <ol className="mat-resumo__lista">
             <li>VE = soma de (probabilidade × resultado) para todos os resultados possíveis.</li>
             <li>VE negativo não significa "não faça" — depende do impacto de cada resultado e da sua situação.</li>
-            <li>Loteria tem VE sistematicamente negativo (~−55% por real apostado) por design.</li>
+            <li>Loteria tem VE sistematicamente negativo (cerca de −{PERDE}% por real apostado) por design.</li>
             <li>VE é uma ferramenta de longo prazo; em eventos únicos de alto impacto, outros fatores dominam.</li>
           </ol>
         </div>

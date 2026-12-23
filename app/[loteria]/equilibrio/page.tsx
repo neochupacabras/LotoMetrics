@@ -146,8 +146,8 @@ export default async function EquilibrioPage({
             A nota alta garante mais chance de ganhar?
           </h3>
           <p>
-            Não. O Índice de Equilíbrio mede tipicidade estatística — o quão próximo
-            o jogo está do perfil médio historicamente observado. Ele não mede nem
+            Não. O Índice de Equilíbrio mede tipicidade estatística — o quão perto
+            do meio o jogo fica entre todas as combinações possíveis. Ele não mede nem
             prediz probabilidade de premiação. Um jogo com nota 20 tem exatamente a
             mesma chance de ganhar que um jogo com nota 95: 1 em{" "}
             {PROBABILIDADE_FAIXA_PRINCIPAL[codigoLoteria] ?? "milhões"}.
