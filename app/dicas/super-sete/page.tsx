@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso } from "@/lib/calendario";
 
 const TITULO = "Super Sete: a lógica das 7 colunas independentes de 0 a 9";
 const DESCRICAO =
@@ -58,7 +59,7 @@ export default function ArtigoSuperSetePage() {
           acertar o número certo na coluna certa.
         </p>
         <p>
-          Os sorteios acontecem segunda, quarta e sexta às 20h. A aposta simples
+          Os sorteios acontecem {agendaPorExtenso("supersete")} (horário de Brasília). A aposta simples
           (1 número por coluna) custa R$3,00.
         </p>
 

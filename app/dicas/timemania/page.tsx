@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso } from "@/lib/calendario";
 
 const TITULO = "Timemania: 7 de 80 dezenas e o Time do Coração";
 const DESCRICAO =
@@ -57,7 +58,7 @@ export default function ArtigoTimemaniaPage() {
           dependem de quantas dezenas você acertou, mais a faixa especial do time.
         </p>
         <p>
-          Os sorteios acontecem terça, quinta e sábado às 20h. A aposta simples de
+          Os sorteios acontecem {agendaPorExtenso("timemania")} (horário de Brasília). A aposta simples de
           10 dezenas custa R$3,50.
         </p>
 

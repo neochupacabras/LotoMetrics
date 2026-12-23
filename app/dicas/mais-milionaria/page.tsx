@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso } from "@/lib/calendario";
 
 const TITULO = "+Milionária: dezenas, trevos e como as faixas se combinam";
 const DESCRICAO =
@@ -57,7 +58,7 @@ export default function ArtigoMaisMilionariaPage() {
           acertos nas dezenas <em>e</em> nos trevos.
         </p>
         <p>
-          Os sorteios acontecem terça, quinta e sábado. O preço da aposta simples
+          Os sorteios acontecem {agendaPorExtenso("maismilionaria")} (horário de Brasília). O preço da aposta simples
           é R$6,00.
         </p>
 

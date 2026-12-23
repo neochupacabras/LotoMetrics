@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso } from "@/lib/calendario";
 
 const TITULO = "Dupla Sena: dois sorteios por aposta e o que isso muda na prática";
 const DESCRICAO =
@@ -58,7 +59,7 @@ export default function ArtigoDuplaSenaPage() {
           prêmios em um ou em ambos os sorteios.
         </p>
         <p>
-          Os sorteios acontecem terça, quinta e sábado às 20h. Cada concurso tem 8
+          Os sorteios acontecem {agendaPorExtenso("duplasena")} (horário de Brasília). Cada concurso tem 8
           faixas de premiação — 4 para o 1º sorteio e 4 para o 2º.
         </p>
 

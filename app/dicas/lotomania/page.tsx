@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso } from "@/lib/calendario";
 
 const TITULO = "Lotomania: marque 50, acerte 20 (ou zero)";
 const DESCRICAO =
@@ -56,7 +57,7 @@ export default function ArtigoLotomaniaPage() {
           vão de 15 a 20 acertos — e também incluem a faixa de 0 acertos.
         </p>
         <p>
-          Os sorteios acontecem aos sábados, às 20h. A aposta custa R$3,00.
+          Os sorteios acontecem {agendaPorExtenso("lotomania")} (horário de Brasília). A aposta custa R$3,00.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>Faixas de premiação</h2>
