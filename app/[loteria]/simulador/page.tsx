@@ -10,7 +10,7 @@ import SimuladorHistoricoClient from "@/components/SimuladorHistoricoClient";
 import BloqueadoPremium from "@/components/BloqueadoPremium";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import TelemetriaBeacon from "@/components/TelemetriaBeacon";
-import { getLoteriaPorCodigo } from "@/lib/queries";
+import { getLoteriaPorCodigo, getTotalConcursos } from "@/lib/queries";
 import { isCodigoLoteriaValido, preposicaoLoteria, qtdDezenasAposta } from "@/lib/format";
 import { NOME_LOTERIA, metadataPagina } from "@/lib/seo";
 import FaqItem from "@/components/FaqItem";
@@ -94,18 +94,7 @@ export default async function SimuladorPage({
   const loteria = await getLoteriaPorCodigo(codigoLoteria);
   if (!loteria) notFound();
 
-  const totalLabel: Record<string, string> = {
-    lotofacil:      "3.700+",
-    megasena:       "3.000+",
-    quina:          "6.400+",
-    lotomania:      "2.600+",
-    diadesorte:     "1.200+",
-    maismilionaria: "360+",
-    timemania:      "2.400+",
-    duplasena:      "2.900+",
-    supersete:      "860+",
-  };
-  const totalConcursosLabel = totalLabel[codigoLoteria] ?? "histórico completo";
+  const totalConcursosLabel = (await getTotalConcursos(loteria.id)).toLocaleString("pt-BR");
   const { em, de } = preposicaoLoteria(codigoLoteria);
 
   const perguntasFrequentes = [

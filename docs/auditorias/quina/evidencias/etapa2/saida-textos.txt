@@ -1,0 +1,7 @@
+{"arrec_mediana":53532250,"codigo":"megasena","mediana":53016004.9,"n":429,"p10":7326809.9,"p90":156420004.497,"pct_sem_ganhador":"85.5","periodo":"desde 2024"}
+{"arrec_mediana":null,"codigo":"megasena","mediana":null,"n":3099,"p10":null,"p90":null,"pct_sem_ganhador":"78.5","periodo":"tudo"}
+{"arrec_mediana":9701418.25,"codigo":"quina","mediana":9791209.4,"n":864,"p10":1121107.61,"p90":23808765.21,"pct_sem_ganhador":"86.0","periodo":"desde 2024"}
+{"arrec_mediana":null,"codigo":"quina","mediana":10011.44,"n":424,"p10":5645.139,"p90":15020.94,"pct_sem_ganhador":null,"periodo":"faixa 2 a R$ 3"}
+{"arrec_mediana":null,"codigo":"quina","mediana":116.255,"n":424,"p10":82.827,"p90":154.365,"pct_sem_ganhador":null,"periodo":"faixa 3 a R$ 3"}
+{"arrec_mediana":null,"codigo":"quina","mediana":4.66,"n":424,"p10":3.823,"p90":5.667,"pct_sem_ganhador":null,"periodo":"faixa 4 a R$ 3"}
+{"arrec_mediana":null,"codigo":"quina","mediana":null,"n":7193,"p10":null,"p90":null,"pct_sem_ganhador":"63.1","periodo":"tudo"}

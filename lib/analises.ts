@@ -1,3 +1,5 @@
+import { agendaPorExtenso, qtdSorteiosPorSemana } from "./calendario";
+
 export interface Analise {
   slug: string;
   titulo: string;
@@ -10,6 +12,10 @@ export interface Analise {
   // As respostas devem ser texto puro (sem HTML) e bater com o que já está no corpo.
   perguntasFrequentes?: { pergunta: string; resposta: string }[];
 }
+
+// Dias de sorteio vêm da agenda: quando a Caixa muda, os artigos acompanham.
+const SORTEIOS_QUINA = qtdSorteiosPorSemana("quina");
+const AGENDA_QUINA = agendaPorExtenso("quina");
 
 export const ANALISES: Analise[] = [
   {
@@ -1839,18 +1845,18 @@ export const ANALISES: Analise[] = [
 
   {
     slug: "quina-como-funciona-probabilidades",
-    titulo: "Quina: como funciona, probabilidades e por que é a loteria mais versátil do Brasil",
+    titulo: "Quina: como funciona e quais são as probabilidades de cada faixa",
     resumo:
-      "5 de 80 dezenas, 5 sorteios por semana, 4 faixas de premiação. A Quina tem a melhor relação entre frequência de sorteios e probabilidade de ganho entre as loterias federais.",
+      `5 de 80 dezenas, ${SORTEIOS_QUINA} sorteios por semana e 4 faixas de premiação, a partir de 2 acertos. Veja as probabilidades exatas e o que esperar de cada faixa.`,
     data: "2026-07-08",
     categoria: "quina" as const,
     tempoLeitura: 5,
     corpo: `
       <p>
         A Quina é uma das loterias mais antigas do Brasil — existe desde 1994, antes
-        mesmo da Mega-Sena. Com 5 sorteios por semana (segunda a sábado, exceto domingo),
-        é também a mais frequente entre as loterias federais. E tem algumas características
-        matemáticas que a tornam interessante de analisar.
+        mesmo da Mega-Sena. São ${SORTEIOS_QUINA} sorteios por semana (${AGENDA_QUINA}), o mesmo
+        ritmo da Lotofácil e do Dia de Sorte. E tem algumas características matemáticas
+        que a tornam interessante de analisar.
       </p>
 
       <h2>Como funciona</h2>
@@ -1860,29 +1866,29 @@ export const ANALISES: Analise[] = [
       </p>
       <ul>
         <li><strong>Quina (5 acertos):</strong> 1 em 24.040.016</li>
-        <li><strong>Quadra (4 acertos):</strong> 1 em 65.000</li>
+        <li><strong>Quadra (4 acertos):</strong> 1 em 64.107</li>
         <li><strong>Terno (3 acertos):</strong> 1 em 866</li>
-        <li><strong>Duque (2 acertos):</strong> 1 em 37</li>
+        <li><strong>Duque (2 acertos):</strong> 1 em 36</li>
       </ul>
       <p>
-        A faixa do duque (2 acertos) é a mais acessível de todas as loterias federais
-        — com probabilidade de 1 em 37, quem joga regularmente vai acertar essa faixa
-        com relativa frequência. O prêmio é pequeno (geralmente R$4 a R$6), mas é uma
-        faixa com retorno frequente.
+        O duque paga com apenas 2 acertos, com probabilidade de 1 em 36. Não é a faixa
+        mais fácil da Caixa: os 11 acertos da Lotofácil saem em 1 a cada 11 apostas. E o
+        prêmio é pequeno, geralmente de R$ 4 a R$ 6, pouco acima do preço da aposta.
       </p>
 
       <h2>Comparação com Mega-Sena e Lotofácil</h2>
       <p>
         A probabilidade de acertar a Quina completa (1 em 24 milhões) fica entre a
         Lotofácil (1 em 3,2 milhões) e a Mega-Sena (1 em 50 milhões). Mas o que torna
-        a Quina diferente é a combinação de frequência alta (5 sorteios/semana) e faixas
-        acessíveis (duque e terno com probabilidades razoáveis).
+        a Quina diferente é a combinação de frequência alta (${SORTEIOS_QUINA} sorteios por semana)
+        com prêmio a partir de 2 acertos.
       </p>
       <p>
-        O prêmio principal da Quina é consideravelmente menor que o da Mega-Sena —
-        raramente ultrapassa R$10-15 milhões em concursos normais. Mas o acúmulo
-        acontece mais raramente porque a probabilidade de haver ganhador é maior
-        (universo menor de combinações).
+        O prêmio principal da Quina costuma ser menor que o da Mega-Sena: desde 2024, a
+        mediana foi de cerca de R$ 10 milhões por aposta ganhadora, contra R$ 53 milhões
+        na Mega. Já o acúmulo é tão comum quanto: nesse período, cerca de 86% dos
+        concursos das duas terminaram sem ganhador na faixa principal.
+        <a href="/analises/quina-acumulos-e-volume-de-apostas">Entenda por quê</a>.
       </p>
 
       <h2>As probabilidades exatas para aposta simples (5 dezenas)</h2>
@@ -1892,13 +1898,13 @@ export const ANALISES: Analise[] = [
       </p>
       <ul>
         <li>Terno: C(5,3) × C(75,2) ÷ C(80,5) = 1 em 866</li>
-        <li>Duque: C(5,2) × C(75,3) ÷ C(80,5) = 1 em 37</li>
+        <li>Quadra: C(5,4) × C(75,1) ÷ C(80,5) = 1 em 64.107</li>
+        <li>Duque: C(5,2) × C(75,3) ÷ C(80,5) = 1 em 36</li>
       </ul>
       <p>
-        Em média, quem joga a Quina regularmente acerta o duque a cada 37 concursos —
-        com 5 sorteios por semana, isso é aproximadamente uma vez a cada 7-8 semanas.
-        O terno acontece a cada 866 concursos — cerca de uma vez a cada 3 anos de jogo
-        regular.
+        Em média, quem joga a Quina regularmente acerta o duque a cada 36 concursos.
+        Com ${SORTEIOS_QUINA} sorteios por semana, isso dá uma vez a cada 6 semanas, para quem joga em
+        todos. O terno acontece a cada 866 concursos, quase 3 anos de jogo regular.
       </p>
 
       <h2>Acompanhe na plataforma</h2>
@@ -2262,46 +2268,65 @@ export const ANALISES: Analise[] = [
 
   {
     slug: "quina-acumulos-e-volume-de-apostas",
-    titulo: "Quina: por que ela acumula menos que a Mega-Sena (mesmo sendo mais difícil de ganhar sozinha)",
+    titulo: "Quina: com que frequência ela acumula, e por quê",
     resumo:
-      "Com 5 sorteios por semana e um universo de 80 números, a Quina tem uma dinâmica de acúmulo bem diferente da Mega-Sena. Os números mostram por quê.",
+      "Desde 2024, 86% dos concursos da Quina terminaram sem ganhador nas 5 dezenas, praticamente o mesmo que na Mega-Sena. O motivo está no volume de apostas.",
     data: "2026-09-05",
     categoria: "quina" as const,
     tempoLeitura: 5,
     corpo: `
       <p>
-        A Quina sorteia 5 dezenas entre 80 números, cinco vezes por semana — de
-        segunda a sábado. Apostando o mínimo de 5 dezenas, a chance de acertar a
-        quina (5 pontos) é de 1 em 24.040.016. Isoladamente, é uma faixa mais difícil
-        de acertar que a sena da Mega-Sena (1 em 50.063.860 é maior, então a Quina é,
-        na verdade, mais fácil que a Mega-Sena nesse quesito específico — mas ainda
-        assim rara).
+        A Quina sorteia 5 dezenas entre 80 números, ${SORTEIOS_QUINA} vezes por semana:
+        ${AGENDA_QUINA}. Na aposta mínima, de 5 dezenas, a chance de acertar a quina é de
+        1 em 24.040.016, cerca do dobro da chance de acertar a sena da Mega-Sena
+        (1 em 50.063.860). Mesmo assim, ela acumula quase sempre.
       </p>
 
-      <h2>Por que ela acumula com menos frequência</h2>
+      <h2>O que o histórico mostra</h2>
+      <div class="tabela-scroll">
+        <table class="tabela-dados">
+          <thead>
+            <tr><th>Concursos sem ganhador na faixa principal</th><th class="num">Quina</th><th class="num">Mega-Sena</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Todo o histórico</td><td class="num">63,1%</td><td class="num">78,5%</td></tr>
+            <tr><td>Desde 2024</td><td class="num">86,0%</td><td class="num">85,5%</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        Mesmo com uma faixa principal difícil, a Quina passa boa parte do ano sendo
-        ganha em algum concurso. Isso acontece porque ela é sorteada 5 vezes por
-        semana (contra 3 da Mega-Sena) e tem um volume histórico de apostas alto o
-        suficiente para que, na maioria dos concursos, pelo menos um bilhete acerte
-        as 5 dezenas. Mais sorteios por semana significam mais "tentativas" para que
-        a faixa principal saia — mesmo que a probabilidade de cada bilhete individual
-        não mude.
+        No histórico completo, a Quina acumulou menos que a Mega-Sena. Essa diferença
+        desapareceu: desde 2024, as duas ficam sem ganhador em cerca de 6 de cada 7
+        concursos. Já houve 28 concursos seguidos da Quina sem ganhador, em 2026. Veja
+        todas as sequências na <a href="/quina/acumulos">linha do tempo de acúmulos da
+        Quina</a>. <em>Dados até o concurso 7193.</em>
+      </p>
+
+      <h2>Por que ela acumula tanto</h2>
+      <p>
+        O que decide se alguém acerta é quantas combinações diferentes foram apostadas
+        naquele concurso. Num concurso comum de 2026, a arrecadação da Quina equivale a
+        cerca de 3,2 milhões de apostas simples, para 24 milhões de combinações
+        possíveis: por volta de 13%. Com essa cobertura, o esperado é que quase 9 em
+        cada 10 concursos terminem sem ganhador, e é o que acontece.
       </p>
       <p>
-        Na <a href="/quina/acumulos">linha do tempo de acúmulos da Quina</a>, dá pra
-        ver que sequências longas sem ganhador na faixa principal são bem mais raras
-        que na Mega-Sena — não porque a Quina seja "mais fácil" matematicamente, mas
-        porque o volume de tentativas por semana é maior.
+        Ter mais sorteios por semana não muda isso. A Quina tem ${SORTEIOS_QUINA}, contra 3 da
+        Mega-Sena, então há mais oportunidades de sair um prêmio ao longo do ano. Mas a
+        chance de cada concurso depende só das apostas feitas para ele.
+      </p>
+      <p>
+        As exceções são a Quina de São João, em junho, que atrai muito mais apostas, e
+        a Quina Friday: elas não acumulam. Se ninguém fizer 5 acertos, o prêmio passa
+        para a faixa seguinte.
       </p>
 
       <h2>As outras 3 faixas de premiação</h2>
       <p>
-        Diferente da Mega-Sena, a Quina paga prêmio a partir de apenas 2 acertos —
-        a faixa mais acessível de todas as loterias de dezenas da Caixa, com
-        probabilidade de 1 em 36 na aposta mínima. É por isso que a Quina tem fama
-        de "pagar mais fácil", mesmo sendo tecnicamente difícil de ganhar na faixa
-        principal.
+        A Quina paga a partir de apenas 2 acertos, com probabilidade de 1 em 36 na
+        aposta mínima. Vem daí a fama de "pagar mais fácil". Mas o duque rende pouco,
+        geralmente de R$ 4 a R$ 6, e outras loterias têm faixas mais prováveis, como os
+        11 acertos da Lotofácil (1 em 11).
       </p>
       <div class="tabela-scroll">
         <table class="tabela-dados">
@@ -2319,20 +2344,20 @@ export const ANALISES: Analise[] = [
 
       <h2>O que a tabela de frequência mostra (e não mostra)</h2>
       <p>
-        Com quase 6.900 concursos realizados desde 1994, a Quina tem um dos maiores
-        históricos entre as loterias da Caixa — o suficiente para que a frequência
-        de cada dezena já esteja bem próxima do esperado (86 saídas cada, em média,
-        a cada 1.376 concursos). A <a href="/quina/tabelas/frequencia">tabela de
-        frequência da Quina</a> mostra esse histórico completo — útil para
-        curiosidade, não para prever o próximo sorteio.
+        Com mais de 7 mil concursos realizados desde 1994, a Quina tem o maior
+        histórico entre as loterias da Caixa — o suficiente para que a frequência
+        de cada dezena já esteja próxima do esperado: 1 saída a cada 16 concursos, em
+        média. A <a href="/quina/tabelas/frequencia">tabela de frequência da Quina</a>
+        mostra esse histórico completo — útil para curiosidade, não para prever o
+        próximo sorteio.
       </p>
 
       <h2>Conclusão</h2>
       <p>
-        A Quina acumula pouco não porque seja "fácil", mas porque tem volume de
-        apostas e frequência de sorteios altos o bastante para que, na maioria das
-        semanas, alguém acerte as 5 dezenas em algum dos 5 concursos. Cada aposta
-        individual continua tendo a mesma chance minúscula de sempre.
+        A Quina é mais fácil de acertar que a Mega-Sena, mas também recebe menos
+        apostas por concurso. O resultado é que as duas acumulam na mesma proporção. E o
+        fato de estar acumulada não muda a sua chance: ela continua sendo de 1 em 24
+        milhões por aposta simples.
       </p>
     `,
   },
@@ -2856,21 +2881,20 @@ export const ANALISES: Analise[] = [
     slug: "como-jogar-quina-regras-completas",
     titulo: "Como jogar na Quina: regras e preço",
     resumo:
-      "5 a 15 dezenas de 1 a 80, sorteios de segunda a sábado, aposta a partir de R$ 3,00 — e prêmio a partir de apenas 2 acertos. Tudo o que você precisa saber.",
+      `5 a 15 dezenas de 1 a 80, ${SORTEIOS_QUINA} sorteios por semana, aposta a partir de R$ 3,00 — e prêmio a partir de apenas 2 acertos. Tudo o que você precisa saber.`,
     data: "2026-08-24",
     categoria: "quina" as const,
     tempoLeitura: 4,
     perguntasFrequentes: [
       { pergunta: "Quanto custa jogar na Quina?", resposta: "A aposta mínima, com 5 dezenas, custa R$ 3,00. Marcar mais dezenas (até o máximo de 15) aumenta o preço proporcionalmente." },
-      { pergunta: "Que dia é o sorteio da Quina?", resposta: "De segunda a sábado, às 21h (horário de Brasília)." },
+      { pergunta: "Que dia é o sorteio da Quina?", resposta: `De ${AGENDA_QUINA} (horário de Brasília).` },
       { pergunta: "Quantos números eu escolho na Quina?", resposta: "De 5 a 15 números, entre 1 e 80. A Caixa sorteia 5 dezenas." },
-      { pergunta: "Com quantos pontos a Quina já paga prêmio?", resposta: "A partir de apenas 2 acertos (duque) — a faixa de entrada mais acessível entre as loterias de dezenas da Caixa." },
+      { pergunta: "Com quantos pontos a Quina já paga prêmio?", resposta: "A partir de apenas 2 acertos (duque), com chance de 1 em 36 na aposta de 5 dezenas." },
     ],
     corpo: `
       <p>
-        A Quina é uma das loterias mais antigas da Caixa (desde 1994) e tem a
-        faixa de premiação mais acessível entre todas as loterias de dezenas —
-        você já ganha algo acertando apenas 2 números.
+        A Quina é uma das loterias mais antigas da Caixa (desde 1994) e já paga
+        prêmio a quem acerta apenas 2 números.
       </p>
 
       <h2>Como funciona a aposta</h2>
@@ -2881,8 +2905,8 @@ export const ANALISES: Analise[] = [
 
       <h2>Quando é o sorteio</h2>
       <p>
-        <strong>De segunda a sábado, às 21h</strong> (horário de Brasília) — a
-        segunda loteria com mais sorteios por semana, atrás só da Lotofácil.
+        <strong>De ${AGENDA_QUINA}</strong> (horário de Brasília). São ${SORTEIOS_QUINA}
+        sorteios por semana, como na Lotofácil e no Dia de Sorte.
       </p>
 
       <h2>Faixas de premiação</h2>
@@ -2901,9 +2925,9 @@ export const ANALISES: Analise[] = [
       <h2>Onde apostar</h2>
       <p>
         Em qualquer casa lotérica credenciada, ou pelo site/aplicativo Loterias
-        Caixa. Veja por que a Quina
-        <a href="/analises/quina-acumulos-e-volume-de-apostas">acumula com menos
-        frequência</a> que outras loterias, mesmo com uma faixa principal difícil.
+        Caixa. Veja
+        <a href="/analises/quina-acumulos-e-volume-de-apostas">com que frequência a
+        Quina acumula</a>, e por quê.
       </p>
     `,
   },

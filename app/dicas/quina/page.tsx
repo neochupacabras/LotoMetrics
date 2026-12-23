@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Masthead from "@/components/Masthead";
 import { SITE_URL, SITE_NAME, articleJsonLd } from "@/lib/seo";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { agendaPorExtenso, qtdSorteiosPorSemana } from "@/lib/calendario";
 
-const TITULO = "Quina: 5 de 80 dezenas, 5 sorteios por semana";
+const SORTEIOS = qtdSorteiosPorSemana("quina");
+const TITULO = `Quina: 5 de 80 dezenas, ${SORTEIOS} sorteios por semana`;
 const DESCRICAO =
-  "A Quina sorteia 5 dezenas entre 80 números, cinco vezes por semana, e paga prêmio a partir de apenas 2 acertos — entenda as probabilidades reais de cada faixa.";
+  `A Quina sorteia 5 dezenas entre 80 números, ${SORTEIOS} vezes por semana, e paga prêmio a partir de apenas 2 acertos — entenda as probabilidades reais de cada faixa.`;
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -45,9 +47,8 @@ export default function ArtigoQuinaPage() {
         <h1 className="titulo-edicao">{TITULO}</h1>
         <p className="subtitulo-edicao">
           A Quina existe desde 1994 e é uma das loterias mais antigas da Caixa.
-          Sorteando 5 de 80 dezenas seis dias por semana, ela tem a maior
-          frequência de sorteios entre as grandes loterias — e uma das faixas de
-          entrada mais acessíveis.
+          Sorteia 5 de 80 dezenas {SORTEIOS} dias por semana, o mesmo ritmo da
+          Lotofácil e do Dia de Sorte, e já paga prêmio com 2 acertos.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>Como funciona</h2>
@@ -58,7 +59,7 @@ export default function ArtigoQuinaPage() {
           concorre a todas as faixas.
         </p>
         <p>
-          Os sorteios acontecem de segunda a sábado, às 20h. A aposta simples de
+          Os sorteios acontecem de {agendaPorExtenso("quina")} (horário de Brasília). A aposta simples de
           5 dezenas custa R$3,00.
         </p>
 
@@ -81,26 +82,26 @@ export default function ArtigoQuinaPage() {
           </table>
         </div>
         <p>
-          A faixa de 2 acertos, com probabilidade de 1 em 36, é a mais acessível
-          entre todas as loterias de dezenas da Caixa — mais fácil até que a faixa
-          equivalente da Lotofácil (11 acertos, 1 em 11,4 na aposta mínima, mas
-          calculada sobre uma base bem diferente).
+          A faixa de 2 acertos, com probabilidade de 1 em 36, é a mais fácil da
+          Quina, mas não da Caixa: a dos 11 acertos da Lotofácil sai em 1 a cada
+          11 apostas mínimas. E o duque paga pouco, geralmente de R$ 4 a R$ 6.
         </p>
 
-        <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>Por que ela acumula pouco</h2>
+        <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>Por que ela acumula tanto</h2>
         <p>
-          Com 5 sorteios por semana e décadas de histórico, a Quina raramente passa
-          muitos concursos seguidos sem um ganhador na faixa principal — não porque
-          a faixa seja fácil (ela não é), mas porque o volume de apostas e a
-          frequência de sorteios criam mais "tentativas" por semana do que
-          loterias com menos sorteios, como a Mega-Sena.
+          Desde 2024, 86% dos concursos da Quina terminaram sem ganhador na faixa
+          principal, praticamente o mesmo que na Mega-Sena. As apostas de um
+          concurso comum cobrem só cerca de 13% das 24 milhões de combinações, e
+          ter mais sorteios por semana não muda a chance de cada um. Os números
+          estão em{" "}
+          <Link href="/analises/quina-acumulos-e-volume-de-apostas">com que frequência a Quina acumula</Link>.
         </p>
 
         <h2 className="dica-artigo__subtitulo" style={{ marginTop: "36px" }}>Universo grande, histórico longo</h2>
         <p>
-          Com quase 6.900 concursos desde 1994, a Quina tem um dos maiores
-          históricos entre as loterias federais — dados suficientes para que a
-          frequência de cada dezena já esteja bem próxima da média esperada. Use o{" "}
+          Com mais de 7 mil concursos desde 1994, a Quina tem o maior
+          histórico entre as loterias federais — dados suficientes para que a
+          frequência de cada dezena já esteja próxima da média esperada. Use o{" "}
           <Link href="/quina/heatmap">Heatmap</Link> e as{" "}
           <Link href="/quina/tabelas/frequencia">tabelas de frequência</Link> para
           explorar esse histórico — sem esperar nenhuma vantagem preditiva dele.

@@ -1,3 +1,5 @@
+import { agendaPorExtenso, qtdSorteiosPorSemana } from "./calendario";
+
 export interface Artigo {
   slug: string;
   titulo: string;
@@ -202,9 +204,9 @@ export const ARTIGOS: Artigo[] = [
   },
   {
     slug: "quina",
-    titulo: "Quina: 5 sorteios por semana e a faixa premiada mais acessível entre as loterias de dezenas",
+    titulo: `Quina: ${qtdSorteiosPorSemana("quina")} sorteios por semana e prêmio a partir de 2 acertos`,
     resumo:
-      "Com prêmio a partir de apenas 2 acertos e sorteios de segunda a sábado, a Quina tem a dinâmica mais frequente entre as grandes loterias da Caixa.",
+      `Sorteios de ${agendaPorExtenso("quina")}, 5 dezenas entre 80 e quatro faixas de prêmio: as chances reais de cada uma e por que ela acumula tanto.`,
     emoji: "5️⃣",
     cor: "rust",
   },
